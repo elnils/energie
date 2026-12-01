@@ -536,34 +536,6 @@ main{padding-top:22px}
 .consent-save{display:block;width:calc(100% - 28px);margin:4px 14px 14px;min-height:40px;border-radius:10px;
   border:1px solid var(--border-strong);background:var(--bg-alt);font:inherit;font-weight:600;cursor:pointer}
 body.consent-offen{overflow:hidden}
-/* Strom live */
-.live-satz{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin:2px 0 8px}
-.live-punkt{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--border)}
-.live-leiste{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:1px;background:var(--border)}
-.live-leiste i{flex:1}
-.live-leiste i.jetzt{box-shadow:inset 0 0 0 2px #1a2332;position:relative}
-.live-achse{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin:2px 0 12px}
-.live-zwei{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.live-t{font-size:13px;font-weight:600;margin-bottom:4px}
-.live-t .note{font-weight:400}
-@media (max-width:760px){.live-zwei{grid-template-columns:1fr}}
-
-/* Jahreskennzahlen: ruhige Kacheln in Gruppen, eine Akzentfarbe für das laufende Jahr */
-.jahr-schalter{display:flex;gap:8px;flex-wrap:wrap}
-.jahr-erkl{font-size:12.5px;color:var(--text2);margin:-6px 0 14px}
-.jahr-gruppe{margin:0 0 18px}
-.jahr-gr-t{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);font-weight:650;margin:0 0 8px}
-.jahr-reihe{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.jahr-k{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px 6px;box-shadow:var(--shadow)}
-.jahr-k-t{font-size:12.5px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jahr-k-w b{font-size:22px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.jahr-k-w span{font-size:12px;color:var(--text3)}
-.jahr-k-w em{font-size:10px;font-style:normal;color:var(--text3);border:1px solid var(--border);border-radius:999px;padding:0 6px}
-.jahr-k-d{font-size:11px;color:var(--text3);margin:1px 0 4px}
-.jahr-k-c{height:54px;position:relative}
-#jahr-verlauf-box .card{margin-bottom:16px}
-@media (max-width:760px){.jahr-reihe{grid-template-columns:1fr 1fr}.jahr-k-w b{font-size:19px}.jahr-schalter{width:100%}}
-
 /* Vor Ort: Kreiskarte */
 .vo-themen{display:flex;gap:4px;margin:2px 0 8px;overflow-x:auto;scrollbar-width:none}
 .vo-themen::-webkit-scrollbar{display:none}
@@ -1112,17 +1084,6 @@ main [style*="font-size:11px"]{font-size:12px!important}
   <div class="range-bar" data-tab="strom"></div>
   <div class="kpis" id="kpi-strom"></div>
   <div class="grid">
-    <div class="card g12" data-src="strom_live" id="live-card">
-      <div class="card-hdr"><div><div class="card-title">Heute und morgen</div>
-        <div class="card-sub" id="live-sub">Stromampel, Day-Ahead-Preise und Prognose · Energy-Charts (Fraunhofer ISE) · stündlich</div></div></div>
-      <div class="live-ampel" id="live-ampel"></div>
-      <div class="live-zwei">
-        <div><div class="live-t">Strompreis heute und morgen <span class="note" id="live-preis-satz"></span></div>
-          <div class="chart-wrap" style="height:210px"><canvas id="chart-live-preis"></canvas></div></div>
-        <div><div class="live-t">Prognose: Wind und Sonne gegen die Last <span class="note" id="live-prog-satz"></span></div>
-          <div class="chart-wrap" style="height:210px"><canvas id="chart-live-prog"></canvas></div></div>
-      </div>
-    </div>
     <div class="card g8" data-src="smard">
       <div class="card-hdr">
         <div><div class="card-title">Stromerzeugung nach Quelle</div><div class="card-sub">SMARD · Bundesnetzagentur · 15-min</div></div>
@@ -1613,32 +1574,16 @@ main [style*="font-size:11px"]{font-size:12px!important}
       <div class="jahr-title">Strommarkt in Jahreszahlen</div>
       <div class="jahr-sub" id="jahr-sub">Deutschland · Energy-Charts (Fraunhofer ISE) · laufendes Jahr bis zum letzten Datenstand</div>
     </div>
-    <div class="jahr-schalter">
-      <div class="range-opts" id="jahr-sicht" role="group" aria-label="Ansicht">
-        <button class="range-opt" data-s="ytd">Jahr bis heute</button>
-        <button class="range-opt" data-s="voll">Gesamtjahr</button>
-        <button class="range-opt" data-s="verlauf">Verlauf</button>
-      </div>
-      <div class="range-opts" id="jahr-modus" role="group" aria-label="Zeitraum">
-        <button class="range-opt" data-m="10">10 Jahre</button>
-        <button class="range-opt" data-m="all">seit 2015</button>
-      </div>
+    <div class="range-opts" id="jahr-modus" role="group" aria-label="Zeitraum">
+      <button class="range-opt active" data-m="10">10 Jahre</button>
+      <button class="range-opt" data-m="all">Gesamt</button>
     </div>
   </div>
-  <div class="jahr-erkl" id="jahr-erkl"></div>
   <div class="kpis" id="kpi-jahr"></div>
-  <div id="jahr-verlauf-box" hidden>
-    <div class="card" data-src="kennzahlen">
-      <div class="card-hdr"><div><div class="card-title" id="jahr-verlauf-titel">Verlauf über das Jahr</div>
-        <div class="card-sub" id="jahr-verlauf-sub">jede Linie ein Jahr, aufgelaufen vom 1. Januar an</div></div>
-        <select id="jahr-verlauf-wahl" aria-label="Kennzahl für den Verlauf"></select></div>
-      <div class="chart-wrap" style="height:380px"><canvas id="chart-jahr-verlauf"></canvas></div>
-    </div>
-  </div>
-  <div id="jahr-grid"></div>
+  <div class="grid" id="jahr-grid"></div>
   <div class="grid">
     <div class="card g12" data-src="kennzahlen">
-      <div class="card-hdr"><div><div class="card-title">Alle Jahreswerte</div><div class="card-sub" id="jahr-tab-sub">laufendes Jahr kursiv (unvollständig)</div></div></div>
+      <div class="card-hdr"><div><div class="card-title">Alle Jahreswerte</div><div class="card-sub">laufendes Jahr kursiv (unvollständig)</div></div></div>
       <div id="jahr-tabelle"><div class="loading"><span class="spin"></span>Lädt…</div></div>
     </div>
   </div>
@@ -2153,7 +2098,7 @@ main [style*="font-size:11px"]{font-size:12px!important}
     Yahoo Finance. Bei jeder Grafik steht, woher die Zahlen stammen – auch im Export.</p>
 
   <h3>Wie aktuell ist das?</h3>
-  <p>Die Daten werden automatisch abgerufen: Strompreise, Stromampel und Prognose stündlich, Gas und Märkte mehrmals
+  <p>Die Daten werden automatisch abgerufen: Strom, Gas und Märkte mehrmals
     am Tag, amtliche Statistiken täglich. Wann zuletzt aktualisiert wurde, sehen Sie oben rechts;
     welche Quellen gerade erreichbar sind, zeigt die Leiste ganz unten.</p>
 
@@ -2340,7 +2285,7 @@ function renderRangeBar(tab) {
 const TAB_FILES = {
   // The front page pulls a headline number from most sources, so it loads
   // broadly. Everything is optional — a missing file costs one tile.
-  strom:       ['smard','energy_charts','entsoe','worldbank_g20','strom_live'],
+  strom:       ['smard','energy_charts','entsoe','worldbank_g20'],
   strompreise: ['eurostat_prices','eurostat_oil'],
   markt:       ['energy_charts','commodities','fx','entsoe'],
   gas:         ['gas_storage','entsog','gas_storage_history','bnetza_gas','worldbank_g20','gas_sites'],
@@ -2355,7 +2300,7 @@ const TAB_FILES = {
   futures:     ['energy_futures','commodities'],
   lage:        ['energy_charts','gas_storage','heating_oil','commodities','destatis_vpi','smard','entsoe','_state'],
   news:        ['news'],
-  jahr:        ['kennzahlen','kennzahlen_tage'],
+  jahr:        ['kennzahlen'],
   fav:         ['fuel','heating_oil','energy_charts','gas_storage','commodities','makro','eurostat_prices','kennzahlen','bnetza_gas','gas_storage_history','smard'],
   // (die Kacheln nutzen die langen Reihen aus energy_charts, commodities, gas_storage_history und makro)
   karte:       ['energy_charts','gas_storage','eurostat_prices','fuel','expansion','gas_sites','vor_ort'],
@@ -2760,7 +2705,7 @@ const SOURCE_LABEL = {
   eurostat_prices:'Eurostat', news:'RSS',
   eurostat_env:'Eurostat (Umwelt)', worldbank_g20:'Weltbank',
   bnetza_gas:'Bundesnetzagentur', gas_storage_history:'GIE AGSI+ Historie',
-  kennzahlen:'Energy-Charts / Fraunhofer ISE (Jahreskennzahlen)', strom_live:'Energy-Charts / Fraunhofer ISE (Stromampel, Prognose, Day-Ahead)', kennzahlen_tage:'Energy-Charts / Fraunhofer ISE (Tagessummen)', makro:'SMARD · Destatis · Eurostat · EU-Kommission', gas_sites:'GIE AGSI+ (je Speicher)', themen:'Nachrichtensuche · Pressestellen',
+  kennzahlen:'Energy-Charts / Fraunhofer ISE (Jahreskennzahlen)', makro:'SMARD · Destatis · Eurostat · EU-Kommission', gas_sites:'GIE AGSI+ (je Speicher)', themen:'Nachrichtensuche · Pressestellen',
 };
 
 // Files with no fetcher: one-off snapshots committed to the repo. They are
@@ -3167,66 +3112,7 @@ function updateStatus() {
 // ══════════════════════════════════════════════
 // STROM
 // ══════════════════════════════════════════════
-// ══════════════════════════════════════════════
-// STROM LIVE: Ampel, Preise heute/morgen, Prognose (strom_live.json, stündlich)
-// ══════════════════════════════════════════════
-const AMPEL_F = ['#d64545', '#e0a100', '#1f9d55'], AMPEL_T = ['rot', 'gelb', 'grün'];
-const liveUhr = ts => String(ts).slice(11, 16);
-const liveTag = ts => { const d = new Date(String(ts).slice(0, 10) + 'T12:00:00'); const h = new Date(); h.setHours(12, 0, 0, 0);
-  const n = Math.round((d - h) / 864e5); return n === 0 ? 'heute' : n === 1 ? 'morgen' : n === -1 ? 'gestern' : d.toLocaleDateString('de-DE', {weekday: 'short'}); };
-// Ende einer Viertelstunde: „23:45“ → „24:00“
-const liveBis = ts => { const [h, m] = liveUhr(ts).split(':').map(Number), x = h * 60 + m + 15; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
-function liveJetztIdx(ts) { const j = new Date(); const k = `${j.getFullYear()}-${String(j.getMonth() + 1).padStart(2, '0')}-${String(j.getDate()).padStart(2, '0')}T${String(j.getHours()).padStart(2, '0')}:${String(Math.floor(j.getMinutes() / 15) * 15).padStart(2, '0')}`;
-  let i = ts.findIndex(t => t >= k); return i < 0 ? ts.length - 1 : i; }
-// zusammenhängende Zeitfenster einer Ampelstufe: [[von, bis], …]
-function liveFenster(ts, stufe, s) { const F = []; let a = null;
-  ts.forEach((t, i) => { if (stufe[i] === s) { if (a == null) a = i; } else if (a != null) { F.push([a, i - 1]); a = null; } });
-  if (a != null) F.push([a, ts.length - 1]); return F.filter(([x, y]) => y - x >= 3); }
-function renderStromLive() {
-  const L = D.strom_live, box = document.getElementById('live-card'); if (!box) return;
-  if (!L) { document.getElementById('live-ampel').innerHTML = '<div class="nodata">Live-Daten folgen mit dem nächsten Datenlauf</div>'; return; }
-  // Ampel: Leiste über den Tag, Jetzt-Marke, Satz mit den grünen Zeitfenstern
-  const A = L.ampel;
-  if (A?.ts?.length) {
-    const i = liveJetztIdx(A.ts), st = A.stufe[i], gr = liveFenster(A.ts, A.stufe, 2);
-    document.getElementById('live-ampel').innerHTML = `<div class="live-satz"><span class="live-punkt" style="background:${AMPEL_F[st] || '#8c98a8'}"></span>
-      <b>Jetzt ${fmtN(A.anteil[i], 0)} % Erneuerbare</b> an der Last · Ampel ${AMPEL_T[st] || '–'}
-      <span class="note">· ${gr.length ? 'grün heute ' + gr.map(([a, b]) => liveUhr(A.ts[a]) + '–' + liveBis(A.ts[b])).join(', ') : 'heute kein grünes Zeitfenster'}</span></div>
-      <div class="live-leiste" role="img" aria-label="Stromampel heute je Viertelstunde">${A.ts.map((t, k) => `<i style="background:${AMPEL_F[A.stufe[k]] || '#d7dde5'}" title="${liveUhr(t)}: ${fmtN(A.anteil[k], 0)} %"${k === i ? ' class="jetzt"' : ''}></i>`).join('')}</div>
-      <div class="live-achse"><span>0 Uhr</span><span>6</span><span>12</span><span>18</span><span>24</span></div>`;
-  }
-  // Preise heute und morgen als eine Linie über zwei Tage
-  const PH = L.preis_heute, PM = L.preis_morgen, pts = [...(PH?.ts || []).map((t, k) => [t, PH.v[k]]), ...(PM?.ts || []).map((t, k) => [t, PM.v[k]])];
-  if (pts.length) {
-    const lbl = pts.map(([t]) => (t.endsWith('T00:00') ? liveTag(t) + ' ' : '') + liveUhr(t));
-    const m = PM?.v?.filter(v => v != null) || [], i0 = m.length ? PM.v.indexOf(Math.min(...m)) : -1, i1 = m.length ? PM.v.indexOf(Math.max(...m)) : -1;
-    document.getElementById('live-preis-satz').textContent = m.length ? `· morgen Ø ${fmtN(m.reduce((a, b) => a + b, 0) / m.length, 0)} €/MWh, am günstigsten ${liveUhr(PM.ts[i0])} (${fmtN(PM.v[i0], 0)}), am teuersten ${liveUhr(PM.ts[i1])} (${fmtN(PM.v[i1], 0)})` : '· Preise für morgen ab etwa 13 Uhr';
-    mkChart('chart-live-preis', 'line', lbl, [{label: 'Day-Ahead DE-LU', data: pts.map(p => p[1]), borderColor: '#2563eb', backgroundColor: '#2563eb18', fill: true, borderWidth: 1.6, pointRadius: 0, stepped: 'before'}], {
-      scales: {x: {ticks: {autoSkip: false, maxRotation: 0, color: '#8c98a8', font: {size: 10}, callback: (v, k) => /^(heute|morgen)|T(06|12|18):00/.test(pts[k][0]) || pts[k][0].endsWith('T00:00') ? (pts[k][0].endsWith('T00:00') ? liveTag(pts[k][0]) : liveUhr(pts[k][0])) : ''}, grid: {display: false}},
-               y: {ticks: {color: '#8c98a8', font: {size: 10}}, grid: {color: '#eef2f6'}, title: {display: true, text: '€/MWh', color: '#8c98a8', font: {size: 10}}}},
-      plugins: {legend: {display: false}, endLabels: {on: false}}});
-  }
-  // Prognose: Solar und Wind gestapelt, Last als Linie
-  const P = L.prognose || {}, basis = (P.last || P.solar || {}).ts || [];
-  if (basis.length) {
-    const wert = (r, t) => { if (!r) return null; const k = r.ts.indexOf(t); return k < 0 ? null : r.v[k] == null ? null : r.v[k] / 1000; };
-    const ws = basis.map(t => ((wert(P.wind_an, t) || 0) + (wert(P.wind_see, t) || 0) + (wert(P.solar, t) || 0)) || null);
-    const ia = liveJetztIdx(basis), ee = ws[ia], la = wert(P.last, basis[ia]);
-    document.getElementById('live-prog-satz').textContent = ee != null && la ? `· jetzt ${fmtN(ee, 0)} von ${fmtN(la, 0)} GW Last aus Wind und Sonne` : '';
-    mkChart('chart-live-prog', 'line', basis.map(t => (t.endsWith('T00:00') ? liveTag(t) + ' ' : '') + liveUhr(t)), [
-      {label: 'Wind auf See', data: basis.map(t => wert(P.wind_see, t)), borderColor: '#1e3a8a', backgroundColor: '#1e3a8acc', fill: 'origin', stack: 'ee', pointRadius: 0, borderWidth: 0},
-      {label: 'Wind an Land', data: basis.map(t => wert(P.wind_an, t)), borderColor: '#0e6cb6', backgroundColor: '#0e6cb6cc', fill: '-1', stack: 'ee', pointRadius: 0, borderWidth: 0},
-      {label: 'Solar', data: basis.map(t => wert(P.solar, t)), borderColor: '#e0a100', backgroundColor: '#e0a100cc', fill: '-1', stack: 'ee', pointRadius: 0, borderWidth: 0},
-      {label: 'Last', data: basis.map(t => wert(P.last, t)), borderColor: '#1a2332', borderWidth: 1.6, pointRadius: 0, fill: false, stack: 'last'},
-    ], {scales: {x: {ticks: {autoSkip: false, maxRotation: 0, color: '#8c98a8', font: {size: 10}, callback: (v, k) => basis[k].endsWith('T00:00') ? liveTag(basis[k]) : /T(06|12|18):00/.test(basis[k]) ? liveUhr(basis[k]) : ''}, grid: {display: false}},
-                 y: {stacked: true, ticks: {color: '#8c98a8', font: {size: 10}}, grid: {color: '#eef2f6'}, title: {display: true, text: 'GW', color: '#8c98a8', font: {size: 10}}}},
-        plugins: {legend: {display: true, position: 'bottom', labels: {boxWidth: 8, font: {size: 10}, color: '#56657a'}}, endLabels: {on: false}}});
-  }
-  const ab = L.abgerufen || D.meta?.sources?.strom_live?.last_success;
-  document.getElementById('live-sub').textContent = `Stromampel, Day-Ahead-Preise und Prognose · Energy-Charts (Fraunhofer ISE), Preise: Bundesnetzagentur | SMARD.de · Stand ${ab ? fmtDt(ab) : '–'}`;
-}
 function renderStrom() {
-  try { renderStromLive(); } catch (e) { console.error('renderStromLive', e); }
   const sm = D.smard;
   const ec = D.energy_charts;
 
@@ -7570,7 +7456,7 @@ function tabSignatur(tab) {
 // gewählt, bekommt jede Karte ohne eigene Länderwahl einen Hinweis, damit
 // niemand den deutschen Spritpreis für den österreichischen hält.
 const REGION_QUELLE = {fuel:'DE', heating_oil:'DE', smard:'DE', bnetza_gas:'DE', destatis_vpi:'DE', makro:'DE', kennzahlen:'DE',
-  weather:'DE', vor_ort:'DE', gas_sites:'DE', energy_charts:'DE', strom_live:'DE', entsoe:'DE', expansion:'DE',
+  weather:'DE', vor_ort:'DE', gas_sites:'DE', energy_charts:'DE', entsoe:'DE', expansion:'DE',
   commodities:'Welt', energy_futures:'Welt', eia_petroleum:'US', fred_energy:'US'};
 const REGION_TEXT = {DE:'gilt für Deutschland', Welt:'Weltmarkt – für alle Länder gleich', US:'gilt für die USA'};
 function folgtLand(card) {
@@ -7795,158 +7681,94 @@ function renderEuDayAhead() {
 // laufenden Jahres (bis zum Datenstand), das Vorjahr und ein Balken je Jahr.
 // Mengen (TWh, Stunden) sind im laufenden Jahr naturgemäß unvollständig,
 // Preise und Faktoren dagegen schon vergleichbar.
-// Jahreskennzahlen in drei Ansichten:
-//  Jahr bis heute – jedes Jahr vom 1. Januar bis zum selben Kalendertag wie der letzte Datenstand (fairer Vergleich)
-//  Gesamtjahr     – volle Kalenderjahre, das laufende als „bisher“
-//  Verlauf        – aufgelaufene Werte Tag für Tag, eine Linie je Jahr
-// „Jahr bis heute“ und „Verlauf“ rechnen aus den Tagessummen (kennzahlen_tage.json), „Gesamtjahr“ aus kennzahlen.json.
-const JAHR_GRUPPEN = ['Preise', 'Marktwerte', 'Erzeugung und Last', 'Wind und Sonne'];
-// [Schlüssel, Name, Einheit, Stellen, Gruppe, Erklärung, aus Tagessummen (S = Summen, j = Jahr) oder null, Verlauf: 'summe'|'quote']
 const JAHR_KZ = [
-  ['spot_avg', 'Spotpreis', '€/MWh', 1, 'Preise', 'zeitgewichteter Mittelwert Day-Ahead', S => S.h ? S.preis_h / S.h : null, 'quote'],
-  ['neg_hours', 'Stunden mit negativen Preisen', 'h', 0, 'Preise', 'Viertelstunden anteilig', S => S.neg_h, 'summe'],
-  ['spike_hours', 'Stunden über 200 €/MWh', 'h', 0, 'Preise', 'Preisspitzen', S => S.spitze_h, 'summe'],
-  ['gas_avg', 'Gaspreis TTF', '€/MWh', 1, 'Preise', 'Jahresmittel der Monatsschlusskurse – nur Gesamtjahr', null, null],
-  ['mvf_solar', 'Marktwertfaktor Solar', '', 2, 'Marktwerte', 'Marktwert ÷ mittlerer Spotpreis', S => S.solar && S.h ? (S.erl_solar * 1000 / S.solar) / (S.preis_h / S.h) : null, 'quote'],
-  ['mvf_wind_on', 'Marktwertfaktor Wind an Land', '', 2, 'Marktwerte', 'Marktwert ÷ mittlerer Spotpreis', S => S.wind_an && S.h ? (S.erl_wind_an * 1000 / S.wind_an) / (S.preis_h / S.h) : null, 'quote'],
-  ['mvf_wind_off', 'Marktwertfaktor Wind auf See', '', 2, 'Marktwerte', 'Marktwert ÷ mittlerer Spotpreis', S => S.wind_see && S.h ? (S.erl_wind_see * 1000 / S.wind_see) / (S.preis_h / S.h) : null, 'quote'],
-  ['mv_solar', 'Marktwert Solar', '€/MWh', 1, 'Marktwerte', 'erzeugungsgewichteter Spotpreis', S => S.solar ? S.erl_solar * 1000 / S.solar : null, 'quote'],
-  ['mv_wind_on', 'Marktwert Wind an Land', '€/MWh', 1, 'Marktwerte', 'erzeugungsgewichteter Spotpreis', S => S.wind_an ? S.erl_wind_an * 1000 / S.wind_an : null, 'quote'],
-  ['ren_share_load', 'Erneuerbare an der Last', '%', 1, 'Erzeugung und Last', 'öffentliche Nettoerzeugung', S => S.last ? S.ee / S.last * 100 : null, 'quote'],
-  ['load_twh', 'Last', 'TWh', 1, 'Erzeugung und Last', 'Netzlast', S => S.last / 1e6, 'summe'],
-  ['gen_twh', 'Erzeugung', 'TWh', 1, 'Erzeugung und Last', 'öffentliche Nettoerzeugung', S => S.erz / 1e6, 'summe'],
-  ['net_import_twh', 'Nettoimport', 'TWh', 1, 'Erzeugung und Last', 'positiv = Import, negativ = Export', S => S.import / 1e6, 'summe'],
-  ['solar_twh', 'Solarstrom', 'TWh', 1, 'Wind und Sonne', 'Netzeinspeisung', S => S.solar / 1e6, 'summe'],
-  ['wind_on_twh', 'Windstrom an Land', 'TWh', 1, 'Wind und Sonne', 'Netzeinspeisung', S => S.wind_an / 1e6, 'summe'],
-  ['wind_off_twh', 'Windstrom auf See', 'TWh', 1, 'Wind und Sonne', 'Netzeinspeisung', S => S.wind_see / 1e6, 'summe'],
-  ['flh_solar', 'Volllaststunden Solar', 'h', 0, 'Wind und Sonne', 'nur Netzeinspeisung, ohne Eigenverbrauch', (S, j) => jahrFlh(S.solar, 'solar', j), 'summe'],
-  ['flh_wind_on', 'Volllaststunden Wind an Land', 'h', 0, 'Wind und Sonne', 'Erzeugung ÷ mittlere Leistung', (S, j) => jahrFlh(S.wind_an, 'wind_on', j), 'summe'],
-  ['flh_wind_off', 'Volllaststunden Wind auf See', 'h', 0, 'Wind und Sonne', 'Erzeugung ÷ mittlere Leistung', (S, j) => jahrFlh(S.wind_see, 'wind_off', j), 'summe'],
+  ['spot_avg',       'Spotpreis',                 '€/MWh', 1, '#1e3a5f', 'zeitgewichteter Mittelwert Day-Ahead DE-LU'],
+  ['gas_avg',        'Gaspreis TTF',              '€/MWh', 1, '#dc6803', 'Jahresmittel der Monatsschlusskurse'],
+  ['mvf_solar',      'Marktwertfaktor Solar',     '',      2, '#e0a100', 'Marktwert Solar ÷ mittlerer Spotpreis'],
+  ['mvf_wind_on',    'Marktwertfaktor Wind an Land','',    2, '#0e6cb6', 'Marktwert Wind an Land ÷ mittlerer Spotpreis'],
+  ['mvf_wind_off',   'Marktwertfaktor Wind auf See','',    2, '#1e3a8a', 'Marktwert Wind auf See ÷ mittlerer Spotpreis'],
+  ['ren_share_load', 'Erneuerbare an der Last',   '%',     1, '#1f9d55', 'öffentliche Nettoerzeugung'],
+  ['load_twh',       'Last',                      'TWh',   1, '#56657a', 'Netzlast'],
+  ['gen_twh',        'Erzeugung',                 'TWh',   1, '#7e57c2', 'öffentliche Nettoerzeugung'],
+  ['net_import_twh', 'Nettoimport',               'TWh',   1, '#0891b2', 'positiv = Import, negativ = Export'],
+  ['neg_hours',      'Stunden mit negativen Preisen','h',  0, '#1f9d55', 'Viertelstunden anteilig'],
+  ['spike_hours',    'Stunden über 200 €/MWh',    'h',     0, '#c0392b', 'Preisspitzen'],
+  ['mv_solar',       'Marktwert Solar',           '€/MWh', 1, '#e0a100', 'erzeugungsgewichteter Spotpreis'],
+  ['mv_wind_on',     'Marktwert Wind an Land',    '€/MWh', 1, '#0e6cb6', 'erzeugungsgewichteter Spotpreis'],
+  ['flh_wind_on',    'Volllaststunden Wind an Land','h',   0, '#0e6cb6', 'Erzeugung ÷ mittlere Leistung'],
+  ['flh_wind_off',   'Volllaststunden Wind auf See','h',   0, '#1e3a8a', 'Erzeugung ÷ mittlere Leistung'],
+  ['flh_solar',      'Volllaststunden Solar',     'h',     0, '#e0a100', 'nur Netzeinspeisung, ohne Eigenverbrauch'],
 ];
-const JAHR_F = {alt: '#c9d3df', vor: '#7d93ad', akt: '#2563eb'};
-let jahrModus = '10', jahrSicht = 'ytd', jahrVerlaufK = 'ren_share_load';
-try { const v = JSON.parse(localStorage.getItem('energydash:jahr') || '{}'); jahrModus = v.m || jahrModus; jahrSicht = v.s || jahrSicht; jahrVerlaufK = v.k || jahrVerlaufK; } catch (e) {}
-const jahrMerken = () => { try { localStorage.setItem('energydash:jahr', JSON.stringify({m: jahrModus, s: jahrSicht, k: jahrVerlaufK})); } catch (e) {} };
-
-function jahrFlh(mwh, key, j) {
-  const c = D.kennzahlen?.capacity_gw?.[key] || {}, a = c[j], b = c[j - 1], gw = ((a ?? b) + (b ?? a)) / 2;
-  return mwh != null && gw ? mwh / (gw * 1000) : null;
-}
-// Tag im Jahr (0-basiert) für Monat/Tag in einem bestimmten Jahr – gleicher Kalendertag über Schaltjahre hinweg
-const jahrTagIdx = (j, mmdd) => Math.round((Date.UTC(j, +mmdd.slice(0, 2) - 1, +mmdd.slice(3, 5)) - Date.UTC(j, 0, 1)) / 864e5);
-function jahrSummen(j, bisIdx) {
-  const t = D.kennzahlen_tage?.jahre?.[j]; if (!t) return null;
-  const S = {}; for (const f of D.kennzahlen_tage.felder) { const a = t[f] || []; let s = 0; for (let i = 0; i <= Math.min(bisIdx, a.length - 1); i++) s += a[i] || 0; S[f] = s; }
-  return S;
-}
-// Werte je Jahr in der gewählten Ansicht: {jahr, partial, werte: {schlüssel: wert}}
-function jahrWerte() {
-  const kz = D.kennzahlen, tage = D.kennzahlen_tage;
-  let jahre = (kz?.years || []).slice().sort((a, b) => a.year - b.year);
-  if (jahrModus === '10') jahre = jahre.slice(-10);
-  const akt = jahre.at(-1);
-  if (jahrSicht === 'voll' || !tage?.jahre || !akt) return {stichtag: null, liste: jahre.map(y => ({jahr: y.year, partial: y.partial, until: y.until, werte: Object.fromEntries(JAHR_KZ.map(([k]) => [k, y[k] ?? null]))}))};
-  const ta = tage.jahre[akt.year] || {}, n = (ta.last || []).length;
-  const stichtag = new Date(Date.UTC(akt.year, 0, n)).toISOString().slice(5, 10);   // MM-TT des letzten Datentags
-  return {stichtag, liste: jahre.map(y => { const S = jahrSummen(y.year, jahrTagIdx(y.year, stichtag));
-    return {jahr: y.year, partial: y.year === akt.year && akt.partial, werte: Object.fromEntries(JAHR_KZ.map(([k, , , , , , f]) => [k, S && f ? f(S, y.year) : null]))}; })};
-}
+let jahrModus = '10';
 
 function renderJahr() {
-  const kz = D.kennzahlen, grid = document.getElementById('jahr-grid');
-  const binde = (id, attr, setz) => { const sw = document.getElementById(id); if (!sw) return;
-    sw.querySelectorAll('.range-opt').forEach(b => b.classList.toggle('active', b.dataset[attr] === (attr === 's' ? jahrSicht : jahrModus)));
-    if (sw.dataset.bound) return; sw.dataset.bound = '1';
-    sw.querySelectorAll('.range-opt').forEach(b => b.addEventListener('click', () => { setz(b.dataset[attr]); jahrMerken(); renderJahr(); autoStamp('jahr'); })); };
-  binde('jahr-sicht', 's', v => jahrSicht = v);
-  binde('jahr-modus', 'm', v => jahrModus = v);
+  const kz = D.kennzahlen;
+  const grid = document.getElementById('jahr-grid');
+  const sw = document.getElementById('jahr-modus');
+  if (sw && !sw.dataset.bound) {
+    sw.dataset.bound = '1';
+    sw.querySelectorAll('.range-opt').forEach(b => b.addEventListener('click', () => {
+      jahrModus = b.dataset.m;
+      sw.querySelectorAll('.range-opt').forEach(x => x.classList.toggle('active', x === b));
+      renderJahr(); autoStamp('jahr');
+    }));
+  }
   if (!kz?.years?.length) {
-    grid.innerHTML = `<div class="card"><div class="nodata">Jahreskennzahlen noch nicht abgerufen</div></div>`;
-    document.getElementById('jahr-tabelle').innerHTML = ''; return;
+    grid.innerHTML = `<div class="card g12"><div class="nodata">Jahreskennzahlen noch nicht abgerufen
+      <span class="why">Die Quelle <code>kennzahlen</code> läuft zweimal täglich über GitHub Actions.</span></div></div>`;
+    document.getElementById('jahr-tabelle').innerHTML = '';
+    return;
   }
-  if (jahrSicht !== 'voll' && !D.kennzahlen_tage?.jahre) jahrSicht = 'voll';
-  const {stichtag, liste} = jahrWerte(), akt = liste.at(-1), vor = liste.at(-2);
-  const stTxt = stichtag ? `${+stichtag.slice(3)}.${+stichtag.slice(0, 2)}.` : '';
+  let jahre = kz.years.slice().sort((a, b) => a.year - b.year);
+  if (jahrModus === '10') jahre = jahre.slice(-10);
+  const akt = jahre.at(-1), vor = jahre.at(-2);
   const sub = document.getElementById('jahr-sub');
-  if (sub) sub.textContent = `Deutschland · Energy-Charts (Fraunhofer ISE) · ${jahrSicht === 'voll' ? 'volle Kalenderjahre' + (akt.partial ? `, ${akt.jahr} bisher` : '') : `jeweils 1. Januar bis ${stTxt}`}`;
-  document.getElementById('jahr-erkl').innerHTML = jahrSicht === 'ytd'
-    ? `<b>Jahr bis heute:</b> jedes Jahr vom 1. Januar bis zum ${stTxt} – so lässt sich ${akt.jahr} fair mit den Vorjahren vergleichen.`
-    : jahrSicht === 'voll' ? `<b>Gesamtjahr:</b> volle Kalenderjahre. ${akt.partial ? `${akt.jahr} läuft noch und ist deshalb nicht mit den Vorjahren vergleichbar – dafür „Jahr bis heute“.` : ''}`
-    : `<b>Verlauf:</b> wie sich eine Kennzahl über das Jahr aufbaut – jede Linie ein Jahr, ${akt.jahr} hervorgehoben.`;
-  const verlaufBox = document.getElementById('jahr-verlauf-box');
-  verlaufBox.hidden = jahrSicht !== 'verlauf';
-  const vergl = jahrSicht === 'voll' ? 'ggü. ' + (vor?.jahr || '') : `ggü. ${vor?.jahr || ''} bis ${stTxt}`;
-  const d = (k, n) => (akt.werte[k] != null && vor?.werte[k] != null) ? ((akt.werte[k] - vor.werte[k] >= 0 ? '▲ +' : '▼ ') + fmtN(akt.werte[k] - vor.werte[k], n) + ' ' + vergl) : '';
+  if (sub) sub.textContent = `Deutschland · Energy-Charts (Fraunhofer ISE) · ${akt.year}${akt.partial ? ' bis ' + akt.until.split('-').reverse().join('.') : ''}`;
+
+  // Kopfzeile: die vier Zahlen, nach denen am häufigsten gefragt wird
+  const d = (k, n) => (akt[k] != null && vor?.[k] != null)
+    ? ((akt[k] - vor[k] >= 0 ? '▲ +' : '▼ ') + fmtN(akt[k] - vor[k], n) + ' ggü. ' + vor.year) : '';
   document.getElementById('kpi-jahr').innerHTML = kpis([
-    {label: `Spotpreis ${akt.jahr}`, val: fmtN(akt.werte.spot_avg, 1), unit: '€/MWh', delta: d('spot_avg', 1), color: JAHR_F.akt},
-    {label: 'Erneuerbare an der Last', val: fmtN(akt.werte.ren_share_load, 1) + ' %', unit: 'öffentliche Nettoerzeugung', delta: d('ren_share_load', 1), color: JAHR_F.akt},
-    {label: 'Negative Stunden', val: fmtN(akt.werte.neg_hours, 0), unit: 'h', delta: d('neg_hours', 0), color: JAHR_F.akt},
-    {label: 'Marktwertfaktor Solar', val: fmtN(akt.werte.mvf_solar, 2), unit: 'Solar-Marktwert ÷ Spotpreis', delta: d('mvf_solar', 2), color: JAHR_F.akt},
+    {label:`Spotpreis ${akt.year}`, val:fmtN(akt.spot_avg,1), unit:'€/MWh', delta:d('spot_avg',1), color:'#1e3a5f'},
+    {label:'Marktwertfaktor Solar', val:fmtN(akt.mvf_solar,2), unit:'Solar-Marktwert ÷ Spotpreis', delta:d('mvf_solar',2), color:'#e0a100'},
+    {label:'Negative Stunden', val:fmtN(akt.neg_hours,0), unit:akt.partial ? 'h · bisher' : 'h', color:'#1f9d55'},
+    {label:'EE-Anteil Last', val:fmtN(akt.ren_share_load,1)+' %', unit:'öffentliche Nettoerzeugung', delta:d('ren_share_load',1), color:'#1f9d55'},
   ]);
-  if (jahrSicht === 'verlauf') { grid.innerHTML = ''; jahrVerlauf(liste); }
-  else {
-    const kz2 = JAHR_KZ.filter(([k, , , , , , f]) => jahrSicht === 'voll' || f);
-    grid.innerHTML = JAHR_GRUPPEN.map(gr => { const L = kz2.filter(x => x[4] === gr); if (!L.length) return '';
-      return `<div class="jahr-gruppe"><h3 class="jahr-gr-t">${gr}</h3><div class="jahr-reihe">${L.map(([k, lbl, unit, dec, , note]) => {
-        const w = akt.werte[k], v = vor?.werte[k], diff = w != null && v != null ? w - v : null;
-        return `<div class="jahr-k" data-src="kennzahlen">
-          <div class="jahr-k-t" title="${note.replace(/"/g, '&quot;')}">${lbl}</div>
-          <div class="jahr-k-w"><b>${fmtN(w, dec)}</b> <span>${unit}</span>${akt.partial && jahrSicht === 'voll' ? ' <em>bisher</em>' : ''}</div>
-          <div class="jahr-k-d">${diff != null ? `${diff >= 0 ? '+' : '−'}${fmtN(Math.abs(diff), dec)} ${unit} ggü. ${vor.jahr}` : '&nbsp;'}</div>
-          <div class="jahr-k-c" data-canvas-for="jk-${k}"><canvas id="jk-${k}"></canvas></div></div>`; }).join('')}</div></div>`; }).join('');
-    kz2.forEach(([k, lbl, unit, dec]) => {
-      mkChart('jk-' + k, 'bar', liste.map(y => String(y.jahr)), [{
-        label: lbl, data: liste.map(y => y.werte[k]), borderRadius: 2, maxBarThickness: 18,
-        backgroundColor: liste.map((y, i) => i === liste.length - 1 ? JAHR_F.akt : i === liste.length - 2 ? JAHR_F.vor : JAHR_F.alt),
-      }], {
-        scales: {x: {grid: {display: false}, ticks: {color: '#8c98a8', font: {size: 9}, maxRotation: 0, autoSkip: true, maxTicksLimit: 5}},
-                 y: {display: false, beginAtZero: !/^mvf/.test(k)}},
-        plugins: {tooltip: {callbacks: {label: c => `${fmtN(c.raw, dec)} ${unit}${liste[c.dataIndex].partial && jahrSicht === 'voll' ? ' (bisher)' : ''}`}}},
-      });
+
+  grid.innerHTML = JAHR_KZ.map(([k, lbl, unit, dec, col, note]) => `
+    <div class="card g3 jahr-card" data-src="kennzahlen">
+      <div class="card-hdr"><div>
+        <div class="card-title">${lbl}</div>
+        <div class="card-sub">${note}</div>
+      </div></div>
+      <div class="jahr-wert"><b>${fmtN(akt[k], dec)}</b> <span>${unit}</span>
+        ${akt.partial ? '<em>bisher</em>' : ''}</div>
+      <div class="jahr-vor">${vor ? `${vor.year}: ${fmtN(vor[k], dec)} ${unit}` : ''}</div>
+      <div class="chart-wrap" style="height:120px" data-canvas-for="jk-${k}"><canvas id="jk-${k}"></canvas></div>
+    </div>`).join('');
+  JAHR_KZ.forEach(([k, lbl, unit, dec, col]) => {
+    mkChart('jk-' + k, 'bar', jahre.map(y => String(y.year)), [{
+      label:lbl, data:jahre.map(y => y[k] ?? null), borderRadius:3, maxBarThickness:28,
+      backgroundColor:jahre.map(y => y.partial ? col + '66' : col),
+    }], {
+      scales:{x:{grid:{display:false}, ticks:{color:'#8c98a8', font:{size:9}, maxRotation:0, autoSkip:true, maxTicksLimit:6}},
+              y:{grid:{color:'#eef2f6'}, ticks:{color:'#8c98a8', font:{size:9}, maxTicksLimit:4}, beginAtZero:!/^mvf/.test(k)}},
+      plugins:{tooltip:{callbacks:{label:c => `${fmtN(c.raw, dec)} ${unit}${jahre[c.dataIndex].partial ? ' (bisher)' : ''}`}}},
     });
-  }
-  // Tabelle in derselben Ansicht
-  const kzT = JAHR_KZ.filter(([k, , , , , , f]) => jahrSicht === 'voll' || f);
-  const th = kzT.map(([k, lbl, unit]) => `<th class="num">${lbl}${unit ? ` <span style="text-transform:none;font-weight:500">${unit}</span>` : ''}</th>`).join('');
-  const rows = liste.slice().reverse().map(y => `<tr${y.partial && jahrSicht === 'voll' ? ' style="font-style:italic"' : ''}><td><b>${y.jahr}</b>${y.partial && jahrSicht === 'voll' && y.until ? ' (bis ' + y.until.slice(5).split('-').reverse().join('.') + '.)' : ''}</td>` +
-    kzT.map(([k, , , dec]) => `<td class="num">${fmtN(y.werte[k], dec)}</td>`).join('') + '</tr>').join('');
-  document.getElementById('jahr-tab-sub').textContent = jahrSicht === 'voll' ? 'volle Kalenderjahre, laufendes Jahr kursiv' : `jeweils 1. Januar bis ${stTxt}`;
+  });
+
+  const th = JAHR_KZ.map(([k, lbl, unit]) => `<th class="num">${lbl}${unit ? ` <span style="text-transform:none;font-weight:500">${unit}</span>` : ''}</th>`).join('');
+  const rows = kz.years.slice().sort((a, b) => b.year - a.year).map(y =>
+    `<tr${y.partial ? ' style="font-style:italic"' : ''}><td><b>${y.year}</b>${y.partial ? ' (bis ' + y.until.slice(5).split('-').reverse().join('.') + '.)' : ''}</td>` +
+    JAHR_KZ.map(([k, , , dec]) => `<td class="num">${fmtN(y[k], dec)}</td>`).join('') + '</tr>').join('');
   document.getElementById('jahr-tabelle').innerHTML =
     `<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Jahr</th>${th}</tr></thead><tbody>${rows}</tbody></table></div>
      <div style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.6">
      Marktwert = erzeugungsgewichteter Day-Ahead-Preis, Faktor = Marktwert ÷ zeitgewichteter Mittelpreis.
      Volllaststunden aus öffentlicher Nettoerzeugung und mittlerer installierter Leistung (Jahresende Vorjahr und laufendes Jahr);
      bei Solar daher unter den amtlichen Werten, weil Eigenverbrauch fehlt. Bis 30.09.2018 Gebotszone DE-AT-LU.
-     „Jahr bis heute“ und „Verlauf“ aus Tagessummen nach Berliner Kalendertagen.</div>`;
-}
-
-// Verlauf: aufgelaufene Werte vom 1. Januar an, eine Linie je Jahr
-function jahrVerlauf(liste) {
-  const wahl = document.getElementById('jahr-verlauf-wahl'), opt = JAHR_KZ.filter(x => x[6] && x[7]);
-  if (!wahl.options.length) { wahl.innerHTML = opt.map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join('');
-    wahl.addEventListener('change', () => { jahrVerlaufK = wahl.value; jahrMerken(); renderJahr(); }); }
-  if (!opt.some(x => x[0] === jahrVerlaufK)) jahrVerlaufK = opt[0][0];
-  wahl.value = jahrVerlaufK;
-  const [k, lbl, unit, dec, , note, f, art] = opt.find(x => x[0] === jahrVerlaufK);
-  document.getElementById('jahr-verlauf-titel').textContent = lbl + (unit ? ` (${unit})` : '');
-  document.getElementById('jahr-verlauf-sub').textContent = `${art === 'summe' ? 'aufsummiert' : 'Mittel'} vom 1. Januar bis zum jeweiligen Tag · ${note}`;
-  const T = D.kennzahlen_tage.jahre, felder = D.kennzahlen_tage.felder;
-  const labels = Array.from({length: 366}, (_, i) => { const dt = new Date(Date.UTC(2024, 0, 1 + i)); return dt.getUTCDate() === 1 ? dt.toLocaleDateString('de-DE', {month: 'short', timeZone: 'UTC'}) : ''; });
-  const n = liste.length;
-  const ds = liste.map((y, idx) => { const t = T[y.jahr]; if (!t) return null; const len = (t.last || []).length, S = Object.fromEntries(felder.map(x => [x, 0])), punkte = [];
-    for (let i = 0; i < len; i++) { for (const x of felder) S[x] += (t[x] || [])[i] || 0; if (i % 3 === 2 || i === len - 1) { const v = f(S, y.jahr); punkte.push({x: i, y: v == null ? null : +v.toFixed(3)}); } }
-    const akt = idx === n - 1, vor = idx === n - 2;
-    return {label: String(y.jahr), data: punkte, parsing: false, borderColor: akt ? JAHR_F.akt : vor ? JAHR_F.vor : JAHR_F.alt, borderWidth: akt ? 2.6 : vor ? 1.8 : 1.1, pointRadius: 0, tension: .2, order: akt ? 0 : vor ? 1 : 2};
-  }).filter(Boolean);
-  if (CH['chart-jahr-verlauf']) CH['chart-jahr-verlauf'].destroy();
-  CH['chart-jahr-verlauf'] = new Chart(document.getElementById('chart-jahr-verlauf'), {type: 'line', data: {datasets: ds},
-    options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'nearest', intersect: false},
-      layout: {padding: {right: 46}},
-      plugins: {legend: {display: false}, endLabels: {on: true},
-        tooltip: {callbacks: {title: it => new Date(Date.UTC(2023, 0, 1 + it[0].raw.x)).toLocaleDateString('de-DE', {day: 'numeric', month: 'long', timeZone: 'UTC'}),
-          label: c => `${c.dataset.label}: ${fmtN(c.raw.y, dec)} ${unit}`}}},
-      scales: {x: {type: 'linear', min: 0, max: 365, grid: {display: false}, ticks: {stepSize: 30.4, color: '#8c98a8', font: {size: 10}, callback: v => labels[Math.round(v)] || new Date(Date.UTC(2023, 0, 1 + Math.round(v))).toLocaleDateString('de-DE', {month: 'short', timeZone: 'UTC'})}},
-               y: {grid: {color: '#eef2f6'}, ticks: {color: '#8c98a8', font: {size: 10}, callback: v => fmtN(v, dec > 1 ? 2 : Math.abs(v) < 10 ? 1 : 0)}, beginAtZero: art === 'summe'}}}});
+     Zuschlagswerte der Ausschreibungen und Redispatch-Mengen/-Kosten fehlen noch: sie gibt es nur über die
+     Netztransparenz-WebAPI (Zugang nötig) bzw. die BNetzA-Ergebnisseiten.</div>`;
 }
 
 // ══════════════════════════════════════════════
