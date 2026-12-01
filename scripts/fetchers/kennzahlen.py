@@ -20,12 +20,28 @@ installierte Leistung (jährlich). Pro Kalenderjahr zwei große Abrufe
 Abgeschlossene Jahre werden aus der vorigen Datei übernommen und nicht neu
 geladen; pro Lauf werden höchstens MAX_BACKFILL fehlende Jahre nachgeholt,
 das laufende Jahr wird immer neu gerechnet (YTD).
+
+Zusätzlich je Jahr Tagessummen (data/kennzahlen_tage.json, Berliner Kalendertage):
+Last, Erzeugung, Erneuerbare, Solar, Wind an Land/auf See, Nettoimport (MWh),
+Preis×Stunden und Preisstunden, negative und Spitzenstunden, Erlöse von Solar und
+Wind (Preis × Erzeugung, Tsd. €). Daraus rechnet die Seite „Jahr bis heute“ für jedes
+Jahr bis zum selben Kalendertag und den Verlauf über das Jahr.
 """
+import json
+import os
 import time
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
-from core import http, store
+from zoneinfo import ZoneInfo
+
+from core import http, paths, store
+
+TAGE_DATEI = os.path.join(paths.DATA_DIR, 'kennzahlen_tage.json')
+TAGE_FELDER = ['last', 'erz', 'ee', 'solar', 'wind_an', 'wind_see', 'import',
+               'preis_h', 'h', 'neg_h', 'spitze_h', 'erl_solar', 'erl_wind_an', 'erl_wind_see']
+BERLIN = ZoneInfo('Europe/Berlin')
+ZEIT_BUDGET = 230          # Sekunden je Lauf für das Nachrechnen alter Jahre
 
 API = 'https://api.energy-charts.info'
 FIRST_YEAR = 2015
@@ -181,6 +197,55 @@ def _compute_year(year: int, cap: Dict[str, Dict[int, float]]) -> Optional[dict]
     residual = energy('Residual load')
     net_import = energy('Cross border electricity trading')
 
+    # Tagessummen (Berliner Kalendertag, Index = Tag im Jahr − 1)
+    n_tage = (datetime(year + 1, 1, 1) - datetime(year, 1, 1)).days
+    T = {f: [0.0] * n_tage for f in TAGE_FELDER}
+    tag_cache: Dict[int, int] = {}
+
+    def tag(t: int) -> int:
+        k = t // 900
+        if k not in tag_cache:
+            d = datetime.fromtimestamp(t, BERLIN)
+            tag_cache[k] = (d.timetuple().tm_yday - 1) if d.year == year else -1
+        return tag_cache[k]
+
+    col = {n: types.get(n) or [] for n in types}
+    ren_names = [n for n in types if n in RENEWABLE]
+    gen_names = [n for n in types if n not in GEN_EXCLUDE]
+    for i, t in enumerate(ts):
+        di = tag(t)
+        if di < 0:
+            continue
+        h = dur[i]
+        v = lambda n: ((col.get(n) or [])[i] if i < len(col.get(n) or []) else 0.0) or 0.0
+        T['last'][di] += v('Load') * h
+        T['erz'][di] += sum(v(n) for n in gen_names) * h
+        T['ee'][di] += sum(v(n) for n in ren_names) * h
+        s_, wn, wf = v('Solar') * h, v('Wind onshore') * h, v('Wind offshore') * h
+        T['solar'][di] += s_
+        T['wind_an'][di] += wn
+        T['wind_see'][di] += wf
+        T['import'][di] += v('Cross border electricity trading') * h
+        p = at(t)
+        if p is not None:
+            T['erl_solar'][di] += p * s_ / 1000.0
+            T['erl_wind_an'][di] += p * wn / 1000.0
+            T['erl_wind_see'][di] += p * wf / 1000.0
+    for t, p, h in zip(pr['ts'], pr['price'], p_dur):
+        di = tag(t)
+        if di < 0:
+            continue
+        T['preis_h'][di] += p * h
+        T['h'][di] += h
+        if p < 0:
+            T['neg_h'][di] += h
+        if p > SPIKE_EUR:
+            T['spitze_h'][di] += h
+    letzter = max((i for i in range(n_tage) if T['last'][i]), default=-1)     # nach der Last, nicht nach den Preisen für morgen
+    tage = {f: [(round(x) if f in ('last', 'erz', 'ee', 'solar', 'wind_an', 'wind_see', 'import',
+                                     'erl_solar', 'erl_wind_an', 'erl_wind_see')
+                 else round(x, 2)) for x in T[f][:letzter + 1]] for f in TAGE_FELDER}
+
     span_h = (ts[-1] - ts[0]) / 3600.0 + dur[-1]
     year_h = (datetime(year + 1, 1, 1) - datetime(year, 1, 1)).total_seconds() / 3600.0
     partial = span_h < year_h - 48
@@ -230,6 +295,7 @@ def _compute_year(year: int, cap: Dict[str, Dict[int, float]]) -> Optional[dict]
         'flh_wind_on': r(flh('wind_on', 'Wind onshore'), 0),
         'flh_wind_off': r(flh('wind_off', 'Wind offshore'), 0),
         'computed_at': store.now_iso(),
+        '_tage': tage,
     }
 
 
@@ -241,10 +307,16 @@ def fetch() -> dict:
 
     cap = _capacity()
     gas = _gas_yearly()
+    try:
+        with open(TAGE_DATEI, encoding='utf-8') as fh:
+            tage_alt = (json.load(fh) or {}).get('jahre') or {}
+    except Exception:
+        tage_alt = {}
+    t_start = time.time()
 
     def needs(y: int) -> bool:
         e = old.get(y)
-        if e is None or e.get('partial'):
+        if e is None or e.get('partial') or str(y) not in tage_alt:
             return True
         # Vorjahr bis Mitte Januar nachrechnen (späte Datenkorrekturen)
         if y == this_year - 1 and now.month == 1 and now.day < 20:
@@ -256,10 +328,14 @@ def fetch() -> dict:
     todo = todo[:MAX_BACKFILL + 1]
     errors = []
     for y in todo:
+        if y != this_year and time.time() - t_start > ZEIT_BUDGET:
+            print(f'  · kennzahlen: Zeitbudget erreicht, {y} und ältere im nächsten Lauf')
+            break
         try:
             t0 = time.time()
             res = _compute_year(y, cap)
             if res:
+                tage_alt[str(y)] = res.pop('_tage')
                 old[y] = res
                 print(f'  · kennzahlen {y}: ok ({time.time() - t0:.1f}s)')
         except Exception as e:
@@ -274,9 +350,19 @@ def fetch() -> dict:
         e = dict(old[y])
         if gas.get(y) is not None:
             e['gas_avg'] = gas[y]
+        elif (prev_gas := next((x.get('gas_avg') for x in prev.get('years', []) if isinstance(x, dict) and x.get('year') == y), None)) is not None:
+            e['gas_avg'] = prev_gas          # Yahoo gesperrt: letzten Wert behalten
         years.append(e)
 
     missing = [y for y in range(FIRST_YEAR, this_year + 1) if y not in old]
+    os.makedirs(paths.DATA_DIR, exist_ok=True)
+    with open(TAGE_DATEI + '.tmp', 'w', encoding='utf-8') as fh:
+        json.dump({'stand': store.now_iso(), 'felder': TAGE_FELDER,
+                   'einheiten': {'last': 'MWh', 'erz': 'MWh', 'ee': 'MWh', 'solar': 'MWh', 'wind_an': 'MWh', 'wind_see': 'MWh',
+                                 'import': 'MWh (positiv = Import)', 'preis_h': '€/MWh × h', 'h': 'h', 'neg_h': 'h', 'spitze_h': 'h',
+                                 'erl_solar': 'Tsd. €', 'erl_wind_an': 'Tsd. €', 'erl_wind_see': 'Tsd. €'},
+                   'jahre': {k: tage_alt[k] for k in sorted(tage_alt)}}, fh, separators=(',', ':'))
+    os.replace(TAGE_DATEI + '.tmp', TAGE_DATEI)
     return {
         'data': {
             'years': years,
