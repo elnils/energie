@@ -72,7 +72,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:0 2
 /* Cards in one row share a height and the chart takes the free space, so
    a row of two or three cards lines up on desktop. */
 .card{display:flex;flex-direction:column}
-.card > .chart-wrap{flex:0 0 auto}
+.card > .chart-wrap{flex:1 1 auto}
 .card-hdr{min-height:38px}
 .saison-ctrl{display:flex;flex-wrap:wrap;gap:8px 12px;margin-bottom:8px;font-size:11px;color:var(--text2)}
 .saison-ctrl label{display:flex;align-items:center;gap:5px}
@@ -536,22 +536,6 @@ main{padding-top:22px}
 .consent-save{display:block;width:calc(100% - 28px);margin:4px 14px 14px;min-height:40px;border-radius:10px;
   border:1px solid var(--border-strong);background:var(--bg-alt);font:inherit;font-weight:600;cursor:pointer}
 body.consent-offen{overflow:hidden}
-/* Desktop: Karten und Tabellen begrenzt, Größe wählbar (kompakt · normal · groß) */
-:root{--karte-max:540px;--tab-max:470px}
-:root[data-groesse="kompakt"]{--karte-max:430px;--tab-max:360px}
-:root[data-groesse="gross"]{--karte-max:720px;--tab-max:640px}
-@media (min-width:761px){
-  .map-wrap svg{max-height:var(--karte-max);width:auto;max-width:100%;margin:0 auto}
-  #map-vo svg,.vo-karte .map-wrap svg{max-height:var(--karte-max)}
-  #fx-table,#gassites-tbl{max-height:var(--tab-max)!important;overflow:auto}
-  .card .tbl-scroll{max-height:var(--tab-max);overflow:auto}
-  .tbl thead th{position:sticky;top:0;background:var(--card);z-index:1}
-}
-@media (max-width:760px){.groesse-wahl{display:none!important}}
-#map-eu text{font-size:14px;stroke-width:3.5px}
-.gs-betr{font-size:10.5px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
-.news-mehr{display:block;margin:14px auto 4px;min-width:220px}
-
 /* Strom live */
 .live-satz{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin:2px 0 8px}
 .live-punkt{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--border)}
@@ -1055,12 +1039,6 @@ main [style*="font-size:11px"]{font-size:12px!important}
 <header>
   <div class="logo"><span class="logo-mark" aria-hidden="true">⚡</span>Energie<span class="logo-sub">Dashboard DE/EU</span></div>
   <div class="hdr-right">
-    <label class="land-global groesse-wahl" title="Größe von Grafiken, Karten und Tabellen auf großen Bildschirmen">
-      <span>Größe</span>
-      <select id="groesse-wahl" onchange="groesseSetzen(this.value)" aria-label="Darstellungsgröße">
-        <option value="kompakt">kompakt</option><option value="normal">normal</option><option value="gross">groß</option>
-      </select>
-    </label>
     <label class="land-global" title="Gilt für alle Grafiken mit Länderwahl; fehlt das Land in einer Quelle, zeigt sie Deutschland">
       <span>Land</span>
       <select id="land-global" onchange="setLandGlobal(this.value)" aria-label="Land für alle Grafiken"></select>
@@ -4215,7 +4193,6 @@ let newsCategory = 'alle';
 function setNewsCategory(cat) {
   newsCategory = cat;
   newsSource = 'alle';  // reset source filter when category changes
-  newsZeige = 30;
   document.querySelectorAll('#news-category-tabs .nf-kat').forEach(b => {
     b.classList.toggle('active', b.dataset.newscat === cat);
   });
@@ -4223,15 +4200,12 @@ function setNewsCategory(cat) {
 }
 
 function filterNews(src) {
-  newsSource = src; newsZeige = 30;
+  newsSource = src;
   const sel = document.getElementById('news-source-filter');
   if (sel && sel.value !== src) sel.value = src;
   renderNewsGrid();
 }
 
-// Nicht 200 Meldungen auf einmal: 30, dann je Tipp 30 weitere
-let newsZeige = 30;
-function newsMehr() { newsZeige += 30; renderNewsGrid(); }
 function renderNewsGrid() {
   const news = D.news;
   const wrap = document.getElementById('news-wrap');
@@ -4251,7 +4225,6 @@ function renderNewsGrid() {
     return;
   }
 
-  const gesamt = arts.length; arts = arts.slice(0, newsZeige);
   wrap.innerHTML = `<div class="news-grid">${arts.map(a => {
     const date = a.date ? new Date(a.date).toLocaleDateString('de-DE',
                   {day:'2-digit',month:'2-digit',year:'numeric'}) : '';
@@ -4262,7 +4235,7 @@ function renderNewsGrid() {
       ${a.summary ? `<div class="news-sum">${a.summary}</div>` : ''}
       <div class="news-date">${date}</div>
     </div>`;
-  }).join('')}</div>${gesamt > arts.length ? `<button class="btn news-mehr" onclick="newsMehr()">Weitere ${Math.min(30, gesamt - arts.length)} von ${gesamt - arts.length} anzeigen</button>` : ''}`;
+  }).join('')}</div>`;
 }
 
 function renderNews() {
@@ -7621,29 +7594,6 @@ function landHinweise(tab) {
   });
 }
 
-// ══════════════════════════════════════════════
-// DARSTELLUNGSGRÖSSE (Desktop): kompakt · normal · groß
-// Karten- und Tabellenhöhen über CSS-Variablen, Grafikhöhen über einen Faktor auf die festgelegte Höhe.
-// Auf dem Handy gilt immer die eigene Handy-Ansicht.
-// ══════════════════════════════════════════════
-const GROESSE_KEY = 'energydash:groesse', GROESSE_F = {kompakt: .82, normal: 1, gross: 1.28};
-let GROESSE = (() => { try { return localStorage.getItem(GROESSE_KEY) || 'normal'; } catch (e) { return 'normal'; } })();
-function groesseAnwenden(wurzel) {
-  document.documentElement.dataset.groesse = GROESSE;
-  const f = innerWidth > 760 ? (GROESSE_F[GROESSE] || 1) : 1;
-  (wurzel || document).querySelectorAll('.chart-wrap').forEach(w => {
-    const h0 = w.dataset.h0 || (w.style.height.endsWith('px') ? parseFloat(w.style.height) : null);
-    if (!h0) return; w.dataset.h0 = h0;
-    const soll = Math.round(h0 * f) + 'px'; if (w.style.height !== soll) w.style.height = soll;
-  });
-}
-(() => { const los = () => { const w = document.getElementById('groesse-wahl'); if (w) w.value = GROESSE; groesseAnwenden(); };
-  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', los) : setTimeout(los, 0); })();
-function groesseSetzen(g) {
-  GROESSE = GROESSE_F[g] ? g : 'normal'; try { localStorage.setItem(GROESSE_KEY, GROESSE); } catch (e) {}
-  groesseAnwenden(); Object.values(CH).forEach(c => { try { c.resize(); } catch (e) {} });
-}
-
 function renderTab(tab){
   _tabStand[tab] = tabSignatur(tab);
   // Range bar always renders, even if main render crashes
@@ -7673,7 +7623,6 @@ function renderTab(tab){
     }
     try { addExportButtons(tab); } catch(e) { console.error('export buttons', e); }
     try { landHinweise(tab); setTimeout(() => landHinweise(tab), 700); } catch(e) { console.error('landHinweise', e); }
-    try { groesseAnwenden(document.getElementById('panel-' + tab)); } catch(e) {}
     try { _gerendert.add(tab); addStarButtons(tab); setTimeout(() => addStarButtons(tab), 600); } catch(e) { console.error('stars', e); }
   }
 }
@@ -8852,9 +8801,9 @@ async function renderGasStandorte(boxId = 'map-gassites', subEl = null) {
   const tbl = document.getElementById('gassites-tbl');
   if (tbl && boxId === 'map-gassites') {
     const summeGas = gs.speicher.reduce((a, x) => a + (x.gas_twh || 0), 0), summeVol = gs.speicher.reduce((a, x) => a + (x.volumen_twh || 0), 0);
-    tbl.innerHTML = `<table class="tbl"><thead><tr><th>Standort</th><th class="num">Füllstand</th><th class="num">Gas / Volumen TWh</th><th class="num">Netto GWh/d</th></tr></thead><tbody>` +
-      gs.standorte.map(x => `<tr><td><b>${x.ort}</b><div class="gs-betr" title="${x.betreiber.join(', ')}">${x.betreiber.slice(0, 2).join(', ')}${x.betreiber.length > 2 ? ' u. a.' : ''}${x.speicher > 1 ? ` · ${x.speicher} Speicher` : ''}</div></td>
-        <td class="num" style="white-space:nowrap">${fmtN(x.fuellstand, 1)} %</td><td class="num" style="white-space:nowrap">${fmtN(x.gas_twh, 1)} / ${fmtN(x.volumen_twh, 1)}</td>
+    tbl.innerHTML = `<table class="tbl"><thead><tr><th>Standort</th><th class="num">Füllstand</th><th class="num">TWh</th><th class="num">Netto GWh/d</th></tr></thead><tbody>` +
+      gs.standorte.map(x => `<tr><td><b>${x.ort}</b><div style="font-size:10px;color:var(--text3)">${x.betreiber.join(', ')}${x.speicher > 1 ? ` · ${x.speicher} Speicher` : ''}</div></td>
+        <td class="num">${fmtN(x.fuellstand, 1)} %</td><td class="num">${fmtN(x.gas_twh, 1)} / ${fmtN(x.volumen_twh, 1)}</td>
         <td class="num ${x.netto_gwh >= 0 ? 'pos' : 'neg'}">${x.netto_gwh >= 0 ? '+' : ''}${fmtN(x.netto_gwh, 0)}</td></tr>`).join('') +
       `</tbody></table><div style="font-size:10px;color:var(--text3);margin-top:6px">Alle gemeldeten Anlagen zusammen: ${fmtN(summeGas, 1)} von ${fmtN(summeVol, 1)} TWh
       (${summeVol ? fmtN(100 * summeGas / summeVol, 1) : '—'} %). Verbund-Meldungen (z. B. EWE-Zonen) können sich mit Einzelanlagen überschneiden.</div>`;
