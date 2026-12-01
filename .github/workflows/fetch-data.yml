@@ -2,10 +2,10 @@ name: Fetch Energy Data
 
 on:
   schedule:
-    # Stündlich zu einer ruhigen Minute (Läufe zur vollen Stunde verschiebt oder
-    # verwirft GitHub bei Last häufig) – für Stromampel, Preise und Prognose.
-    # Jede Quelle entscheidet über ihr Intervall selbst, ob sie abgerufen wird.
-    - cron: '23 * * * *'
+    # Alle zwei Stunden zu einer ruhigen Minute: Läufe zur vollen Stunde
+    # verschiebt oder verwirft GitHub bei Last häufig. Jede Quelle entscheidet
+    # über ihr Intervall selbst, ob sie abgerufen wird.
+    - cron: '23 */2 * * *'
   workflow_dispatch:
     inputs:
       force:

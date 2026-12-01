@@ -38,7 +38,7 @@ from fetchers import (
     commodities, news, fx_ecb, heating_oil, destatis_vpi,
     entsog, entsoe, eia_petroleum, fred_energy, eurostat_oil,
     energy_futures, eurostat_prices, eurostat_env, worldbank_g20,
-    bnetza_gas, gas_storage_history, kennzahlen, makro, gas_sites, themen, vor_ort, strom_live,
+    bnetza_gas, gas_storage_history, kennzahlen, makro, gas_sites, themen, vor_ort,
 )
 
 
@@ -55,8 +55,6 @@ from fetchers import (
 # the whole run.
 SCHEDULE = [
     ('SMARD',            'smard',           smard.fetch,            60,    90),
-    # Stromampel, Preise für morgen, Prognose Wind/Solar/Last (Energy-Charts v2) – kleine Abrufe, stündlich
-    ('Strom live',       'strom_live',      strom_live.fetch,       55,    60),
     ('Energy-Charts',    'energy_charts',   energy_charts.fetch,    60,    90),
     ('AGSI/ALSI Gas',    'gas_storage',     gas_storage.fetch,      360,   90),
     ('ENTSOG Flows',     'entsog',          entsog.fetch,           360,   120),
