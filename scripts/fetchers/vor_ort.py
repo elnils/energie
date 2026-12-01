@@ -49,7 +49,9 @@ KBA = 'https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ1/fz1_{j
 # nach Einwohnern aufgeteilt (Anteile bleiben dabei für beide gleich)
 KBA_GEMEINSAM = {'07211': ('07211', '07235')}     # Trier und Trier-Saarburg
 
-TRAEGER = {'solar': '2495', 'speicher': '2496', 'wind': '2497'}
+TRAEGER = {'solar': '2495', 'speicher': '2496', 'wind': '2497', 'bio': '2493', 'wasser': '2498'}
+BALKON = '2961'            # Art der Solaranlage: steckerfertige Solaranlage („Balkonkraftwerk“)
+GEZAEHLT = ('solar', 'speicher', 'balkon')
 IN_BETRIEB = '35'
 ZAEHL_FRIST = int(os.environ.get('VOR_ORT_FRIST', '420'))   # Sekunden für Zählabrufe je Lauf
 WOCHE = 6                  # Tage, bis Wind, Ladesäulen und KBA neu geladen werden
@@ -125,13 +127,13 @@ def _mastr(s, filt: str, page=1, size=1) -> dict:
 
 
 def _zaehlen(s, kreise: dict, vorher: dict) -> tuple:
-    """Anzahl Solaranlagen und Speicher in Betrieb je Kreis (nur Trefferzahl).
+    """Anzahl Solaranlagen, Speicher und Balkonkraftwerke in Betrieb je Kreis (nur Trefferzahl).
     Reihenfolge: fehlende Werte zuerst, dann die ältesten; was in der Frist
     nicht dran war, behält den Wert und das Datum des letzten Laufs."""
     def alter(nuts, art):
         v = vorher.get(nuts) or {}
         return ('0' if v.get(f'{art}_n') is None else v.get(f'z_{art}') or '1')
-    auftraege = sorted(((nuts, k['ags'], art) for nuts, k in kreise.items() for art in ('solar', 'speicher')),
+    auftraege = sorted(((nuts, k['ags'], art) for nuts, k in kreise.items() for art in GEZAEHLT),
                        key=lambda a: alter(a[0], a[2]))
     ergebnis, fehler, ende = {}, 0, time.time() + ZAEHL_FRIST
     heute = date.today().isoformat()
@@ -139,8 +141,11 @@ def _zaehlen(s, kreise: dict, vorher: dict) -> tuple:
     def eins(ags, art):
         if time.time() > ende:
             return None
-        f = (f"Gemeindeschlüssel~sw~'{ags}'~and~Energieträger~eq~'{TRAEGER[art]}'"
+        traeger = TRAEGER['solar'] if art == 'balkon' else TRAEGER[art]
+        f = (f"Gemeindeschlüssel~sw~'{ags}'~and~Energieträger~eq~'{traeger}'"
              f"~and~Betriebs-Status~eq~'{IN_BETRIEB}'")
+        if art == 'balkon':
+            f += f"~and~Art der Solaranlage~eq~'{BALKON}'"
         return int(_mastr(s, f)['Total'])
 
     with ThreadPoolExecutor(max_workers=4) as ex:
@@ -160,7 +165,13 @@ def _zaehlen(s, kreise: dict, vorher: dict) -> tuple:
 
 def _wind(s) -> tuple:
     """Alle Windanlagen in Betrieb; Anzahl und Leistung (MW) je Kreisschlüssel."""
-    f = f"Energieträger~eq~'{TRAEGER['wind']}'~and~Betriebs-Status~eq~'{IN_BETRIEB}'"
+    return _alle(s, 'wind')
+
+
+def _alle(s, art: str) -> tuple:
+    """Alle Anlagen eines Energieträgers in Betrieb; Anzahl und Leistung (MW) je Kreisschlüssel,
+    dazu die ohne Gemeindeschlüssel (bei Wind: auf See)."""
+    f = f"Energieträger~eq~'{TRAEGER[art]}'~and~Betriebs-Status~eq~'{IN_BETRIEB}'"
     je, see_n, see_mw, gesamt, seite = {}, 0, 0.0, None, 1
     while True:
         d = _mastr(s, f, page=seite, size=5000)
@@ -181,7 +192,7 @@ def _wind(s) -> tuple:
         seite += 1
     gezaehlt = sum(a[0] for a in je.values()) + see_n
     if gesamt and gezaehlt < gesamt * 0.95:
-        raise RuntimeError(f'Wind: nur {gezaehlt} von {gesamt} Anlagen gelesen')
+        raise RuntimeError(f'{art}: nur {gezaehlt} von {gesamt} Anlagen gelesen')
     return je, {'n': see_n, 'mw': round(see_mw, 1)}
 
 
@@ -264,7 +275,7 @@ def fetch() -> dict:
     alt_stand = alt_daten.get('stand') or {}
     kreise, kreise_stand = _kreise(s)
     stand = {'kreise': kreise_stand, 'geladen': dict(alt_stand.get('geladen') or {})}
-    for t in ('wind', 'lade', 'kba', 'mastr'):
+    for t in ('wind', 'bio', 'wasser', 'lade', 'kba', 'mastr'):
         if alt_stand.get(t):
             stand[t] = alt_stand[t]
     fehler, heute = [], date.today().isoformat()
@@ -288,6 +299,21 @@ def fetch() -> dict:
         except Exception as e:
             fehler.append(f'Wind: {type(e).__name__}: {e}'[:200])
             uebernehmen('wind_n', 'wind_mw')
+
+    # Biomasse und Wasserkraft (vollständig, mit Leistung) – höchstens einmal pro Woche
+    for art in ('bio', 'wasser'):
+        if _frisch(alt_stand, art) and vorher and any((v or {}).get(f'{art}_n') is not None for v in vorher.values()):
+            uebernehmen(f'{art}_n', f'{art}_mw')
+            continue
+        try:
+            je, _ = _alle(s, art)
+            for nuts, k in kreise.items():
+                n, mw = je.get(k['ags'], [0, 0.0])
+                k[f'{art}_n'], k[f'{art}_mw'] = n, round(mw, 1)
+            stand[art] = stand['geladen'][art] = heute
+        except Exception as e:
+            fehler.append(f'{art}: {type(e).__name__}: {e}'[:200])
+            uebernehmen(f'{art}_n', f'{art}_mw')
 
     # Ladepunkte – höchstens einmal pro Woche
     if _frisch(alt_stand, 'lade') and vorher:
@@ -325,13 +351,13 @@ def fetch() -> dict:
             fehler.append(f'KBA: {type(e).__name__}: {e}'[:200])
             uebernehmen('pkw', 'bev', 'phev', 'kba_geteilt')
 
-    # Solar und Speicher: rollierende Zählung je Kreis
+    # Solar, Speicher und Balkonkraftwerke: rollierende Zählung je Kreis
     try:
         z, nfehl = _zaehlen(s, kreise, vorher)
         for nuts, k in kreise.items():
-            for art in ('solar', 'speicher'):
+            for art in GEZAEHLT:
                 k[f'{art}_n'], k[f'z_{art}'] = z.get((nuts, art), (None, None))
-        daten = [k[f'z_{a}'] for k in kreise.values() for a in ('solar', 'speicher') if k.get(f'z_{a}')]
+        daten = [k[f'z_{a}'] for k in kreise.values() for a in GEZAEHLT if k.get(f'z_{a}')]
         if daten:
             stand['mastr'] = min(daten)          # ältester Zählstand
             stand['mastr_bis'] = max(daten)
@@ -339,12 +365,12 @@ def fetch() -> dict:
             fehler.append(f'MaStR: {nfehl} Zählabrufe ohne Antwort (Werte vom letzten Lauf)')
     except Exception as e:
         fehler.append(f'MaStR: {type(e).__name__}: {e}'[:200])
-        uebernehmen('solar_n', 'speicher_n', 'z_solar', 'z_speicher')
+        uebernehmen(*[f'{a}_n' for a in GEZAEHLT], *[f'z_{a}' for a in GEZAEHLT])
 
     if not any(k.get('solar_n') or k.get('wind_n') or k.get('bev') for k in kreise.values()):
         raise RuntimeError('Vor Ort: keine Kennzahl abrufbar; ' + '; '.join(fehler[:4]))
 
-    offen = sum(1 for k in kreise.values() for a in ('solar', 'speicher') if k.get(f'{a}_n') is None)
+    offen = sum(1 for k in kreise.values() for a in GEZAEHLT if k.get(f'{a}_n') is None)
     return {
         'data': {
             'kreise': kreise,
@@ -362,6 +388,6 @@ def fetch() -> dict:
         },
         'meta': {
             'source': 'Destatis, Marktstammdatenregister, Ladesäulenregister, Kraftfahrt-Bundesamt',
-            'note': 'Zählung je Kreis rollierend; Wind, Ladesäulen und KBA wöchentlich.',
+            'note': 'Zählung je Kreis rollierend; Wind, Biomasse, Wasserkraft, Ladesäulen und KBA wöchentlich.',
         },
     }

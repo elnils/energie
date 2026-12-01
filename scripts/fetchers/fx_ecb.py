@@ -15,6 +15,9 @@ from datetime import datetime
 from core import http, validators, history
 
 
+URL_HIST_ALL = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip'   # alle Tage seit 1999, CSV im ZIP
+LANG_AB = '2005-01-01'
+LANG_CCY = ['USD', 'GBP', 'CHF', 'JPY', 'CNY']
 URL_DAILY = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml'
 URL_HIST_90D = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml'
 
@@ -90,6 +93,25 @@ def fetch() -> dict:
         if pts:
             series[ccy] = pts
 
+    # Lange Reihe (seit 2005) für den Vergleich: ein Datumsfeld, je Währung ein Wertefeld
+    lang = None
+    try:
+        import csv, io, zipfile
+        r3 = s.get(URL_HIST_ALL, timeout=40)
+        r3.raise_for_status()
+        z = zipfile.ZipFile(io.BytesIO(r3.content))
+        rd = csv.DictReader(io.TextIOWrapper(z.open(z.namelist()[0]), encoding='utf-8'))
+        zeilen = sorted((row for row in rd if (row.get('Date') or '') >= LANG_AB), key=lambda row: row['Date'])
+        def zahl(x):
+            try:
+                return round(float(x), 5)
+            except (TypeError, ValueError):
+                return None
+        lang = {'daten': [row['Date'] for row in zeilen],
+                'kurse': {c: [zahl((row.get(c) or '').strip()) for row in zeilen] for c in LANG_CCY}}
+    except Exception as e:
+        print(f'  ! fx lange Reihe: {e}')
+
     # History: append today's rate for the major currencies
     rates_today = today.get('rates', {}) if isinstance(today, dict) else {}
     history.record_history('fx', {
@@ -104,6 +126,7 @@ def fetch() -> dict:
             'current': today,
             'priority': PRIORITY,
             'series_90d': series,
+            'lang': lang,
             'all_rates_today': today['rates'],
         },
         'meta': {
