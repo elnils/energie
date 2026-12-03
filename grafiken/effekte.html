@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Effekte und Ursachen · Energie Analytics</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f7f9; --surface:#ffffff; --border:#dde3eb; --grid:#eef1f5; --axis:#c5cdd8;
+  --text:#191919; --text2:#56657a; --text3:#8c98a8;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647; --ref:#a8b3c2;
+  --div-neg:#ec4647; --div-mid:#efefef; --div-pos:#257de0;
+  --seq-1:#cce3fd; --seq-2:#9dc8f7; --seq-3:#6aabf1; --seq-4:#338ced; --seq-5:#2370cd; --seq-6:#1757ac; --seq-7:#0e3d7e;
+  --q-braun:#7c5e2a; --q-stein:#4a5568; --q-gas:#dc6803; --q-kern:#7e57c2; --q-oel:#94a3b8; --q-bio:#1f9d55; --q-wasser:#0891b2;
+  --q-wind_see:#1e3a8a; --q-wind_an:#0e6cb6; --q-wind:#0e6cb6; --q-solar:#e3a008; --q-import:#cfd6df;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+.lead{color:var(--text2);margin:0 0 14px;max-width:820px}
+.inhalt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.inhalt a{font-size:12.5px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:2px 10px;background:var(--surface)}
+.abschnitt{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin:30px 0 10px;scroll-margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{grid-column:span 6;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px 14px;min-width:0;position:relative}
+.card.breit{grid-column:span 12}
+.card h2{font-size:17px;margin:0;letter-spacing:-.005em;padding-right:120px}
+.nr{display:inline-block;min-width:22px;height:22px;border-radius:6px;background:var(--grid);color:var(--text2);font-size:12px;font-weight:700;text-align:center;line-height:22px;margin-right:8px;vertical-align:1px}
+.takt{position:absolute;top:16px;right:18px;font-size:11px;color:var(--text3);border:1px solid var(--border);border-radius:999px;padding:1px 8px}
+.befund{font-size:14.5px;margin:6px 0 10px;color:var(--text)}
+.befund b{font-weight:650}
+.wie{font-size:12px;color:var(--text3);margin-top:10px;border-top:1px solid var(--grid);padding-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text2);margin:2px 0 6px}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+.leg i.linie{border-radius:2px;height:3px;width:14px;vertical-align:3px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-size:11px;fill:var(--text3)}
+svg .lbl{fill:var(--text2);font-size:11.5px}
+svg .lbl-b{fill:var(--text);font-size:12px;font-weight:600}
+canvas{display:block;width:100%}
+.tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12.5px;box-shadow:0 8px 24px -8px rgba(0,0,0,.25);display:none;z-index:9;max-width:280px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:4px 0 8px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--surface);color:var(--text2);font:inherit;font-size:12px;padding:3px 9px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button.an{background:var(--text);color:var(--surface)}
+.regler{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 16px;margin:6px 0 10px}
+.regler.vier{grid-template-columns:repeat(4,1fr)}
+.regler label{font-size:12px;color:var(--text2);display:grid;gap:2px}
+.regler output{font-weight:650;color:var(--text);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--s1)}
+.knopf{border:1px solid var(--border);background:var(--surface);color:var(--text2);border-radius:8px;font:inherit;font-size:12px;padding:3px 10px;cursor:pointer}
+.knopf:hover{color:var(--text);border-color:var(--text3)}
+.zeile2{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start}
+.liste h4{font-size:12px;margin:4px 0 4px;color:var(--text2);font-weight:650}
+.liste ol{margin:0 0 10px;padding-left:18px;font-size:12.5px}
+.liste li{display:flex;gap:8px}.liste li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.liste li span:last-child{color:var(--text2);font-variant-numeric:tabular-nums}
+.waffeln{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 18px}
+.waffel{min-width:0}
+.waffel .j{font-size:12.5px;font-weight:650;margin-top:4px;display:flex;flex-wrap:wrap;gap:0 6px;justify-content:space-between}
+.waffel .j span{color:var(--text2);font-weight:400}
+table.ep{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.ep th{font-weight:600;color:var(--text2);text-align:right;padding:3px 6px;border-bottom:1px solid var(--border)}
+table.ep td{text-align:right;padding:3px 6px;border-bottom:1px solid var(--grid)}
+table.ep th:first-child,table.ep td:first-child{text-align:left}
+.dreh{cursor:grab;touch-action:pan-y}
+.dreh:active{cursor:grabbing}
+.hinweis3d{font-size:11.5px;color:var(--text3)}
+input.suche{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);min-width:220px}
+.zeile2>*{min-width:0}
+.zwei{grid-template-columns:1fr 1fr}.zwei-r{grid-template-columns:minmax(0,1fr) 340px}
+@media (max-width:860px){.zwei,.zwei-r{grid-template-columns:1fr}.card{grid-column:span 12}.zeile2{grid-template-columns:1fr}.regler,.regler.vier{grid-template-columns:1fr 1fr}.waffeln{grid-template-columns:repeat(3,1fr)}.card h2{padding-right:0}.takt{position:static;display:inline-block;margin:6px 0 0}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="description" content="Nicht nur zeigen, sondern erklären: Wie stark drückt Wind den Strompreis? Wie viel vom Preisanstieg kommt vom Gas? Was hat der Atomausstieg verändert? Gerechnet mit den Stundendaten seit 2015, Tagestemperaturen und den Kreisdaten.">
+<style>
+/* ══ Gleiches Erscheinungsbild wie Energie-Dashboard und Energie Analytics ══ */
+:root{--bg:#f7f7f5;--surface:#fff;--border:#e6e6e6;--text:#111;--text2:#555;--text3:#8c8c8c;--bg-alt:#f3f3f1;--navy:#0f2540}
+body{background:var(--bg);font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.gkopf{display:flex;align-items:center;justify-content:space-between;gap:16px;height:58px;padding:0 20px;position:sticky;top:0;z-index:200;
+  background:linear-gradient(180deg,#14304f 0%,#0f2540 100%);color:#e8eef6;box-shadow:0 6px 18px -12px rgba(15,37,64,.6)}
+.gmarke{display:flex;align-items:center;gap:2px}
+.mlogo{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.mlogo .logo-mark{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.1);color:#ffd166;font-size:15px;display:inline-flex;align-items:center;justify-content:center;margin-right:2px}
+.mlogo .logo-sub{color:#8fa6c2;font-weight:400;margin-left:-2px}
+.app-chev{border:0;background:none;color:#8fa6c2;cursor:pointer;padding:4px;margin-left:2px;display:inline-flex;border-radius:6px}.app-chev:hover{background:rgba(255,255,255,.1);color:#fff}.app-chev svg{width:18px;height:18px}
+.grechts{display:flex;gap:10px;align-items:center}
+.hbtn{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 11px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.hbtn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
+.app-wahl[hidden]{display:none}.app-wahl{position:fixed;inset:0;z-index:300}.app-scrim{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.app-panel{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:#fff;border-radius:16px 16px 0 0;padding:4px 0 14px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media (min-width:760px){.app-panel{top:76px;bottom:auto;border-radius:14px}}
+.app-kopf{display:flex;justify-content:flex-end;padding:2px 8px;border-bottom:1px solid var(--border)}.app-zu{border:0;background:none;font-size:22px;cursor:pointer;color:var(--text2)}
+.app-w{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none}.app-w.an{background:var(--bg)}
+.app-mark{width:42px;height:42px;border-radius:10px;background:#12345c;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}.app-mark.ana{background:#0f766e}
+.app-t{display:flex;flex-direction:column;flex:1}.app-t span{font-size:13px;color:var(--text2)}.app-ok{color:#0f766e;font-weight:700}
+.gpfad{font-size:13px;color:var(--text3);margin:0 0 6px}.gpfad a{color:var(--text2);text-decoration:none}.gpfad a:hover{color:var(--text)}
+main h1{font-size:28px;letter-spacing:-.02em}
+.card{border-radius:12px;border-color:var(--border)}
+.nr,.takt{display:none!important}
+.card h2{padding-right:0}
+.card:target{outline:2px solid #c9d6e8;outline-offset:2px}
+.card{scroll-margin-top:74px}
+.gfuss{max-width:1240px;margin:0 auto;padding:0 20px 40px;font-size:12.5px;color:var(--text3)}
+@media (max-width:760px){.gkopf{height:auto;min-height:52px;padding:6px 12px}.mlogo{font-size:17px}.hbtn span{display:none}.hbtn{padding:4px 9px}main h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header class="gkopf"><div class="gmarke"><a class="mlogo" href="../analytics.html"><span class="logo-mark" aria-hidden="true">⚡</span>Energie<span class="logo-sub">Analytics</span></a><button class="app-chev" id="app-chev" aria-label="Zwischen Energie-Dashboard und Energie Analytics wechseln" title="Dashboard / Analytics"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div class="grechts"><a class="hbtn" href="../analytics.html#alle" title="Alle Grafiken">☰<span> Alle Grafiken</span></a><a class="hbtn" href="../index.html" title="Zum Energie-Dashboard">⚡<span> Dashboard</span></a></div></header>
+<div class="app-wahl" id="app-wahl" hidden><div class="app-scrim" data-zu></div><div class="app-panel" role="dialog" aria-label="Seite wählen"><div class="app-kopf"><button class="app-zu" data-zu aria-label="Schließen">×</button></div>
+  <a class="app-w" href="../index.html"><span class="app-mark">⚡</span><span class="app-t"><b>Energie-Dashboard</b><span>Lage, Preise, Versorgung – laufend aktualisiert</span></span></a>
+  <a class="app-w an" href="../analytics.html"><span class="app-mark ana">A</span><span class="app-t"><b>Energie Analytics</b><span>Fragen, Karten, Netz und Vergleiche</span></span><span class="app-ok">✓</span></a></div></div>
+<main>
+  <p class="gpfad"><a href="../analytics.html#alle">Energie Analytics · Alle Grafiken</a></p>
+  <h1>Effekte und Ursachen</h1>
+  <p class="lead">Nicht nur zeigen, sondern erklären: Wie stark drückt Wind den Strompreis? Wie viel vom Preisanstieg kommt vom Gas? Was hat der Atomausstieg verändert? Gerechnet mit den Stundendaten seit 2015, Tagestemperaturen und den Kreisdaten. Datenstand <span id="stand"></span>.</p>
+  <nav class="inhalt"><a href="#e1">Strompreis</a><a href="#e2">Verbrauch und Handel</a><a href="#e3">Atomausstieg</a><a href="#e4">Regionen</a><a href="#e5">Wetterjahre</a></nav>
+
+  <div class="abschnitt" id="e1">Was den Strompreis treibt</div>
+  <div class="grid">
+    <section id="k55" class="card">
+      <h2><span class="nr">55</span>Wie stark Wind und Sonne den Preis drücken</h2><span class="takt">täglich</span>
+      <p class="befund" id="me-befund"></p>
+      <div class="leg" id="me-leg"></div>
+      <svg id="me" viewBox="0 0 560 340" role="img" aria-label="Merit-Order-Effekt je Jahr"></svg>
+      <div class="wie">Regression über alle Stunden eines Jahres: Day-Ahead-Preis erklärt durch Wind- und Solarleistung, Verbrauch, Gaspreis (TTF), Wochenende/Feiertag, Uhrzeit und Monat. Gezeigt: um wie viel €/MWh der Preis je zusätzlichem GW Wind bzw. Sonne sinkt, mit 95-%-Bereich. Ab 2018, weil der Gaspreis erst seitdem vorliegt.</div>
+    </section>
+
+    <section id="k56" class="card">
+      <h2><span class="nr">56</span>Preis-Schätzer: was kostet Strom, wenn …?</h2><span class="takt">täglich</span>
+      <p class="befund" id="ps-befund"></p>
+      <div class="regler" style="grid-template-columns:1fr 1fr">
+        <label><span id="ps-i-wind"></span> Wind <output id="ps-o-wind"></output><input type="range" id="ps-wind" min="0" max="60" step="1"></label>
+        <label><span id="ps-i-solar"></span> Sonne <output id="ps-o-solar"></output><input type="range" id="ps-solar" min="0" max="65" step="1"></label>
+        <label>Verbrauch <output id="ps-o-last"></output><input type="range" id="ps-last" min="35" max="80" step="1"></label>
+        <label><span id="ps-i-gas"></span> Gaspreis <output id="ps-o-gas"></output><input type="range" id="ps-gas" min="10" max="150" step="1"></label>
+        <label>Uhrzeit <output id="ps-o-std"></output><input type="range" id="ps-std" min="0" max="23" step="1" value="18"></label>
+        <label>Monat <output id="ps-o-mon"></output><input type="range" id="ps-mon" min="1" max="12" step="1" value="1"></label>
+      </div>
+      <div class="ctl"><div class="seg" id="ps-tag"><button data-t="0" class="an">Werktag</button><button data-t="1">Wochenende/Feiertag</button></div></div>
+      <svg id="ps" viewBox="0 0 560 150" role="img" aria-label="Geschätzter Strompreis"></svg>
+      <div class="wie" id="ps-wie"></div>
+    </section>
+
+    <section id="k57" class="card breit">
+      <h2><span class="nr">57</span>Warum Strom teurer ist als 2019 – in Klötzen</h2><span class="takt">jährlich</span>
+      <p class="befund" id="wf-befund"></p>
+      <svg id="wf" viewBox="0 0 1180 330" role="img" aria-label="Wasserfall: Zerlegung des Preisanstiegs"></svg>
+      <div class="wie" id="wf-wie"></div>
+    </section>
+
+    <section id="k58" class="card breit">
+      <h2><span class="nr">58</span>Wie eng der Strompreis am Gaspreis hängt</h2><span class="takt">täglich</span>
+      <p class="befund" id="gk-befund"></p>
+      <svg id="gk" viewBox="0 0 1180 300" role="img" aria-label="Gleitende Kopplung des Strompreises an den Gaspreis"></svg>
+      <div class="wie">Gleitende Regression über jeweils 180 Tage: Tagesmittel des Strompreises erklärt durch Gaspreis, Wind und Sonne und Verbrauch. Linie: Wie viele €/MWh der Strompreis steigt, wenn Gas 1 €/MWh teurer wird; Band: 95-%-Bereich. Um 2 heißt: Gaskraftwerke setzen fast immer den Preis (sie brauchen rund 2 MWh Gas je MWh Strom).</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="e2">Verbrauch und Handel</div>
+  <div class="grid">
+    <section id="k59" class="card breit">
+      <h2><span class="nr">59</span>Strom wird temperaturabhängiger – der Wärmepumpen-Effekt</h2><span class="takt">jährlich</span>
+      <p class="befund" id="te-befund"></p>
+      <div class="zeile2 zwei">
+        <div><div class="leg" id="te-leg"></div><svg id="te1" viewBox="0 0 560 330" role="img" aria-label="Stromverbrauch gegen Temperatur"></svg></div>
+        <svg id="te2" viewBox="0 0 560 360" role="img" aria-label="Zusätzlicher Verbrauch je Grad Kälte, je Jahr"></svg>
+      </div>
+      <div class="wie">Werktage unter 15 °C: Tagesmittel des Stromverbrauchs gegen die mittlere Temperatur aus sechs Großstädten (Open-Meteo). Rechts die Steigung je Jahr: wie viele GW mehr Strom gebraucht werden, wenn es 1 °C kälter ist. 2026 bis November.</div>
+    </section>
+
+    <section id="k60" class="card">
+      <h2><span class="nr">60</span>Viel Wind und Sonne – mehr Export</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ha-befund"></p>
+      <div class="leg" id="ha-leg"></div>
+      <svg id="ha" viewBox="0 0 560 340" role="img" aria-label="Stromhandel gegen Wind- und Solarleistung"></svg>
+      <div class="wie">Alle Stunden eines Jahres nach Wind- und Solarleistung sortiert (5-GW-Stufen), Mittel des Stromhandels je Stufe. Über null: Deutschland importiert, unter null: exportiert.</div>
+    </section>
+
+    <section id="k61" class="card">
+      <h2><span class="nr">61</span>Wann der Strompreis unter null fällt</h2><span class="takt">täglich</span>
+      <p class="befund" id="ng-befund"></p>
+      <div class="ctl"><div class="seg" id="ng-jahr"></div></div>
+      <div class="leg"><span><i class="linie" style="background:var(--s1)"></i>Werktag</span><span><i class="linie" style="background:var(--s2)"></i>Wochenende und Feiertag</span></div>
+      <svg id="ng" viewBox="0 0 560 320" role="img" aria-label="Wahrscheinlichkeit negativer Preise"></svg>
+      <div class="wie">Anteil der Stunden mit negativem Preis, nach Anteil von Wind und Sonne am Verbrauch (10-%-Stufen). Stufen mit weniger als 15 Stunden sind ausgelassen.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="e3">Atomausstieg</div>
+  <div class="grid">
+    <section id="k62" class="card breit">
+      <h2><span class="nr">62</span>Was der Atomausstieg am 15. April 2023 verändert hat</h2><span class="takt">einmalig</span>
+      <p class="befund" id="at-befund"></p>
+      <div class="zeile2 zwei-r">
+        <svg id="at1" viewBox="0 0 760 320" role="img" aria-label="Stromhandel je Monat seit 2021"></svg>
+        <svg id="at2" viewBox="0 0 360 320" role="img" aria-label="Importe vorher und nachher, roh und bereinigt"></svg>
+      </div>
+      <div class="wie">Vergleich je ein Jahr vor und nach dem 15.4.2023. „Bereinigt“: Regression des täglichen Stromhandels auf einen Nachher-Schalter, Wind, Sonne, Verbrauch, Gaspreis, Wochenende und Monat – so zählt nur, was nicht durch Wetter, Jahreszeit und Gaspreis erklärt wird. Andere gleichzeitige Änderungen (Kraftwerke in Nachbarländern, CO₂-Preis) stecken noch mit drin.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="e4">Regionen</div>
+  <div class="grid">
+    <section id="k63" class="card">
+      <h2><span class="nr">63</span>Was erklärt, wo E-Autos fahren?</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ev-befund"></p>
+      <svg id="ev" viewBox="0 0 560 320" role="img" aria-label="Einflussgrößen auf den E-Auto-Anteil"></svg>
+      <div class="wie" id="ev-wie"></div>
+    </section>
+
+    <section id="k64" class="card">
+      <h2><span class="nr">64</span>Balkonkraftwerke: eher bei Eigentümern als bei Mietern</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="bk-befund"></p>
+      <div class="leg"><span><i style="background:var(--s1);border-radius:50%"></i>Landkreise</span><span><i style="background:var(--s2);border-radius:50%"></i>Kreisfreie Städte</span><span><i class="linie" style="background:var(--ref)"></i>Trend</span></div>
+      <svg id="bk" viewBox="0 0 560 330" role="img" aria-label="Balkonkraftwerke gegen Mieterquote"></svg>
+      <div class="wie" id="bk-wie"></div>
+    </section>
+
+    <section id="k65" class="card">
+      <h2><span class="nr">65</span>Wer zur Solaranlage einen Speicher baut</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="sq-befund"></p>
+      <div class="leg"><span><i style="background:var(--s1);border-radius:50%"></i>Landkreise</span><span><i style="background:var(--s2);border-radius:50%"></i>Kreisfreie Städte</span></div>
+      <svg id="sq" viewBox="0 0 560 330" role="img" aria-label="Speicher je Solaranlage gegen Einkommen"></svg>
+      <div class="wie">x: verfügbares Einkommen je Einwohner und Monat (INKAR). y: Batteriespeicher je 100 Solaranlagen (Marktstammdatenregister). Manchmal ist auch „kein Zusammenhang“ ein Befund.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="e5">Wetterjahre</div>
+  <div class="grid">
+    <section id="k66" class="card">
+      <h2><span class="nr">66</span>Gutes Windjahr, schlechtes Windjahr</h2><span class="takt">jährlich</span>
+      <p class="befund" id="wj-befund"></p>
+      <div class="ctl"><div class="seg" id="wj-art"></div></div>
+      <svg id="wj" viewBox="0 0 560 300" role="img" aria-label="Abweichung der Volllaststunden vom Mittel"></svg>
+      <div class="wie">Volllaststunden je Jahr (Erzeugung ÷ installierte Leistung, Energy-Charts), Abweichung vom Mittel aller Jahre. So sieht man, ob weniger Windstrom am Wetter oder am Ausbau lag.</div>
+    </section>
+  </div>
+</main>
+<div class="tip" id="tip"></div>
+<script id="daten" type="application/json">{"schaetzer":{"b0":-63.405,"wind":-2.719,"solar":-3.475,"last":3.134,"gas":1.101,"frei":2.756,"stunde":[0,-0.29,-1.36,-2.86,-4.04,-3.5,0.59,4.18,5.57,2.52,0.6,-1.42,-3.71,-3.77,-1.46,0.25,3.98,9.81,15.11,11.15,1.9,-2.94,-3.24,-1.48],"monat":[0,0.02,0.43,10.03,18.04,19.22,22.4,23.23,24.01,17.38,6.18,10.43],"jahr":2025,"mittel":{"wind":15.0,"solar":8.0,"last":53.2,"gas":36.3}},"merit":{"2018":{"wind":-1.26,"wind_se":0.01,"solar":-1.02,"solar_se":0.02,"last":1.24,"gas":0.58,"frei":1.7,"r2":0.87,"n":8760},"2019":{"wind":-1.01,"wind_se":0.01,"solar":-1.01,"solar_se":0.02,"last":1.16,"gas":0.08,"frei":2.1,"r2":0.76,"n":8760},"2020":{"wind":-1.03,"wind_se":0.01,"solar":-1.03,"solar_se":0.02,"last":1.24,"gas":1.06,"frei":1.6,"r2":0.81,"n":8784},"2021":{"wind":-2.92,"wind_se":0.03,"solar":-2.6,"solar_se":0.07,"last":3.62,"gas":1.95,"frei":11.9,"r2":0.86,"n":8760},"2022":{"wind":-6.78,"wind_se":0.06,"solar":-6.26,"solar_se":0.12,"last":5.84,"gas":1.69,"frei":-9.1,"r2":0.88,"n":8760},"2023":{"wind":-2.76,"wind_se":0.02,"solar":-2.94,"solar_se":0.05,"last":3.36,"gas":0.37,"frei":2.3,"r2":0.81,"n":8760},"2024":{"wind":-2.76,"wind_se":0.03,"solar":-3.39,"solar_se":0.06,"last":3.03,"gas":0.67,"frei":0.7,"r2":0.68,"n":8784},"2025":{"wind":-2.72,"wind_se":0.03,"solar":-3.47,"solar_se":0.04,"last":3.13,"gas":1.1,"frei":2.8,"r2":0.8,"n":8760},"2026":{"wind":-3.32,"wind_se":0.04,"solar":-3.59,"solar_se":0.05,"last":3.51,"gas":0.61,"frei":-5.4,"r2":0.84,"n":8051}},"gaskopplung":[["2018-02-19",1.53,0.62],["2018-02-26",1.6,0.6],["2018-03-05",1.09,0.57],["2018-03-12",1.03,0.55],["2018-03-19",1.06,0.54],["2018-03-26",1.0,0.53],["2018-04-02",0.83,0.52],["2018-04-09",0.59,0.52],["2018-04-16",0.66,0.51],["2018-04-23",0.74,0.51],["2018-04-30",0.53,0.39],["2018-05-07",0.63,0.39],["2018-05-14",0.82,0.37],["2018-05-21",0.87,0.34],["2018-05-28",1.17,0.31],["2018-06-04",1.57,0.3],["2018-06-11",1.98,0.31],["2018-06-18",2.16,0.3],["2018-06-25",2.19,0.28],["2018-07-02",2.25,0.24],["2018-07-09",2.4,0.22],["2018-07-16",2.61,0.22],["2018-07-23",2.66,0.22],["2018-07-30",2.82,0.24],["2018-08-06",2.95,0.26],["2018-08-13",3.12,0.27],["2018-08-20",3.16,0.26],["2018-08-27",3.38,0.24],["2018-09-03",3.49,0.22],["2018-09-10",3.05,0.19],["2018-09-17",2.92,0.17],["2018-09-24",2.59,0.16],["2018-10-01",2.5,0.16],["2018-10-08",2.56,0.16],["2018-10-15",2.53,0.16],["2018-10-22",2.43,0.16],["2018-10-29",2.32,0.17],["2018-11-05",2.18,0.17],["2018-11-12",2.04,0.17],["2018-11-19",1.86,0.16],["2018-11-26",1.77,0.16],["2018-12-03",1.7,0.16],["2018-12-10",1.59,0.16],["2018-12-17",1.4,0.16],["2018-12-24",1.19,0.16],["2018-12-31",0.99,0.17],["2019-01-07",0.98,0.17],["2019-01-14",0.89,0.18],["2019-01-21",0.81,0.18],["2019-01-28",0.8,0.18],["2019-02-04",1.11,0.17],["2019-02-11",1.1,0.16],["2019-02-18",1.25,0.14],["2019-02-25",1.37,0.12],["2019-03-04",1.47,0.12],["2019-03-11",1.36,0.11],["2019-03-18",1.24,0.11],["2019-03-25",1.37,0.11],["2019-04-01",1.44,0.1],["2019-04-08",1.39,0.1],["2019-04-15",1.33,0.1],["2019-04-22",1.23,0.12],["2019-04-29",1.19,0.11],["2019-05-06",1.15,0.12],["2019-05-13",1.13,0.12],["2019-05-20",1.1,0.12],["2019-05-27",0.99,0.12],["2019-06-03",1.0,0.12],["2019-06-10",1.11,0.14],["2019-06-17",1.07,0.14],["2019-06-24",1.0,0.15],["2019-07-01",0.88,0.16],["2019-07-08",0.76,0.16],["2019-07-15",0.72,0.17],["2019-07-22",0.57,0.19],["2019-07-29",0.16,0.19],["2019-08-05",0.08,0.21],["2019-08-12",0.03,0.21],["2019-08-19",0.0,0.22],["2019-08-26",0.18,0.23],["2019-09-02",0.25,0.25],["2019-09-09",0.25,0.25],["2019-09-16",0.29,0.25],["2019-09-23",0.4,0.25],["2019-09-30",0.48,0.25],["2019-10-07",0.69,0.25],["2019-10-14",0.5,0.25],["2019-10-21",0.29,0.21],["2019-10-28",0.16,0.21],["2019-11-04",-0.03,0.2],["2019-11-11",-0.17,0.19],["2019-11-18",-0.18,0.18],["2019-11-25",-0.23,0.18],["2019-12-02",-0.23,0.18],["2019-12-09",-0.34,0.13],["2019-12-16",-0.33,0.14],["2019-12-23",-0.35,0.14],["2019-12-30",-0.43,0.15],["2020-01-06",-0.48,0.15],["2020-01-13",-0.41,0.15],["2020-01-20",-0.22,0.15],["2020-01-27",0.09,0.14],["2020-02-03",0.2,0.14],["2020-02-10",0.48,0.14],["2020-02-17",0.63,0.14],["2020-02-24",0.71,0.14],["2020-03-02",0.79,0.14],["2020-03-09",0.82,0.13],["2020-03-16",0.85,0.13],["2020-03-23",1.05,0.13],["2020-03-30",1.06,0.12],["2020-04-06",1.05,0.11],["2020-04-13",1.09,0.12],["2020-04-20",1.07,0.12],["2020-04-27",1.07,0.12],["2020-05-04",1.14,0.12],["2020-05-11",1.15,0.12],["2020-05-18",1.15,0.12],["2020-05-25",1.23,0.14],["2020-06-01",1.24,0.14],["2020-06-08",1.41,0.13],["2020-06-15",1.39,0.14],["2020-06-22",1.42,0.17],["2020-06-29",1.14,0.21],["2020-07-06",0.76,0.26],["2020-07-13",0.37,0.3],["2020-07-20",0.14,0.33],["2020-07-27",-0.12,0.36],["2020-08-03",-0.19,0.36],["2020-08-10",0.18,0.36],["2020-08-17",0.4,0.34],["2020-08-24",0.59,0.34],["2020-08-31",1.32,0.31],["2020-09-07",1.54,0.26],["2020-09-14",1.82,0.24],["2020-09-21",2.29,0.22],["2020-09-28",2.11,0.2],["2020-10-05",1.79,0.18],["2020-10-12",1.61,0.16],["2020-10-19",1.34,0.15],["2020-10-26",1.13,0.14],["2020-11-02",1.04,0.14],["2020-11-09",0.86,0.14],["2020-11-16",0.69,0.14],["2020-11-23",0.58,0.13],["2020-11-30",0.49,0.13],["2020-12-07",0.39,0.13],["2020-12-14",0.32,0.13],["2020-12-21",0.31,0.12],["2020-12-28",0.2,0.12],["2021-01-04",0.33,0.11],["2021-01-11",0.44,0.12],["2021-01-18",0.49,0.12],["2021-01-25",0.49,0.12],["2021-02-01",0.48,0.13],["2021-02-08",0.48,0.13],["2021-02-15",0.43,0.14],["2021-02-22",0.51,0.16],["2021-03-01",0.62,0.16],["2021-03-08",0.69,0.17],["2021-03-15",0.94,0.16],["2021-03-22",1.25,0.16],["2021-03-29",1.45,0.17],["2021-04-05",1.46,0.19],["2021-04-12",1.64,0.21],["2021-04-19",1.82,0.21],["2021-04-26",2.0,0.22],["2021-05-03",2.14,0.21],["2021-05-10",1.95,0.21],["2021-05-17",1.97,0.19],["2021-05-24",1.95,0.21],["2021-05-31",2.12,0.21],["2021-06-07",2.26,0.2],["2021-06-14",2.13,0.19],["2021-06-21",2.36,0.18],["2021-06-28",2.33,0.16],["2021-07-05",2.29,0.13],["2021-07-12",2.36,0.12],["2021-07-19",2.25,0.11],["2021-07-26",2.16,0.1],["2021-08-02",1.83,0.1],["2021-08-09",1.61,0.1],["2021-08-16",1.54,0.09],["2021-08-23",1.54,0.08],["2021-08-30",1.47,0.08],["2021-09-06",1.47,0.07],["2021-09-13",1.54,0.06],["2021-09-20",1.55,0.05],["2021-09-27",1.45,0.05],["2021-10-04",1.22,0.05],["2021-10-11",1.33,0.05],["2021-10-18",1.29,0.05],["2021-10-25",1.25,0.05],["2021-11-01",1.27,0.05],["2021-11-08",1.28,0.05],["2021-11-15",1.29,0.05],["2021-11-22",1.34,0.05],["2021-11-29",1.43,0.06],["2021-12-06",1.43,0.06],["2021-12-13",1.47,0.06],["2021-12-20",1.54,0.06],["2021-12-27",1.58,0.06],["2022-01-03",1.57,0.06],["2022-01-10",1.55,0.06],["2022-01-17",1.54,0.06],["2022-01-24",1.51,0.07],["2022-01-31",1.51,0.07],["2022-02-07",1.5,0.07],["2022-02-14",1.53,0.07],["2022-02-21",1.51,0.08],["2022-02-28",1.49,0.09],["2022-03-07",1.46,0.07],["2022-03-14",1.59,0.08],["2022-03-21",1.58,0.08],["2022-03-28",1.57,0.08],["2022-04-04",1.56,0.08],["2022-04-11",1.55,0.08],["2022-04-18",1.54,0.08],["2022-04-25",1.53,0.08],["2022-05-02",1.5,0.09],["2022-05-09",1.46,0.09],["2022-05-16",1.39,0.09],["2022-05-23",1.35,0.09],["2022-05-30",1.33,0.09],["2022-06-06",1.29,0.09],["2022-06-13",1.27,0.09],["2022-06-20",1.26,0.09],["2022-06-27",1.37,0.09],["2022-07-04",1.43,0.09],["2022-07-11",1.32,0.09],["2022-07-18",1.42,0.09],["2022-07-25",1.53,0.09],["2022-08-01",1.66,0.09],["2022-08-08",1.64,0.08],["2022-08-15",1.67,0.08],["2022-08-22",1.76,0.07],["2022-08-29",1.81,0.06],["2022-09-05",1.9,0.06],["2022-09-12",1.89,0.06],["2022-09-19",1.83,0.06],["2022-09-26",1.8,0.06],["2022-10-03",1.76,0.06],["2022-10-10",1.72,0.07],["2022-10-17",1.75,0.08],["2022-10-24",1.79,0.08],["2022-10-31",1.84,0.08],["2022-11-07",1.85,0.08],["2022-11-14",1.89,0.08],["2022-11-21",1.96,0.08],["2022-11-28",2.02,0.08],["2022-12-05",2.13,0.08],["2022-12-12",2.21,0.09],["2022-12-19",2.26,0.08],["2022-12-26",2.18,0.08],["2023-01-02",2.06,0.09],["2023-01-09",2.0,0.08],["2023-01-16",1.96,0.08],["2023-01-23",1.96,0.08],["2023-01-30",1.95,0.07],["2023-02-06",1.93,0.07],["2023-02-13",1.88,0.07],["2023-02-20",1.75,0.08],["2023-02-27",1.51,0.08],["2023-03-06",1.36,0.08],["2023-03-13",1.2,0.08],["2023-03-20",1.16,0.08],["2023-03-27",1.03,0.08],["2023-04-03",1.05,0.09],["2023-04-10",1.13,0.1],["2023-04-17",1.18,0.1],["2023-04-24",1.21,0.09],["2023-05-01",1.34,0.09],["2023-05-08",1.49,0.08],["2023-05-15",1.59,0.08],["2023-05-22",1.7,0.08],["2023-05-29",1.74,0.08],["2023-06-05",1.68,0.09],["2023-06-12",1.12,0.09],["2023-06-19",0.45,0.08],["2023-06-26",0.27,0.09],["2023-07-03",0.55,0.1],["2023-07-10",0.58,0.11],["2023-07-17",0.75,0.11],["2023-07-24",0.74,0.12],["2023-07-31",0.74,0.12],["2023-08-07",0.72,0.13],["2023-08-14",0.79,0.14],["2023-08-21",0.71,0.14],["2023-08-28",0.68,0.15],["2023-09-04",0.67,0.15],["2023-09-11",0.69,0.17],["2023-09-18",0.7,0.17],["2023-09-25",0.8,0.17],["2023-10-02",0.96,0.19],["2023-10-09",0.83,0.19],["2023-10-16",0.47,0.17],["2023-10-23",0.2,0.15],["2023-10-30",0.07,0.14],["2023-11-06",-0.01,0.14],["2023-11-13",-0.06,0.13],["2023-11-20",-0.11,0.14],["2023-11-27",-0.2,0.14],["2023-12-04",-0.33,0.15],["2023-12-11",-0.22,0.16],["2023-12-18",-0.08,0.17],["2023-12-25",0.03,0.17],["2024-01-01",0.11,0.15],["2024-01-08",0.21,0.15],["2024-01-15",0.42,0.16],["2024-01-22",0.57,0.16],["2024-01-29",0.62,0.16],["2024-02-05",0.58,0.15],["2024-02-12",0.7,0.15],["2024-02-19",0.82,0.14],["2024-02-26",0.97,0.13],["2024-03-04",1.14,0.13],["2024-03-11",1.22,0.12],["2024-03-18",1.28,0.11],["2024-03-25",1.26,0.1],["2024-04-01",1.23,0.09],["2024-04-08",1.19,0.09],["2024-04-15",1.23,0.09],["2024-04-22",1.2,0.1],["2024-04-29",1.21,0.11],["2024-05-06",1.36,0.12],["2024-05-13",1.41,0.14],["2024-05-20",1.49,0.16],["2024-05-27",1.61,0.2],["2024-06-03",1.66,0.24],["2024-06-10",2.0,0.27],["2024-06-17",2.01,0.28],["2024-06-24",2.31,0.26],["2024-07-01",2.42,0.26],["2024-07-08",2.23,0.28],["2024-07-15",2.34,0.28],["2024-07-22",2.36,0.28],["2024-07-29",2.42,0.28],["2024-08-05",2.29,0.27],["2024-08-12",1.97,0.24],["2024-08-19",2.11,0.23],["2024-08-26",1.9,0.23],["2024-09-02",1.93,0.21],["2024-09-09",1.85,0.21],["2024-09-16",1.68,0.21],["2024-09-23",1.63,0.22],["2024-09-30",1.38,0.23],["2024-10-07",1.29,0.24],["2024-10-14",1.1,0.23],["2024-10-21",0.82,0.24],["2024-10-28",0.75,0.24],["2024-11-04",0.63,0.25],["2024-11-11",0.41,0.28],["2024-11-18",0.62,0.26],["2024-11-25",0.73,0.24],["2024-12-02",0.85,0.23],["2024-12-09",0.99,0.22],["2024-12-16",1.04,0.39],["2024-12-23",1.08,0.39],["2024-12-30",0.91,0.36],["2025-01-06",0.82,0.35],["2025-01-13",0.73,0.37],["2025-01-20",0.68,0.41],["2025-01-27",0.66,0.41],["2025-02-03",0.51,0.39],["2025-02-10",0.64,0.36],["2025-02-17",0.58,0.35],["2025-02-24",0.65,0.35],["2025-03-03",0.78,0.35],["2025-03-10",0.81,0.37],["2025-03-17",0.92,0.39],["2025-03-24",1.17,0.41],["2025-03-31",1.04,0.42],["2025-04-07",0.92,0.41],["2025-04-14",0.74,0.38],["2025-04-21",0.59,0.36],["2025-04-28",0.68,0.34],["2025-05-05",0.77,0.32],["2025-05-12",0.63,0.31],["2025-05-19",0.56,0.3],["2025-05-26",0.52,0.3],["2025-06-02",0.49,0.3],["2025-06-09",0.55,0.29],["2025-06-16",0.77,0.17],["2025-06-23",0.83,0.17],["2025-06-30",0.84,0.18],["2025-07-07",0.76,0.19],["2025-07-14",0.75,0.17],["2025-07-21",0.72,0.15],["2025-07-28",0.67,0.15],["2025-08-04",0.59,0.16],["2025-08-11",0.21,0.19],["2025-08-18",-0.2,0.2],["2025-08-25",-0.39,0.22],["2025-09-01",-0.63,0.23],["2025-09-08",-0.72,0.24],["2025-09-15",-0.53,0.27],["2025-09-22",-0.29,0.31],["2025-09-29",-0.21,0.36],["2025-10-06",-0.01,0.37],["2025-10-13",0.03,0.37],["2025-10-20",0.01,0.39],["2025-10-27",-0.18,0.35],["2025-11-03",-0.29,0.34],["2025-11-10",-0.01,0.38],["2025-11-17",0.13,0.39],["2025-11-24",0.12,0.4],["2025-12-01",0.2,0.43],["2025-12-08",0.41,0.42],["2025-12-15",1.06,0.45],["2025-12-22",1.75,0.52],["2025-12-29",1.03,0.48],["2026-01-05",0.64,0.49],["2026-01-12",0.85,0.52],["2026-01-19",0.95,0.46],["2026-01-26",0.73,0.36],["2026-02-02",0.83,0.32],["2026-02-09",0.73,0.32],["2026-02-16",0.71,0.32],["2026-02-23",0.74,0.33],["2026-03-02",0.73,0.32],["2026-03-09",0.79,0.19],["2026-03-16",0.66,0.16],["2026-03-23",0.7,0.13],["2026-03-30",0.64,0.11],["2026-04-06",0.59,0.12],["2026-04-13",0.62,0.11],["2026-04-20",0.65,0.11],["2026-04-27",0.64,0.12],["2026-05-04",0.66,0.13],["2026-05-11",0.65,0.13],["2026-05-18",0.72,0.14],["2026-05-25",0.79,0.13],["2026-06-01",0.84,0.14],["2026-06-08",0.88,0.14],["2026-06-15",0.83,0.15],["2026-06-22",0.83,0.16],["2026-06-29",0.8,0.21],["2026-07-06",0.83,0.23],["2026-07-13",0.86,0.25],["2026-07-20",1.04,0.24],["2026-07-27",1.11,0.22],["2026-08-03",1.26,0.21],["2026-08-10",1.25,0.22],["2026-08-17",1.29,0.22],["2026-08-24",1.44,0.22],["2026-08-31",1.66,0.22],["2026-09-07",1.74,0.19],["2026-09-14",1.78,0.15],["2026-09-21",1.63,0.14],["2026-09-28",1.66,0.13],["2026-10-05",1.57,0.12],["2026-10-12",1.42,0.11],["2026-10-19",1.36,0.1],["2026-10-26",1.16,0.09],["2026-11-02",1.15,0.08],["2026-11-09",1.16,0.09],["2026-11-16",1.17,0.09],["2026-11-23",1.15,0.09],["2026-11-30",1.14,0.1]],"wasserfall":{"von":2019,"bis":2025,"p0":37.7,"p1":89.3,"gas":36.4,"ee":-10.1,"last":-2.1,"rest":27.4,"r2":0.87,"b_gas":1.68,"b_ee":-2.45,"gas0":14.6,"gas1":36.3,"ee0":18.9,"ee1":23.0},"temp":{"eff":{"2015":{"b":0.537,"se":0.043,"n":183},"2016":{"b":0.475,"se":0.046,"n":166},"2017":{"b":0.476,"se":0.041,"n":172},"2018":{"b":0.498,"se":0.037,"n":152},"2019":{"b":0.512,"se":0.05,"n":168},"2020":{"b":0.625,"se":0.074,"n":170},"2021":{"b":0.512,"se":0.043,"n":175},"2022":{"b":0.686,"se":0.063,"n":166},"2023":{"b":0.547,"se":0.046,"n":160},"2024":{"b":0.609,"se":0.05,"n":161},"2025":{"b":0.658,"se":0.047,"n":160},"2026":{"b":0.876,"se":0.044,"n":142}},"punkte":{"2016":[[-0.9,60.2],[-1.0,62.4],[-1.4,60.3],[-0.4,64.3],[3.5,63.5],[3.7,64.5],[3.5,65.6],[2.3,66.2],[1.1,65.7],[0.5,65.6],[-5.0,66.8],[-5.8,68.7],[-3.1,68.2],[-3.3,67.8],[-5.0,67.5],[6.7,63.9],[7.1,65.1],[8.9,65.7],[7.3,64.8],[5.6,64.3],[8.7,64.3],[8.9,65.8],[4.4,65.7],[2.5,65.8],[4.3,64.1],[7.1,63.0],[6.8,64.9],[3.4,65.7],[3.4,64.7],[2.2,63.8],[2.4,64.9],[0.5,66.1],[0.7,66.8],[1.9,65.2],[1.4,65.1],[8.2,64.3],[4.2,65.0],[2.3,64.7],[0.8,65.0],[0.8,63.3],[1.2,63.3],[0.7,66.0],[4.1,65.4],[2.2,64.7],[2.6,63.9],[1.8,62.7],[1.3,64.6],[2.2,64.4],[3.3,63.8],[3.3,62.8],[2.9,61.6],[2.9,64.1],[3.7,64.1],[4.0,62.7],[4.3,62.4],[5.5,62.0],[5.3,62.9],[5.1,62.7],[4.6,61.5],[7.9,59.6],[8.4,61.3],[8.6,60.9],[7.0,60.3],[13.4,58.2],[12.2,60.0],[10.8,61.3],[8.6,61.1],[7.2,59.4],[9.5,58.5],[10.8,59.4],[10.2,60.3],[9.2,60.2],[9.6,59.4],[7.7,58.6],[8.5,59.8],[8.2,59.1],[9.4,58.8],[9.7,58.0],[4.0,60.1],[4.7,61.5],[4.5,62.4],[5.4,61.0],[7.5,59.4],[11.4,57.6],[10.7,60.2],[9.2,59.0],[14.7,52.5],[17.3,58.4],[16.8,59.3],[17.1,59.6],[16.0,60.4],[14.9,58.4],[9.9,57.6],[13.0,59.3],[13.4,59.7],[14.0,59.1],[14.9,58.5],[12.9,60.0],[13.7,58.9],[15.3,50.7],[16.7,54.6],[18.2,58.6],[17.6,59.7],[17.0,59.2],[17.6,58.9],[18.2,57.7],[19.3,57.2],[19.5,58.3],[17.6,58.5],[16.2,58.1],[16.0,56.9],[15.7,57.3],[15.7,58.3],[15.4,58.1],[15.7,58.4],[15.2,58.0],[15.9,57.1],[17.8,57.5],[20.5,58.1],[23.8,59.0],[23.7,58.7],[16.7,58.0],[17.7,58.7],[18.6,59.6],[18.8,59.1],[20.1,58.0],[16.9,57.3],[18.3,59.9],[16.2,59.5],[17.1,58.4],[19.2,58.6],[22.7,58.7],[19.2,59.0],[16.5,58.1],[14.5,58.8],[14.9,57.5],[19.6,57.0],[21.0,58.4],[22.8,59.3],[22.0,59.1],[22.2,57.7],[22.2,57.3],[21.3,58.2],[20.3,58.0],[20.1,57.5],[20.3,56.2],[17.1,55.0],[16.7,56.8],[18.8,57.7],[20.3,57.6],[17.2,55.5],[20.0,55.9],[16.1,56.2],[13.8,56.1],[13.0,55.9],[15.7,56.0],[18.0,53.4],[17.7,56.0],[17.1,55.9],[17.7,56.6],[19.0,55.9],[17.4,57.0],[19.8,57.8],[21.5,58.2],[22.8,58.7],[23.9,58.0],[20.2,58.2],[18.3,57.6],[19.3,57.8],[19.8,58.0],[19.6,56.9],[17.1,57.0],[17.2,57.4],[18.7,57.8],[20.9,58.6],[20.4,57.3],[22.4,57.5],[23.3,58.9],[22.9,58.7],[21.3,58.8],[19.0,56.9],[14.7,56.5],[14.3,57.5],[14.3,57.4],[14.0,57.2],[15.1,56.8],[15.6,57.2],[15.5,58.7],[16.6,59.7],[18.3,60.1],[16.6,58.5],[11.4,59.2],[9.1,60.9],[9.0,62.3],[10.3,60.9],[7.2,60.5],[7.1,62.1],[7.4,62.4],[7.6,62.8],[9.5,61.6],[11.6,60.4],[11.3,62.1],[9.1,62.6],[7.9,62.9],[6.7,61.7],[9.6,61.5],[10.0,62.3],[8.6,61.9],[9.4,62.4],[10.2,61.7],[8.3,55.0],[9.0,53.9],[7.1,63.0],[4.6,63.5],[5.3,63.1],[2.9,63.5],[1.6,65.3],[1.2,65.8],[2.9,65.7],[2.4,65.1],[-0.7,65.9],[3.7,67.4],[8.4,66.1],[9.3,65.9],[9.3,64.8],[9.3,64.2],[9.1,64.7],[7.5,64.5],[6.1,65.4],[4.2,64.6],[-0.1,65.4],[-2.1,68.0],[0.5,68.6],[4.2,67.9],[3.3,65.9],[-1.7,66.7],[-0.2,68.8],[0.8,69.8],[4.0,67.9],[5.4,65.7],[4.3,65.2],[3.1,66.7],[4.8,66.1],[2.6,66.7],[0.8,65.3],[2.6,64.0],[0.1,65.2],[0.1,65.4],[1.8,63.4],[2.9,58.9],[4.5,53.9],[4.0,53.7],[2.2,53.4],[-0.8,53.4]],"2025":[[3.9,54.4],[0.4,56.9],[8.1,56.1],[4.5,61.6],[2.2,64.1],[2.9,62.4],[0.4,64.0],[-2.9,64.3],[-1.2,67.4],[1.8,63.6],[1.7,64.4],[-0.3,64.3],[-0.5,63.3],[-0.4,63.8],[0.9,62.9],[3.2,63.6],[5.6,62.0],[7.9,61.8],[6.2,61.8],[5.8,62.2],[4.9,61.9],[3.0,60.7],[-0.5,61.6],[-0.4,64.0],[0.9,64.8],[2.0,63.0],[1.9,63.7],[1.3,64.2],[2.0,65.8],[2.2,65.0],[0.5,65.2],[-0.5,63.5],[-3.1,62.2],[-3.2,63.7],[-2.1,63.9],[2.0,64.3],[7.2,59.9],[8.0,60.0],[8.3,58.5],[5.9,59.8],[4.2,59.9],[3.0,59.3],[3.6,58.6],[4.3,60.3],[6.0,60.3],[7.7,58.3],[8.4,55.4],[7.4,56.0],[6.2,58.0],[4.9,59.1],[4.0,59.6],[3.5,59.0],[2.9,58.4],[2.1,58.4],[4.7,57.2],[8.4,56.1],[10.5,56.1],[9.6,54.9],[8.8,57.9],[7.8,58.3],[7.1,56.7],[8.4,54.5],[7.0,56.0],[7.3,55.9],[9.4,54.9],[11.3,54.1],[12.4,52.7],[6.0,54.0],[8.0,54.2],[8.7,55.4],[8.8,56.1],[10.3,54.7],[14.3,53.0],[15.5,55.5],[15.7,54.4],[12.8,55.2],[12.7,51.4],[12.6,53.6],[11.4,55.4],[10.7,53.9],[13.8,51.5],[15.3,52.6],[16.9,51.2],[19.7,46.7],[9.1,52.6],[9.8,53.1],[11.1,53.2],[11.3,52.7],[12.2,51.5],[14.5,50.8],[15.1,52.0],[16.2,52.6],[13.5,52.6],[12.5,51.9],[15.0,50.8],[16.8,52.7],[15.9,54.1],[11.8,54.4],[10.0,52.6],[14.6,51.8],[15.0,53.1],[15.2,53.3],[18.9,46.9],[17.2,52.6],[18.1,52.7],[19.0,54.5],[17.3,53.0],[17.7,52.9],[15.8,51.0],[15.9,51.9],[18.2,51.4],[21.3,51.2],[18.1,52.5],[19.6,52.3],[21.2,52.3],[20.2,46.4],[19.2,47.0],[21.7,54.0],[19.8,53.8],[23.1,54.0],[22.4,54.6],[19.7,54.0],[23.3,52.4],[26.1,54.5],[28.7,55.7],[22.0,55.6],[20.0,52.6],[17.7,53.1],[15.1,53.0],[16.2,52.3],[17.7,51.7],[18.2,52.1],[20.4,51.1],[19.0,51.2],[17.2,52.4],[17.2,51.8],[19.8,49.5],[19.4,52.0],[18.2,52.0],[19.0,52.3],[18.8,51.8],[19.1,50.7],[16.8,50.6],[16.2,52.0],[16.4,51.4],[16.8,51.2],[17.2,49.4],[17.8,49.6],[18.2,51.1],[16.5,50.4],[18.7,49.6],[21.0,49.0],[20.2,47.7],[22.5,49.8],[25.3,51.5],[25.9,52.5],[25.2,50.6],[19.1,48.4],[20.7,50.2],[19.7,51.0],[17.9,51.4],[15.8,50.7],[15.7,49.2],[18.2,50.1],[21.1,51.9],[19.2,52.8],[17.9,50.3],[18.5,51.4],[17.0,52.0],[18.8,53.4],[20.2,53.1],[16.5,51.4],[17.3,51.8],[16.7,53.5],[15.8,53.4],[16.0,52.9],[15.0,51.9],[17.7,53.1],[15.0,54.3],[14.2,54.3],[17.6,54.3],[18.7,52.5],[12.5,53.4],[11.6,53.2],[11.1,54.8],[10.5,57.0],[11.7,56.1],[11.8,53.4],[10.9,54.3],[9.2,53.7],[8.6,53.2],[11.1,57.0],[12.7,55.9],[13.2,55.6],[12.7,57.0],[12.5,57.6],[11.6,54.9],[10.6,55.7],[10.8,56.7],[10.4,57.6],[10.2,56.9],[10.3,58.3],[12.6,58.7],[12.5,57.2],[12.3,58.6],[9.0,58.5],[7.4,59.6],[9.4,60.3],[10.8,59.0],[10.5,58.3],[8.3,54.0],[9.1,57.6],[10.3,58.7],[9.1,58.6],[6.9,58.8],[5.5,58.8],[7.5,57.5],[8.3,59.2],[8.7,59.8],[11.7,60.6],[11.2,58.0],[4.2,61.3],[2.3,63.6],[2.4,62.9],[1.6,63.3],[-0.8,62.3],[2.1,63.5],[2.3,62.3],[1.9,63.2],[1.9,65.6],[4.5,63.7],[3.6,63.3],[3.1,65.3],[3.1,64.0],[2.0,64.4],[2.5,62.7],[11.2,61.7],[10.4,61.2],[9.7,62.8],[7.5,63.5],[5.0,59.9],[3.8,61.8],[2.8,61.3],[3.4,60.7],[6.0,60.3],[7.4,58.3],[2.5,55.4],[1.9,55.8],[-0.3,55.0],[-0.7,54.6]]}},"handel":{"kanten":[0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80],"jahre":{"2015":{"mitte":[-2.9,-4.7,-6.2,-7.3,-8.5,-9.7,-9.8,-10.4,null,null,null,null,null,null,null,null],"b":-0.27,"r2":0.38},"2019":{"mitte":[2.0,0.0,-1.9,-3.9,-5.3,-7.1,-8.9,-10.4,-11.1,-11.8,null,null,null,null,null,null],"b":-0.352,"r2":0.45},"2022":{"mitte":[2.6,1.5,-0.8,-2.5,-4.3,-5.8,-7.1,-8.3,-9.8,-11.0,-12.1,null,null,null,null,null],"b":-0.363,"r2":0.63},"2025":{"mitte":[9.1,8.0,5.8,4.2,2.6,1.1,-0.1,-1.7,-4.0,-6.5,-8.8,-11.2,null,null,null,null],"b":-0.362,"r2":0.69}}},"negativ":{"kanten":[0,10,20,30,40,50,60,70,80,90,100,110,120,130],"jahre":{"2019":{"werktag":[0.0,0.0,0.0,0.0,0.0,0.4,3.4,43.9,null,null,null,null,null],"frei":[0.0,0.0,0.0,0.0,0.3,3.3,4.1,39.2,65.5,null,null,null,null]},"2023":{"werktag":[0.0,0.0,0.0,0.0,0.0,0.1,2.0,2.8,21.7,41.1,null,null,null],"frei":[0.0,0.0,0.0,0.0,0.0,0.0,1.3,8.4,41.3,82.1,80.0,null,null]},"2025":{"werktag":[0.0,0.0,0.0,0.0,0.0,0.0,0.2,2.9,35.5,63.8,96.3,null,null],"frei":[0.0,0.0,0.0,0.0,0.0,0.0,3.0,13.6,47.3,73.4,88.2,null,null]},"2026":{"werktag":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.6,15.9,45.7,48.0,null],"frei":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.6,7.6,26.6,48.2,82.9,100.0]}}},"atom":{"roh_vor":-2.45,"roh_nach":2.59,"effekt":4.45,"se":0.26,"r2":0.85,"preis_eff":23.8,"preis_se":4.7,"monate":["2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"imp":[-4.51,-3.05,-2.64,-2.84,0.34,1.18,1.56,-0.14,-2.68,-3.24,-3.45,-5.01,-5.44,-8.28,-3.85,-4.29,-0.33,-0.43,-1.35,-0.38,-2.67,-1.32,-3.82,-5.09,-5.32,-4.16,-2.78,0.57,4.77,5.61,4.52,7.86,6.31,1.94,-0.08,-3.46,-1.79,0.18,2.84,3.6,5.05,5.23,6.03,5.89,3.89,5.11,2.07,0.47,0.69,2.24,2.68,3.56,2.5,1.59,4.12,4.53,2.61,0.15,3.44,1.92,-1.34,-2.41,-0.03,0.57,1.9,2.87,0.02,-0.4,-1.04,-1.02,-0.76,-0.72]},"wetterjahr":{"wind":{"2015":1797.0,"2016":1532.0,"2017":1808.0,"2018":1731.0,"2019":1880.0,"2020":1910.0,"2021":1634.0,"2022":1704.0,"2023":1947.0,"2024":1776.0,"2025":1595.0},"solar":{"2015":914.0,"2016":863.0,"2017":852.0,"2018":929.0,"2019":879.0,"2020":874.0,"2021":789.0,"2022":848.0,"2023":713.0,"2024":649.0,"2025":640.0}},"ev":{"koef":[{"name":"Einkommen","b":0.369,"lo":0.304,"hi":0.434},{"name":"Ladepunkte je Einwohner","b":0.401,"lo":0.335,"hi":0.468},{"name":"Anteil Eigenheime","b":0.344,"lo":0.226,"hi":0.461},{"name":"Siedlungsdichte (log)","b":0.718,"lo":0.603,"hi":0.834},{"name":"Auspendler","b":-0.002,"lo":-0.07,"hi":0.065},{"name":"Diesel-Anteil der Pkw","b":0.172,"lo":0.093,"hi":0.251}],"r2":0.652,"n":400},"balkon":{"punkte":[{"n":"Flensburg","x":75.2,"y":8.6,"s":true},{"n":"Kiel","x":74.9,"y":9.9,"s":true},{"n":"Lübeck, Hansestadt","x":70.4,"y":15.5,"s":true},{"n":"Neumünster","x":62.7,"y":19.5,"s":true},{"n":"Dithmarschen","x":41.5,"y":29.0,"s":false},{"n":"Herzogtum Lauenburg","x":48.7,"y":24.9,"s":false},{"n":"Nordfriesland","x":46.2,"y":18.2,"s":false},{"n":"Ostholstein","x":48.3,"y":25.0,"s":false},{"n":"Pinneberg","x":50.7,"y":21.6,"s":false},{"n":"Plön","x":41.8,"y":25.8,"s":false},{"n":"Rendsburg-Eckernförde","x":44.1,"y":25.9,"s":false},{"n":"Schleswig-Flensburg","x":42.6,"y":23.2,"s":false},{"n":"Segeberg","x":48.9,"y":24.2,"s":false},{"n":"Steinburg","x":45.5,"y":30.1,"s":false},{"n":"Stormarn","x":45.4,"y":22.8,"s":false},{"n":"Hamburg","x":78.4,"y":6.5,"s":true},{"n":"Braunschweig","x":69.5,"y":18.4,"s":true},{"n":"Salzgitter","x":55.9,"y":20.3,"s":true},{"n":"Wolfsburg","x":58.1,"y":18.1,"s":true},{"n":"Gifhorn","x":34.6,"y":32.2,"s":false},{"n":"Goslar","x":51.1,"y":25.7,"s":false},{"n":"Helmstedt","x":41.0,"y":30.8,"s":false},{"n":"Northeim","x":43.4,"y":30.7,"s":false},{"n":"Peine","x":37.9,"y":34.2,"s":false},{"n":"Wolfenbüttel","x":43.1,"y":30.8,"s":false},{"n":"Göttingen","x":55.6,"y":22.8,"s":false},{"n":"Region Hannover","x":62.2,"y":17.7,"s":false},{"n":"Diepholz","x":39.2,"y":24.9,"s":false},{"n":"Hameln-Pyrmont","x":49.4,"y":28.2,"s":false},{"n":"Hildesheim","x":51.4,"y":28.9,"s":false},{"n":"Holzminden","x":42.2,"y":33.6,"s":false},{"n":"Nienburg (Weser)","x":41.8,"y":25.8,"s":false},{"n":"Schaumburg","x":43.6,"y":31.0,"s":false},{"n":"Celle","x":42.4,"y":33.5,"s":false},{"n":"Cuxhaven","x":40.9,"y":30.0,"s":false},{"n":"Harburg","x":41.9,"y":25.4,"s":false},{"n":"Lüchow-Dannenberg","x":40.4,"y":32.3,"s":false},{"n":"Lüneburg","x":51.1,"y":25.6,"s":false},{"n":"Osterholz","x":34.0,"y":30.5,"s":false},{"n":"Rotenburg (Wümme)","x":39.6,"y":27.7,"s":false},{"n":"Heidekreis","x":45.8,"y":27.7,"s":false},{"n":"Stade","x":46.1,"y":24.9,"s":false},{"n":"Uelzen","x":45.9,"y":30.2,"s":false},{"n":"Verden","x":40.5,"y":31.4,"s":false},{"n":"Delmenhorst","x":54.5,"y":23.4,"s":true},{"n":"Emden","x":54.3,"y":24.2,"s":true},{"n":"Oldenburg (Oldenburg)","x":63.7,"y":21.4,"s":true},{"n":"Osnabrück","x":68.8,"y":13.7,"s":true},{"n":"Wilhelmshaven","x":70.5,"y":20.3,"s":true},{"n":"Ammerland","x":41.1,"y":27.9,"s":false},{"n":"Aurich","x":36.8,"y":32.3,"s":false},{"n":"Cloppenburg","x":41.4,"y":16.9,"s":false},{"n":"Emsland","x":38.1,"y":19.9,"s":false},{"n":"Friesland","x":40.9,"y":35.1,"s":false},{"n":"Grafschaft Bentheim","x":35.6,"y":19.4,"s":false},{"n":"Leer","x":38.8,"y":29.1,"s":false},{"n":"Oldenburg","x":40.2,"y":34.2,"s":false},{"n":"Osnabrück","x":44.4,"y":22.6,"s":false},{"n":"Vechta","x":44.0,"y":17.4,"s":false},{"n":"Wesermarsch","x":43.3,"y":30.1,"s":false},{"n":"Wittmund","x":37.8,"y":28.8,"s":false},{"n":"Bremen","x":63.0,"y":12.1,"s":true},{"n":"Bremerhaven","x":69.9,"y":10.8,"s":true},{"n":"Düsseldorf","x":77.9,"y":6.3,"s":true},{"n":"Duisburg","x":73.4,"y":10.6,"s":true},{"n":"Essen","x":74.0,"y":11.0,"s":true},{"n":"Krefeld","x":64.0,"y":14.4,"s":true},{"n":"Mönchengladbach","x":62.7,"y":14.5,"s":true},{"n":"Mülheim an der Ruhr","x":65.8,"y":12.6,"s":true},{"n":"Oberhausen","x":68.1,"y":15.4,"s":true},{"n":"Remscheid","x":63.8,"y":13.2,"s":true},{"n":"Solingen, Klingenstadt","x":62.8,"y":13.2,"s":true},{"n":"Wuppertal","x":70.6,"y":8.7,"s":true},{"n":"Kleve","x":48.9,"y":23.8,"s":false},{"n":"Mettmann","x":56.5,"y":15.7,"s":false},{"n":"Rhein-Kreis Neuss","x":52.2,"y":17.8,"s":false},{"n":"Viersen","x":47.9,"y":25.5,"s":false},{"n":"Wesel","x":52.6,"y":22.3,"s":false},{"n":"Bonn","x":70.4,"y":15.3,"s":true},{"n":"Köln","x":75.3,"y":7.7,"s":true},{"n":"Leverkusen","x":67.3,"y":13.2,"s":true},{"n":"Städteregion Aachen","x":64.7,"y":16.4,"s":false},{"n":"Düren","x":48.0,"y":21.8,"s":false},{"n":"Rhein-Erft-Kreis","x":49.2,"y":17.2,"s":false},{"n":"Euskirchen","x":41.4,"y":18.7,"s":false},{"n":"Heinsberg","x":44.5,"y":23.6,"s":false},{"n":"Oberbergischer Kreis","x":45.3,"y":20.4,"s":false},{"n":"Rheinisch-Bergischer Kreis","x":48.2,"y":24.5,"s":false},{"n":"Rhein-Sieg-Kreis","x":47.2,"y":22.3,"s":false},{"n":"Bottrop","x":62.5,"y":19.1,"s":true},{"n":"Gelsenkirchen","x":76.3,"y":9.7,"s":true},{"n":"Münster","x":70.8,"y":10.9,"s":true},{"n":"Borken","x":42.7,"y":20.8,"s":false},{"n":"Coesfeld","x":44.7,"y":24.4,"s":false},{"n":"Recklinghausen","x":59.4,"y":19.6,"s":false},{"n":"Steinfurt","x":44.0,"y":24.6,"s":false},{"n":"Warendorf","x":45.7,"y":24.6,"s":false},{"n":"Bielefeld","x":66.7,"y":12.3,"s":true},{"n":"Gütersloh","x":48.9,"y":20.7,"s":false},{"n":"Herford","x":46.2,"y":24.4,"s":false},{"n":"Höxter","x":39.5,"y":26.0,"s":false},{"n":"Lippe","x":47.9,"y":23.3,"s":false},{"n":"Minden-Lübbecke","x":45.6,"y":20.8,"s":false},{"n":"Paderborn","x":52.5,"y":17.6,"s":false},{"n":"Bochum","x":71.5,"y":11.7,"s":true},{"n":"Dortmund","x":73.0,"y":11.7,"s":true},{"n":"Hagen, Stadt der FernUniversität","x":71.6,"y":11.6,"s":true},{"n":"Hamm","x":60.6,"y":19.5,"s":true},{"n":"Herne","x":72.5,"y":10.5,"s":true},{"n":"Ennepe-Ruhr-Kreis","x":62.3,"y":20.0,"s":false},{"n":"Hochsauerlandkreis","x":45.4,"y":25.9,"s":false},{"n":"Märkischer Kreis","x":55.5,"y":20.7,"s":false},{"n":"Olpe","x":41.0,"y":22.6,"s":false},{"n":"Siegen-Wittgenstein","x":45.4,"y":22.8,"s":false},{"n":"Soest","x":47.9,"y":23.4,"s":false},{"n":"Unna","x":57.0,"y":23.3,"s":false},{"n":"Darmstadt, Wissenschaftsstadt","x":70.5,"y":19.4,"s":true},{"n":"Frankfurt am Main","x":79.9,"y":6.2,"s":true},{"n":"Offenbach am Main","x":77.6,"y":6.0,"s":true},{"n":"Wiesbaden","x":72.7,"y":9.0,"s":true},{"n":"Bergstraße","x":44.0,"y":21.5,"s":false},{"n":"Darmstadt-Dieburg","x":43.2,"y":23.6,"s":false},{"n":"Groß-Gerau","x":52.5,"y":18.2,"s":false},{"n":"Hochtaunuskreis","x":49.6,"y":14.7,"s":false},{"n":"Main-Kinzig-Kreis","x":45.9,"y":18.6,"s":false},{"n":"Main-Taunus-Kreis","x":50.2,"y":18.7,"s":false},{"n":"Odenwaldkreis","x":38.1,"y":22.9,"s":false},{"n":"Offenbach","x":53.7,"y":17.7,"s":false},{"n":"Rheingau-Taunus-Kreis","x":44.5,"y":25.9,"s":false},{"n":"Wetteraukreis","x":43.5,"y":20.5,"s":false},{"n":"Gießen","x":53.8,"y":17.6,"s":false},{"n":"Lahn-Dill-Kreis","x":39.9,"y":24.2,"s":false},{"n":"Limburg-Weilburg","x":40.6,"y":23.5,"s":false},{"n":"Marburg-Biedenkopf","x":47.5,"y":21.1,"s":false},{"n":"Vogelsbergkreis","x":33.0,"y":24.8,"s":false},{"n":"Kassel, documenta-Stadt","x":74.1,"y":17.1,"s":true},{"n":"Fulda","x":46.2,"y":18.6,"s":false},{"n":"Hersfeld-Rotenburg","x":38.1,"y":25.7,"s":false},{"n":"Kassel","x":38.9,"y":29.1,"s":false},{"n":"Schwalm-Eder-Kreis","x":35.8,"y":27.5,"s":false},{"n":"Waldeck-Frankenberg","x":41.1,"y":29.3,"s":false},{"n":"Werra-Meißner-Kreis","x":40.7,"y":30.4,"s":false},{"n":"Koblenz","x":69.5,"y":15.6,"s":true},{"n":"Ahrweiler","x":44.8,"y":22.5,"s":false},{"n":"Altenkirchen (Westerwald)","x":36.4,"y":29.5,"s":false},{"n":"Bad Kreuznach","x":43.7,"y":27.8,"s":false},{"n":"Birkenfeld","x":39.0,"y":24.5,"s":false},{"n":"Cochem-Zell","x":34.0,"y":26.1,"s":false},{"n":"Mayen-Koblenz","x":44.5,"y":29.1,"s":false},{"n":"Neuwied","x":43.6,"y":27.1,"s":false},{"n":"Rhein-Hunsrück-Kreis","x":38.7,"y":22.8,"s":false},{"n":"Rhein-Lahn-Kreis","x":42.2,"y":26.6,"s":false},{"n":"Westerwaldkreis","x":36.1,"y":33.4,"s":false},{"n":"Trier","x":69.6,"y":16.1,"s":true},{"n":"Bernkastel-Wittlich","x":38.1,"y":29.2,"s":false},{"n":"Eifelkreis Bitburg-Prüm","x":36.8,"y":14.0,"s":false},{"n":"Vulkaneifel","x":34.3,"y":25.2,"s":false},{"n":"Trier-Saarburg","x":34.2,"y":26.4,"s":false},{"n":"Frankenthal (Pfalz)","x":52.4,"y":16.2,"s":true},{"n":"Kaiserslautern","x":66.6,"y":8.9,"s":true},{"n":"Landau in der Pfalz","x":57.5,"y":24.9,"s":true},{"n":"Ludwigshafen am Rhein","x":65.7,"y":12.7,"s":true},{"n":"Mainz","x":69.3,"y":12.1,"s":true},{"n":"Neustadt an der Weinstraße","x":52.9,"y":22.7,"s":true},{"n":"Pirmasens","x":61.1,"y":12.8,"s":true},{"n":"Speyer","x":58.7,"y":14.2,"s":true},{"n":"Worms","x":58.8,"y":17.6,"s":true},{"n":"Zweibrücken","x":52.0,"y":27.7,"s":true},{"n":"Alzey-Worms","x":35.6,"y":25.7,"s":false},{"n":"Bad Dürkheim","x":37.1,"y":30.2,"s":false},{"n":"Donnersbergkreis","x":34.4,"y":24.1,"s":false},{"n":"Germersheim","x":39.8,"y":22.6,"s":false},{"n":"Kaiserslautern","x":40.0,"y":20.3,"s":false},{"n":"Kusel","x":29.8,"y":25.1,"s":false},{"n":"Südliche Weinstraße","x":36.1,"y":26.0,"s":false},{"n":"Rhein-Pfalz-Kreis","x":35.0,"y":27.4,"s":false},{"n":"Mainz-Bingen","x":42.0,"y":25.4,"s":false},{"n":"Südwestpfalz","x":27.4,"y":27.2,"s":false},{"n":"Stuttgart","x":68.8,"y":11.0,"s":true}],"m":-0.439,"c":43.92,"r":-0.82},"speicher":{"punkte":[{"n":"Flensburg","x":1681.0,"y":52.3,"s":true},{"n":"Kiel","x":1850.0,"y":51.2,"s":true},{"n":"Lübeck, Hansestadt","x":1949.0,"y":46.2,"s":true},{"n":"Neumünster","x":1879.0,"y":47.3,"s":true},{"n":"Dithmarschen","x":2256.0,"y":35.7,"s":false},{"n":"Herzogtum Lauenburg","x":2249.0,"y":51.7,"s":false},{"n":"Nordfriesland","x":2535.0,"y":37.2,"s":false},{"n":"Ostholstein","x":2310.0,"y":45.0,"s":false},{"n":"Pinneberg","x":2337.0,"y":53.9,"s":false},{"n":"Plön","x":2266.0,"y":51.0,"s":false},{"n":"Rendsburg-Eckernförde","x":2294.0,"y":48.9,"s":false},{"n":"Schleswig-Flensburg","x":2147.0,"y":43.3,"s":false},{"n":"Segeberg","x":2231.0,"y":49.9,"s":false},{"n":"Steinburg","x":2124.0,"y":46.0,"s":false},{"n":"Stormarn","x":2482.0,"y":53.3,"s":false},{"n":"Hamburg","x":2342.0,"y":56.1,"s":true},{"n":"Braunschweig","x":2074.0,"y":47.1,"s":true},{"n":"Salzgitter","x":1793.0,"y":50.4,"s":true},{"n":"Wolfsburg","x":2170.0,"y":56.0,"s":true},{"n":"Gifhorn","x":2259.0,"y":53.8,"s":false},{"n":"Goslar","x":2103.0,"y":47.0,"s":false},{"n":"Helmstedt","x":2198.0,"y":52.4,"s":false},{"n":"Northeim","x":2232.0,"y":44.8,"s":false},{"n":"Peine","x":2082.0,"y":52.0,"s":false},{"n":"Wolfenbüttel","x":2149.0,"y":51.4,"s":false},{"n":"Göttingen","x":1977.0,"y":43.3,"s":false},{"n":"Region Hannover","x":2063.0,"y":53.1,"s":false},{"n":"Diepholz","x":2244.0,"y":48.8,"s":false},{"n":"Hameln-Pyrmont","x":2040.0,"y":48.7,"s":false},{"n":"Hildesheim","x":2085.0,"y":49.3,"s":false},{"n":"Holzminden","x":2129.0,"y":45.4,"s":false},{"n":"Nienburg (Weser)","x":2057.0,"y":44.9,"s":false},{"n":"Schaumburg","x":2104.0,"y":46.3,"s":false},{"n":"Celle","x":2056.0,"y":47.0,"s":false},{"n":"Cuxhaven","x":2123.0,"y":48.9,"s":false},{"n":"Harburg","x":2373.0,"y":55.1,"s":false},{"n":"Lüchow-Dannenberg","x":2076.0,"y":44.3,"s":false},{"n":"Lüneburg","x":2113.0,"y":50.9,"s":false},{"n":"Osterholz","x":2207.0,"y":52.0,"s":false},{"n":"Rotenburg (Wümme)","x":2206.0,"y":47.2,"s":false},{"n":"Heidekreis","x":1981.0,"y":50.4,"s":false},{"n":"Stade","x":2192.0,"y":49.4,"s":false},{"n":"Uelzen","x":2100.0,"y":42.1,"s":false},{"n":"Verden","x":2231.0,"y":51.4,"s":false},{"n":"Delmenhorst","x":1708.0,"y":49.5,"s":true},{"n":"Emden","x":1754.0,"y":46.3,"s":true},{"n":"Oldenburg (Oldenburg)","x":1883.0,"y":52.9,"s":true},{"n":"Osnabrück","x":1993.0,"y":51.2,"s":true},{"n":"Wilhelmshaven","x":1704.0,"y":43.2,"s":true},{"n":"Ammerland","x":2139.0,"y":52.7,"s":false},{"n":"Aurich","x":2013.0,"y":45.0,"s":false},{"n":"Cloppenburg","x":2037.0,"y":42.6,"s":false},{"n":"Emsland","x":2130.0,"y":45.8,"s":false},{"n":"Friesland","x":2015.0,"y":46.1,"s":false},{"n":"Grafschaft Bentheim","x":1962.0,"y":54.0,"s":false},{"n":"Leer","x":1942.0,"y":47.9,"s":false},{"n":"Oldenburg","x":2248.0,"y":46.5,"s":false},{"n":"Osnabrück","x":2208.0,"y":49.0,"s":false},{"n":"Vechta","x":2201.0,"y":48.2,"s":false},{"n":"Wesermarsch","x":2062.0,"y":48.1,"s":false},{"n":"Wittmund","x":2127.0,"y":42.5,"s":false},{"n":"Bremen","x":2009.0,"y":50.8,"s":true},{"n":"Bremerhaven","x":1608.0,"y":54.4,"s":true},{"n":"Düsseldorf","x":2486.0,"y":59.7,"s":true},{"n":"Duisburg","x":1601.0,"y":52.2,"s":true},{"n":"Essen","x":1992.0,"y":47.5,"s":true},{"n":"Krefeld","x":1970.0,"y":54.0,"s":true},{"n":"Mönchengladbach","x":1940.0,"y":54.1,"s":true},{"n":"Mülheim an der Ruhr","x":2150.0,"y":54.3,"s":true},{"n":"Oberhausen","x":1743.0,"y":49.2,"s":true},{"n":"Remscheid","x":1980.0,"y":50.7,"s":true},{"n":"Solingen, Klingenstadt","x":2058.0,"y":53.8,"s":true},{"n":"Wuppertal","x":1893.0,"y":49.6,"s":true},{"n":"Kleve","x":1986.0,"y":46.6,"s":false},{"n":"Mettmann","x":2339.0,"y":56.9,"s":false},{"n":"Rhein-Kreis Neuss","x":2325.0,"y":56.9,"s":false},{"n":"Viersen","x":2239.0,"y":46.2,"s":false},{"n":"Wesel","x":2142.0,"y":52.1,"s":false},{"n":"Bonn","x":2234.0,"y":49.0,"s":true},{"n":"Köln","x":2259.0,"y":56.2,"s":true},{"n":"Leverkusen","x":2011.0,"y":53.7,"s":true},{"n":"Städteregion Aachen","x":1864.0,"y":50.6,"s":false},{"n":"Düren","x":1977.0,"y":49.6,"s":false},{"n":"Rhein-Erft-Kreis","x":2143.0,"y":57.8,"s":false},{"n":"Euskirchen","x":2033.0,"y":48.2,"s":false},{"n":"Heinsberg","x":1970.0,"y":45.7,"s":false},{"n":"Oberbergischer Kreis","x":2129.0,"y":47.7,"s":false},{"n":"Rheinisch-Bergischer Kreis","x":2471.0,"y":51.8,"s":false},{"n":"Rhein-Sieg-Kreis","x":2270.0,"y":53.4,"s":false},{"n":"Bottrop","x":1953.0,"y":45.0,"s":true},{"n":"Gelsenkirchen","x":1526.0,"y":43.5,"s":true},{"n":"Münster","x":2274.0,"y":57.5,"s":true},{"n":"Borken","x":2210.0,"y":41.1,"s":false},{"n":"Coesfeld","x":2287.0,"y":44.1,"s":false},{"n":"Recklinghausen","x":1927.0,"y":49.2,"s":false},{"n":"Steinfurt","x":2179.0,"y":45.5,"s":false},{"n":"Warendorf","x":2251.0,"y":42.3,"s":false},{"n":"Bielefeld","x":2088.0,"y":53.0,"s":true},{"n":"Gütersloh","x":2385.0,"y":46.9,"s":false},{"n":"Herford","x":2177.0,"y":45.4,"s":false},{"n":"Höxter","x":2179.0,"y":35.0,"s":false},{"n":"Lippe","x":2083.0,"y":45.7,"s":false},{"n":"Minden-Lübbecke","x":2116.0,"y":45.2,"s":false},{"n":"Paderborn","x":2076.0,"y":38.1,"s":false},{"n":"Bochum","x":1912.0,"y":45.3,"s":true},{"n":"Dortmund","x":1798.0,"y":48.9,"s":true},{"n":"Hagen, Stadt der FernUniversität","x":1784.0,"y":45.0,"s":true},{"n":"Hamm","x":1775.0,"y":44.9,"s":true},{"n":"Herne","x":1705.0,"y":46.7,"s":true},{"n":"Ennepe-Ruhr-Kreis","x":2322.0,"y":50.5,"s":false},{"n":"Hochsauerlandkreis","x":2295.0,"y":40.0,"s":false},{"n":"Märkischer Kreis","x":2152.0,"y":44.3,"s":false},{"n":"Olpe","x":2449.0,"y":53.1,"s":false},{"n":"Siegen-Wittgenstein","x":2237.0,"y":49.6,"s":false},{"n":"Soest","x":2186.0,"y":42.8,"s":false},{"n":"Unna","x":2015.0,"y":43.2,"s":false},{"n":"Darmstadt, Wissenschaftsstadt","x":2115.0,"y":38.2,"s":true},{"n":"Frankfurt am Main","x":2169.0,"y":48.3,"s":true},{"n":"Offenbach am Main","x":1718.0,"y":51.9,"s":true},{"n":"Wiesbaden","x":2168.0,"y":52.3,"s":true},{"n":"Bergstraße","x":2266.0,"y":47.4,"s":false},{"n":"Darmstadt-Dieburg","x":2290.0,"y":45.0,"s":false},{"n":"Groß-Gerau","x":2038.0,"y":49.5,"s":false},{"n":"Hochtaunuskreis","x":2962.0,"y":59.4,"s":false},{"n":"Main-Kinzig-Kreis","x":2291.0,"y":47.7,"s":false},{"n":"Main-Taunus-Kreis","x":2577.0,"y":53.9,"s":false},{"n":"Odenwaldkreis","x":2123.0,"y":41.6,"s":false},{"n":"Offenbach","x":2262.0,"y":51.8,"s":false},{"n":"Rheingau-Taunus-Kreis","x":2408.0,"y":52.5,"s":false},{"n":"Wetteraukreis","x":2301.0,"y":50.6,"s":false},{"n":"Gießen","x":2006.0,"y":43.9,"s":false},{"n":"Lahn-Dill-Kreis","x":2098.0,"y":39.1,"s":false},{"n":"Limburg-Weilburg","x":2145.0,"y":47.8,"s":false},{"n":"Marburg-Biedenkopf","x":2046.0,"y":39.0,"s":false},{"n":"Vogelsbergkreis","x":2163.0,"y":41.6,"s":false},{"n":"Kassel, documenta-Stadt","x":1899.0,"y":38.9,"s":true},{"n":"Fulda","x":2190.0,"y":41.8,"s":false},{"n":"Hersfeld-Rotenburg","x":2086.0,"y":37.7,"s":false},{"n":"Kassel","x":2206.0,"y":39.6,"s":false},{"n":"Schwalm-Eder-Kreis","x":2104.0,"y":34.4,"s":false},{"n":"Waldeck-Frankenberg","x":2131.0,"y":34.1,"s":false},{"n":"Werra-Meißner-Kreis","x":2000.0,"y":38.2,"s":false},{"n":"Koblenz","x":1997.0,"y":43.7,"s":true},{"n":"Ahrweiler","x":2280.0,"y":50.5,"s":false},{"n":"Altenkirchen (Westerwald)","x":2041.0,"y":43.3,"s":false},{"n":"Bad Kreuznach","x":2016.0,"y":42.6,"s":false},{"n":"Birkenfeld","x":1932.0,"y":37.4,"s":false},{"n":"Cochem-Zell","x":2103.0,"y":38.0,"s":false},{"n":"Mayen-Koblenz","x":2140.0,"y":43.9,"s":false},{"n":"Neuwied","x":2120.0,"y":47.7,"s":false},{"n":"Rhein-Hunsrück-Kreis","x":2194.0,"y":40.0,"s":false},{"n":"Rhein-Lahn-Kreis","x":2043.0,"y":48.5,"s":false},{"n":"Westerwaldkreis","x":2238.0,"y":44.3,"s":false},{"n":"Trier","x":2162.0,"y":36.5,"s":true},{"n":"Bernkastel-Wittlich","x":2159.0,"y":34.4,"s":false},{"n":"Eifelkreis Bitburg-Prüm","x":2150.0,"y":41.0,"s":false},{"n":"Vulkaneifel","x":2161.0,"y":36.6,"s":false},{"n":"Trier-Saarburg","x":2264.0,"y":44.5,"s":false},{"n":"Frankenthal (Pfalz)","x":2041.0,"y":51.6,"s":true},{"n":"Kaiserslautern","x":1803.0,"y":43.4,"s":true},{"n":"Landau in der Pfalz","x":2022.0,"y":44.0,"s":true},{"n":"Ludwigshafen am Rhein","x":1838.0,"y":49.9,"s":true},{"n":"Mainz","x":2035.0,"y":51.5,"s":true},{"n":"Neustadt an der Weinstraße","x":2481.0,"y":48.7,"s":true},{"n":"Pirmasens","x":1821.0,"y":44.9,"s":true},{"n":"Speyer","x":2358.0,"y":48.0,"s":true},{"n":"Worms","x":1899.0,"y":45.6,"s":true},{"n":"Zweibrücken","x":1970.0,"y":40.5,"s":true},{"n":"Alzey-Worms","x":2196.0,"y":47.9,"s":false},{"n":"Bad Dürkheim","x":2511.0,"y":50.8,"s":false},{"n":"Donnersbergkreis","x":2119.0,"y":42.3,"s":false},{"n":"Germersheim","x":2139.0,"y":45.5,"s":false},{"n":"Kaiserslautern","x":2017.0,"y":43.8,"s":false},{"n":"Kusel","x":1985.0,"y":41.4,"s":false},{"n":"Südliche Weinstraße","x":2285.0,"y":43.0,"s":false},{"n":"Rhein-Pfalz-Kreis","x":2511.0,"y":52.3,"s":false},{"n":"Mainz-Bingen","x":2480.0,"y":53.4,"s":false},{"n":"Südwestpfalz","x":2283.0,"y":42.4,"s":false},{"n":"Stuttgart","x":2503.0,"y":47.6,"s":true},{"n":"Böblingen","x":2387.0,"y":50.0,"s":false},{"n":"Esslingen","x":2340.0,"y":48.0,"s":false},{"n":"Göppingen","x":2410.0,"y":47.3,"s":false},{"n":"Ludwigsburg","x":2433.0,"y":48.7,"s":false},{"n":"Rems-Murr-Kreis","x":2274.0,"y":43.0,"s":false},{"n":"Heilbronn","x":2025.0,"y":42.8,"s":true},{"n":"Heilbronn","x":2313.0,"y":43.5,"s":false},{"n":"Hohenlohekreis","x":2242.0,"y":40.8,"s":false},{"n":"Schwäbisch Hall","x":2258.0,"y":31.6,"s":false},{"n":"Main-Tauber-Kreis","x":2200.0,"y":38.9,"s":false},{"n":"Heidenheim","x":2110.0,"y":36.6,"s":false},{"n":"Ostalbkreis","x":2308.0,"y":37.7,"s":false},{"n":"Baden-Baden","x":2658.0,"y":48.2,"s":true},{"n":"Karlsruhe","x":2182.0,"y":48.4,"s":true},{"n":"Karlsruhe","x":2258.0,"y":48.4,"s":false},{"n":"Rastatt","x":2196.0,"y":47.0,"s":false},{"n":"Heidelberg","x":2269.0,"y":34.8,"s":true},{"n":"Mannheim","x":2089.0,"y":50.6,"s":true},{"n":"Neckar-Odenwald-Kreis","x":2099.0,"y":38.8,"s":false},{"n":"Rhein-Neckar-Kreis","x":2358.0,"y":49.4,"s":false},{"n":"Pforzheim","x":1884.0,"y":46.2,"s":true},{"n":"Calw","x":2218.0,"y":47.4,"s":false},{"n":"Enzkreis","x":2355.0,"y":47.2,"s":false},{"n":"Freudenstadt","x":2225.0,"y":41.1,"s":false},{"n":"Freiburg im Breisgau","x":2099.0,"y":42.1,"s":true},{"n":"Breisgau-Hochschwarzwald","x":2296.0,"y":48.2,"s":false},{"n":"Emmendingen","x":2241.0,"y":46.3,"s":false},{"n":"Ortenaukreis","x":2200.0,"y":44.5,"s":false},{"n":"Rottweil","x":2324.0,"y":41.7,"s":false},{"n":"Schwarzwald-Baar-Kreis","x":2232.0,"y":46.1,"s":false},{"n":"Tuttlingen","x":2360.0,"y":45.1,"s":false},{"n":"Konstanz","x":2312.0,"y":47.1,"s":false},{"n":"Lörrach","x":2411.0,"y":50.6,"s":false},{"n":"Waldshut","x":2308.0,"y":45.7,"s":false},{"n":"Reutlingen","x":2262.0,"y":43.7,"s":false},{"n":"Tübingen","x":2208.0,"y":47.3,"s":false},{"n":"Zollernalbkreis","x":2332.0,"y":43.2,"s":false},{"n":"Ulm","x":2518.0,"y":42.8,"s":true},{"n":"Alb-Donau-Kreis","x":2236.0,"y":39.0,"s":false},{"n":"Biberach","x":2272.0,"y":38.5,"s":false},{"n":"Bodenseekreis","x":2466.0,"y":45.6,"s":false},{"n":"Ravensburg","x":2311.0,"y":39.4,"s":false},{"n":"Sigmaringen","x":2149.0,"y":41.1,"s":false},{"n":"Ingolstadt","x":2215.0,"y":47.1,"s":true},{"n":"München","x":2975.0,"y":49.8,"s":true},{"n":"Rosenheim","x":2158.0,"y":49.1,"s":true},{"n":"Altötting","x":2233.0,"y":32.1,"s":false},{"n":"Berchtesgadener Land","x":2288.0,"y":41.2,"s":false},{"n":"Bad Tölz-Wolfratshausen","x":2504.0,"y":40.2,"s":false},{"n":"Dachau","x":2535.0,"y":44.0,"s":false},{"n":"Ebersberg","x":2679.0,"y":45.8,"s":false},{"n":"Eichstätt","x":2303.0,"y":40.2,"s":false},{"n":"Erding","x":2439.0,"y":44.3,"s":false},{"n":"Freising","x":2322.0,"y":42.2,"s":false},{"n":"Fürstenfeldbruck","x":2565.0,"y":49.0,"s":false},{"n":"Garmisch-Partenkirchen","x":2410.0,"y":38.5,"s":false},{"n":"Landsberg am Lech","x":2517.0,"y":41.9,"s":false},{"n":"Miesbach","x":3355.0,"y":44.4,"s":false},{"n":"Mühldorf a.Inn","x":2239.0,"y":37.5,"s":false},{"n":"München","x":3010.0,"y":53.5,"s":false},{"n":"Neuburg-Schrobenhausen","x":2282.0,"y":37.3,"s":false},{"n":"Pfaffenhofen a.d.Ilm","x":2446.0,"y":41.4,"s":false},{"n":"Rosenheim","x":2558.0,"y":42.8,"s":false},{"n":"Starnberg","x":3333.0,"y":48.3,"s":false},{"n":"Traunstein","x":2486.0,"y":39.4,"s":false},{"n":"Weilheim-Schongau","x":2419.0,"y":36.2,"s":false},{"n":"Landshut","x":2546.0,"y":45.9,"s":true},{"n":"Passau","x":2020.0,"y":37.6,"s":true},{"n":"Straubing","x":2149.0,"y":38.6,"s":true},{"n":"Deggendorf","x":2283.0,"y":30.8,"s":false},{"n":"Freyung-Grafenau","x":2103.0,"y":30.5,"s":false},{"n":"Kelheim","x":2280.0,"y":31.9,"s":false},{"n":"Landshut","x":2358.0,"y":32.4,"s":false},{"n":"Passau","x":2151.0,"y":30.9,"s":false},{"n":"Regen","x":2124.0,"y":26.9,"s":false},{"n":"Rottal-Inn","x":2329.0,"y":25.5,"s":false},{"n":"Straubing-Bogen","x":2241.0,"y":30.9,"s":false},{"n":"Dingolfing-Landau","x":2263.0,"y":27.5,"s":false},{"n":"Amberg","x":2060.0,"y":41.9,"s":true},{"n":"Regensburg","x":2299.0,"y":45.4,"s":true},{"n":"Weiden i.d.OPf.","x":2120.0,"y":36.1,"s":true},{"n":"Amberg-Sulzbach","x":2216.0,"y":34.3,"s":false},{"n":"Cham","x":2257.0,"y":33.7,"s":false},{"n":"Neumarkt i.d.OPf.","x":2311.0,"y":38.9,"s":false},{"n":"Neustadt a.d.Waldnaab","x":2115.0,"y":36.0,"s":false},{"n":"Regensburg","x":2360.0,"y":40.3,"s":false},{"n":"Schwandorf","x":2171.0,"y":34.2,"s":false},{"n":"Tirschenreuth","x":2176.0,"y":34.9,"s":false},{"n":"Bamberg","x":2188.0,"y":48.6,"s":true},{"n":"Bayreuth","x":2052.0,"y":43.3,"s":true},{"n":"Coburg","x":2393.0,"y":46.5,"s":true},{"n":"Hof","x":1908.0,"y":45.5,"s":true},{"n":"Bamberg","x":2228.0,"y":43.2,"s":false},{"n":"Bayreuth","x":2213.0,"y":40.0,"s":false},{"n":"Coburg","x":2407.0,"y":44.9,"s":false},{"n":"Forchheim","x":2375.0,"y":44.9,"s":false},{"n":"Hof","x":2141.0,"y":39.7,"s":false},{"n":"Kronach","x":2246.0,"y":42.1,"s":false},{"n":"Kulmbach","x":2248.0,"y":39.3,"s":false},{"n":"Lichtenfels","x":2127.0,"y":37.8,"s":false},{"n":"Wunsiedel i.Fichtelgebirge","x":2372.0,"y":34.5,"s":false},{"n":"Ansbach","x":2129.0,"y":42.5,"s":true},{"n":"Erlangen","x":2297.0,"y":42.8,"s":true},{"n":"Fürth","x":2118.0,"y":47.7,"s":true},{"n":"Nürnberg","x":2047.0,"y":48.0,"s":true},{"n":"Schwabach","x":2495.0,"y":52.3,"s":true},{"n":"Ansbach","x":2285.0,"y":31.2,"s":false},{"n":"Erlangen-Höchstadt","x":2582.0,"y":47.6,"s":false},{"n":"Fürth","x":2458.0,"y":49.2,"s":false},{"n":"Nürnberger Land","x":2456.0,"y":49.6,"s":false},{"n":"Neustadt a.d.Aisch-Bad Windsheim","x":2252.0,"y":33.2,"s":false},{"n":"Roth","x":2384.0,"y":45.9,"s":false},{"n":"Weißenburg-Gunzenhausen","x":2189.0,"y":35.2,"s":false},{"n":"Aschaffenburg","x":2210.0,"y":39.7,"s":true},{"n":"Schweinfurt","x":2041.0,"y":47.6,"s":true},{"n":"Würzburg","x":2100.0,"y":50.0,"s":true},{"n":"Aschaffenburg","x":2373.0,"y":41.9,"s":false},{"n":"Bad Kissingen","x":2258.0,"y":45.1,"s":false},{"n":"Rhön-Grabfeld","x":2225.0,"y":42.5,"s":false},{"n":"Haßberge","x":2190.0,"y":38.6,"s":false},{"n":"Kitzingen","x":2328.0,"y":42.7,"s":false},{"n":"Miltenberg","x":2266.0,"y":43.4,"s":false},{"n":"Main-Spessart","x":2264.0,"y":43.1,"s":false},{"n":"Schweinfurt","x":2203.0,"y":46.3,"s":false},{"n":"Würzburg","x":2325.0,"y":46.0,"s":false},{"n":"Augsburg","x":1935.0,"y":49.7,"s":true},{"n":"Kaufbeuren","x":2121.0,"y":43.4,"s":true},{"n":"Kempten (Allgäu)","x":2263.0,"y":43.9,"s":true},{"n":"Memmingen","x":2414.0,"y":36.9,"s":true},{"n":"Aichach-Friedberg","x":2569.0,"y":42.7,"s":false},{"n":"Augsburg","x":2369.0,"y":45.0,"s":false},{"n":"Dillingen a.d.Donau","x":2358.0,"y":33.4,"s":false},{"n":"Günzburg","x":2418.0,"y":37.1,"s":false},{"n":"Neu-Ulm","x":2265.0,"y":42.1,"s":false},{"n":"Lindau (Bodensee)","x":2405.0,"y":40.4,"s":false},{"n":"Ostallgäu","x":2382.0,"y":31.7,"s":false},{"n":"Unterallgäu","x":2491.0,"y":32.0,"s":false},{"n":"Donau-Ries","x":2549.0,"y":32.0,"s":false},{"n":"Oberallgäu","x":2467.0,"y":41.3,"s":false},{"n":"Regionalverband Saarbrücken","x":1874.0,"y":46.1,"s":false},{"n":"Merzig-Wadern","x":1727.0,"y":44.6,"s":false},{"n":"Neunkirchen","x":1923.0,"y":43.7,"s":false},{"n":"Saarlouis","x":1928.0,"y":43.8,"s":false},{"n":"Saarpfalz-Kreis","x":2162.0,"y":45.4,"s":false},{"n":"St. Wendel","x":2150.0,"y":44.1,"s":false},{"n":"Berlin","x":2042.0,"y":48.3,"s":true},{"n":"Brandenburg an der Havel","x":1757.0,"y":43.1,"s":true},{"n":"Cottbus","x":1963.0,"y":46.5,"s":true},{"n":"Frankfurt (Oder)","x":1780.0,"y":41.6,"s":true},{"n":"Potsdam","x":2016.0,"y":58.5,"s":true},{"n":"Barnim","x":2025.0,"y":51.5,"s":false},{"n":"Dahme-Spreewald","x":2070.0,"y":52.7,"s":false},{"n":"Elbe-Elster","x":1907.0,"y":38.3,"s":false},{"n":"Havelland","x":2002.0,"y":53.6,"s":false},{"n":"Märkisch-Oderland","x":2061.0,"y":50.5,"s":false},{"n":"Oberhavel","x":2093.0,"y":54.6,"s":false},{"n":"Oberspreewald-Lausitz","x":1918.0,"y":43.2,"s":false},{"n":"Oder-Spree","x":2018.0,"y":48.2,"s":false},{"n":"Ostprignitz-Ruppin","x":1907.0,"y":42.1,"s":false},{"n":"Potsdam-Mittelmark","x":2252.0,"y":55.0,"s":false},{"n":"Prignitz","x":1919.0,"y":42.4,"s":false},{"n":"Spree-Neiße","x":2042.0,"y":43.4,"s":false},{"n":"Teltow-Fläming","x":1996.0,"y":54.8,"s":false},{"n":"Uckermark","x":1862.0,"y":40.3,"s":false},{"n":"Rostock","x":1883.0,"y":46.3,"s":true},{"n":"Schwerin","x":1865.0,"y":43.5,"s":true},{"n":"Mecklenburgische Seenplatte","x":2047.0,"y":40.8,"s":false},{"n":"Landkreis Rostock","x":2095.0,"y":47.8,"s":false},{"n":"Vorpommern-Rügen","x":2052.0,"y":45.6,"s":false},{"n":"Nordwestmecklenburg","x":1998.0,"y":45.1,"s":false},{"n":"Vorpommern-Greifswald","x":1946.0,"y":42.6,"s":false},{"n":"Ludwigslust-Parchim","x":2109.0,"y":43.6,"s":false},{"n":"Chemnitz","x":1932.0,"y":44.3,"s":true},{"n":"Erzgebirgskreis","x":2002.0,"y":40.3,"s":false},{"n":"Mittelsachsen","x":2013.0,"y":40.4,"s":false},{"n":"Vogtlandkreis","x":1977.0,"y":40.3,"s":false},{"n":"Zwickau","x":2026.0,"y":45.6,"s":false},{"n":"Dresden","x":1941.0,"y":42.8,"s":true},{"n":"Bautzen","x":2035.0,"y":45.3,"s":false},{"n":"Görlitz","x":1904.0,"y":38.8,"s":false},{"n":"Meißen","x":2074.0,"y":45.0,"s":false},{"n":"Sächsische Schweiz-Osterzgebirge","x":2033.0,"y":46.2,"s":false},{"n":"Leipzig","x":1804.0,"y":46.2,"s":true},{"n":"Leipzig","x":2125.0,"y":46.7,"s":false},{"n":"Nordsachsen","x":1982.0,"y":43.2,"s":false},{"n":"Dessau-Roßlau","x":2011.0,"y":44.8,"s":true},{"n":"Halle (Saale)","x":1815.0,"y":48.6,"s":true},{"n":"Magdeburg","x":1792.0,"y":50.5,"s":true},{"n":"Altmarkkreis Salzwedel","x":2023.0,"y":44.0,"s":false},{"n":"Anhalt-Bitterfeld","x":1987.0,"y":41.6,"s":false},{"n":"Börde","x":2057.0,"y":49.0,"s":false},{"n":"Burgenlandkreis","x":1946.0,"y":45.7,"s":false},{"n":"Harz","x":1958.0,"y":47.2,"s":false},{"n":"Jerichower Land","x":2036.0,"y":44.3,"s":false},{"n":"Mansfeld-Südharz","x":1902.0,"y":40.8,"s":false},{"n":"Saalekreis","x":2026.0,"y":46.8,"s":false},{"n":"Salzlandkreis","x":1905.0,"y":42.8,"s":false},{"n":"Stendal","x":1961.0,"y":44.4,"s":false},{"n":"Wittenberg","x":2019.0,"y":42.6,"s":false},{"n":"Erfurt","x":1837.0,"y":49.2,"s":true},{"n":"Gera","x":1844.0,"y":50.3,"s":true},{"n":"Jena","x":1912.0,"y":51.9,"s":true},{"n":"Suhl","x":2009.0,"y":48.9,"s":true},{"n":"Weimar","x":1845.0,"y":45.9,"s":true},{"n":"Eichsfeld","x":1998.0,"y":48.2,"s":false},{"n":"Nordhausen","x":1879.0,"y":45.5,"s":false},{"n":"Wartburgkreis","x":2036.0,"y":48.1,"s":false},{"n":"Unstrut-Hainich-Kreis","x":1931.0,"y":43.3,"s":false},{"n":"Kyffhäuserkreis","x":1851.0,"y":44.9,"s":false},{"n":"Schmalkalden-Meiningen","x":2013.0,"y":47.9,"s":false},{"n":"Gotha","x":1865.0,"y":45.8,"s":false},{"n":"Sömmerda","x":1949.0,"y":47.1,"s":false},{"n":"Hildburghausen","x":2044.0,"y":45.7,"s":false},{"n":"Ilm-Kreis","x":1878.0,"y":48.6,"s":false},{"n":"Weimarer Land","x":1959.0,"y":48.9,"s":false},{"n":"Sonneberg","x":1976.0,"y":46.9,"s":false},{"n":"Saalfeld-Rudolstadt","x":1976.0,"y":47.2,"s":false},{"n":"Saale-Holzland-Kreis","x":1994.0,"y":50.6,"s":false},{"n":"Saale-Orla-Kreis","x":1987.0,"y":41.4,"s":false},{"n":"Greiz","x":2032.0,"y":45.0,"s":false},{"n":"Altenburger Land","x":1980.0,"y":43.3,"s":false}],"m":-0.0013,"c":47.88,"r":-0.05},"letzt":2025,"stand":"2026-12-02"}</script>
+<script>
+
+const X = JSON.parse(document.getElementById('daten').textContent);
+const fmt = (v, d = 1) => v == null || isNaN(v) ? '–' : new Intl.NumberFormat('de-DE', {minimumFractionDigits: d, maximumFractionDigits: d}).format(Math.abs(v) < 0.5 * 10 ** -d ? 0 : v);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (parent) parent.appendChild(e); return e; };
+const $ = id => document.getElementById(id);
+const tip = $('tip');
+const zeig = (ev, html) => { tip.innerHTML = html; tip.style.display = 'block'; const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + 'px'; tip.style.top = Math.min(ev.clientY + 14, innerHeight - h - 8) + 'px'; };
+const weg = () => { tip.style.display = 'none'; };
+const hover = (node, f) => { node.addEventListener('mousemove', ev => zeig(ev, f(ev))); node.addEventListener('mouseleave', weg); };
+const nice = (lo, hi, n = 5) => { const step0 = (hi - lo) / n || 1, p = 10 ** Math.floor(Math.log10(step0)), s = [1, 2, 2.5, 5, 10].map(f => f * p).find(f => f >= step0); const a = Math.floor(lo / s) * s, b = Math.ceil(hi / s) * s; const t = []; for (let v = a; v <= b + s / 2; v += s) t.push(+v.toFixed(6)); return t; };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hx = s => { s = s.trim(); if (s.startsWith('#')) return [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const m = s.match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [128, 128, 128]; };
+const mischen = (a, b, t) => { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+const rampe = (stops, t) => { t = Math.max(0, Math.min(1, t)) * (stops.length - 1); const i = Math.min(stops.length - 2, Math.floor(t)); return mischen(stops[i], stops[i + 1], t - i); };
+const SEQ = () => [1, 2, 3, 4, 5, 6, 7].map(i => css('--seq-' + i));
+const preisFarbe = v => { if (v == null) return css('--grid'); const t = Math.min(1, Math.abs(v) / 220) ** .85; return mischen(css('--div-mid'), css(v < 0 ? '--div-pos' : '--div-neg'), v < 0 ? Math.min(1, Math.abs(v) / 40) ** .6 : t); };
+const segment = (id, werte, an, cb) => { const s = $(id); s.innerHTML = werte.map(([k, l]) => `<button data-k="${k}" class="${k == an ? 'an' : ''}">${l}</button>`).join('');
+  s.querySelectorAll('button').forEach(b => b.onclick = () => { s.querySelectorAll('button').forEach(x => x.classList.toggle('an', x === b)); cb(b.dataset.k); }); };
+const segKnopf = (id, cb) => { const s = $(id); s.querySelectorAll('button').forEach(b => b.onclick = () => { s.querySelectorAll('button').forEach(x => x.classList.toggle('an', x === b)); cb(b); }); };
+const MONATE = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+$('stand').textContent = new Date(X.stand).toLocaleDateString('de-DE');
+const jahrFarbe0 = 1;
+
+function achsen(svg, {xT, yT, xLbl, yLbl, xFmt = v => fmt(v, 0), yFmt = v => fmt(v, 0), m = {l: 46, r: 16, t: 30, b: 38}, xTicks}) {
+  const W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height;
+  const x = v => m.l + (v - xT[0]) / (xT.at(-1) - xT[0]) * (W - m.l - m.r), y = v => H - m.b - (v - yT[0]) / (yT.at(-1) - yT[0]) * (H - m.t - m.b);
+  yT.forEach(v => { el('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': 1}, svg); el('text', {x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end'}, svg).textContent = yFmt(v); });
+  (xTicks || xT).forEach(v => el('text', {x: x(v), y: H - m.b + 16, 'text-anchor': 'middle'}, svg).textContent = xFmt(v));
+  el('line', {x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: 'var(--axis)'}, svg);
+  if (xLbl) el('text', {x: W - m.r, y: H - 4, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = xLbl;
+  if (yLbl) el('text', {x: 4, y: 12, class: 'lbl'}, svg).textContent = yLbl;
+  return {x, y, W, H, m};
+}
+const linie = (pts) => pts.map((p, i) => p[1] == null ? '' : `${i && pts[i - 1][1] != null ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('');
+function leinwand(cv) { const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.dataset.frei ? +cv.getAttribute('height') : Math.round(Math.min(+cv.dataset.h || +cv.getAttribute('height'), Math.max(260, w * 1.15))); cv.dataset.h ||= cv.getAttribute('height'); cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return {c, w, h}; }
+const neuZeichnen = []; let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => neuZeichnen.forEach(f => f()), 150); });
+// Jahresfarben: alt hell → neu dunkel (sequentiell)
+const jahrFarbe = (j, liste) => rampe(SEQ().slice(1), (liste.indexOf(j)) / Math.max(1, liste.length - 1));
+
+// ───────────── 3D-Werkstatt ─────────────
+function szene3d(cv, {elevId, autoId, boden, kloetze, tipText, theta = -0.45, mitte, groesse, hoehenMax}) {
+  const S = {theta, elev: +$(elevId).value * Math.PI / 180, auto: false, polys: []};
+  let P;
+  const proj = (x, y, z) => { const dx = x - mitte[0], dy = y - mitte[1], c = Math.cos(S.theta), s = Math.sin(S.theta);
+    const xr = dx * c - dy * s, yr = dx * s + dy * c; return [P.X0 + P.k * xr, P.Y0 + P.k * (yr * Math.sin(S.elev) - z * Math.cos(S.elev)), yr]; };
+  const zeichne = () => {
+    const {c, w, h} = leinwand(cv); c.clearRect(0, 0, w, h);
+    const R = groesse / 2; const k = Math.min(w / (2 * R * 1.02), (h * 0.92) / (2 * R * Math.sin(S.elev) + hoehenMax * Math.cos(S.elev)));
+    P = {k, X0: w / 2, Y0: h * 0.04 + k * (R * Math.sin(S.elev) + hoehenMax * Math.cos(S.elev))};
+    if (P.Y0 + k * R * Math.sin(S.elev) > h) P.Y0 = h - k * R * Math.sin(S.elev) - 4;
+    boden(c, proj);
+    const K = kloetze().map(b => ({...b, tiefe: proj(b.x + b.w / 2, b.y + b.d / 2, 0)[2]})).sort((a, b) => a.tiefe - b.tiefe);
+    S.polys = [];
+    const ct = Math.cos(S.theta), st = Math.sin(S.theta), rand = css('--surface');
+    for (const b of K) {
+      const ecken = [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.d], [b.x, b.y + b.d]], nrm = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+      const unten = ecken.map(([x, y]) => proj(x, y, 0)), oben = ecken.map(([x, y]) => proj(x, y, b.h));
+      const flaechen = [];
+      for (let i = 0; i < 4; i++) { const [nx, ny] = nrm[i]; const nyr = nx * st + ny * ct, nxr = nx * ct - ny * st; if (nyr <= 0) continue;
+        const j = (i + 1) % 4; flaechen.push({p: [unten[i], unten[j], oben[j], oben[i]], f: mischen(b.farbe, '#000000', 0.22 - 0.12 * nxr)}); }
+      flaechen.push({p: oben, f: b.farbe});
+      for (const fl of flaechen) { c.beginPath(); fl.p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fillStyle = fl.f; c.fill(); c.strokeStyle = rand; c.globalAlpha = .35; c.lineWidth = .5; c.stroke(); c.globalAlpha = 1; }
+      S.polys.push({b, fl: flaechen.map(f => f.p)});
+    }
+  };
+  const innen = (pt, poly) => { let r = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) r = !r; } return r; };
+  let zug = null;
+  cv.addEventListener('pointerdown', ev => { zug = {x: ev.clientX, t: S.theta}; S.auto = false; });
+  addEventListener('pointerup', () => zug = null);
+  cv.addEventListener('pointermove', ev => {
+    if (zug) { S.theta = zug.t + (ev.clientX - zug.x) * 0.008; zeichne(); weg(); return; }
+    const r = cv.getBoundingClientRect(), pt = [ev.clientX - r.left, ev.clientY - r.top];
+    for (let i = S.polys.length - 1; i >= 0; i--) if (S.polys[i].fl.some(p => innen(pt, p))) { zeig(ev, tipText(S.polys[i].b)); return; }
+    weg(); });
+  cv.addEventListener('pointerleave', weg);
+  $(elevId).addEventListener('input', e => { S.elev = e.target.value * Math.PI / 180; zeichne(); });
+  const lauf = () => { if (!S.auto) return; S.theta += 0.006; zeichne(); requestAnimationFrame(lauf); };
+  $(autoId).onclick = () => { S.auto = !S.auto; $(autoId).textContent = S.auto ? 'Anhalten' : 'Drehen'; lauf(); };
+  neuZeichnen.push(() => { if (cv.offsetParent) zeichne(); });
+  return {zeichne, S, proj: (...a) => proj(...a)};
+}
+const pfadRinge = d => (d.match(/M[^M]+/g) || []).map(r => r.replace(/[MZ]/g, '').split('L').filter(Boolean).map(p => p.split(',').map(Number)));
+function poly3d(c, proj, ringe, fill, stroke, lw = .6) { c.beginPath(); for (const r of ringe) r.forEach(([x, y], i) => { const [sx, sy] = proj(x, y, 0); i ? c.lineTo(sx, sy) : c.moveTo(sx, sy); }); c.closePath();
+  if (fill) { c.fillStyle = fill; c.fill('evenodd'); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); } }
+
+
+// ───────────── Symbolsatz (24 × 24, f = Füllung, s = Linie) ─────────────
+const ICON = {
+  solar: [['M12 7.2a4.8 4.8 0 1 0 0 9.6a4.8 4.8 0 1 0 0-9.6Z', 'f'], ['M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1', 's']],
+  wind: [['M11.2 23h1.6l-.45-12.2h-.7Z', 'f'], ['M12 9.3a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3Z', 'f'], ['M11.4 10.4L10.6 1.2L13 1.4L12.7 10.3Z', 'f'], ['M12.7 11.3L20.9 15.6L19.8 17.6L12.1 12.4Z', 'f'], ['M11.3 11.6L4.2 17.7L2.9 15.8L10.6 10.6Z', 'f']],
+  gas: [['M12 1.8c.9 3.9 5.6 6.2 5.6 11.6a5.6 5.6 0 0 1-11.2 0c0-3.2 1.8-4.6 2.3-7.5c1.5 1.1 2.2 2.7 2.3 4.4c1.2-2 1.4-5 1-8.5Z', 'f']],
+  stein: [['M2.5 17.5l2.8-6.2l5.4-2.2l4 3l-1 6.6l-7.3 1.2Z', 'f'], ['M13.6 9.6l4.8-3.1l3.7 3.9l-.9 6.5h-4.6l.6-5.4Z', 'f']],
+  braun: [['M2 19h20v2H2Z', 'f'], ['M4 18.5l2.5-5l4.5-1.6l3.4 2.4l-.6 4.2Z', 'f'], ['M13.5 18.5l1.5-6l4-2.2l3 3.3l-.4 4.9Z', 'f'], ['M9 6.5a2 2 0 1 0 0 .1M14 4.5a1.5 1.5 0 1 0 0 .1', 's']],
+  kern: [['M12 10.2a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6Z', 'f'], ['M2 12a10 3.8 0 1 0 20 0a10 3.8 0 1 0-20 0Z', 's'], ['M7 3.34A10 3.8 60 1 0 17 20.66A10 3.8 60 1 0 7 3.34Z', 's'], ['M7 20.66A10 3.8 120 1 0 17 3.34A10 3.8 120 1 0 7 20.66Z', 's']],
+  wasser: [['M12 1.8C9 7 5.8 10.6 5.8 14.6a6.2 6.2 0 0 0 12.4 0C18.2 10.6 15 7 12 1.8Z', 'f']],
+  bio: [['M4 20.5C4 11 10 4 20.5 3.5C20.5 13.5 13.5 20 4 20.5Z', 'f'], ['M4.8 19.7L14 10.5', 'x']],
+  speicher: [['M2.5 7.5h16.5v9H2.5Z', 's'], ['M19.5 10h2.2v4h-2.2Z', 'f'], ['M5 10h9.5v4H5Z', 'f']],
+  oel: [['M6 2.5h12v19H6Z', 'f'], ['M6 8h12M6 16h12', 'x']],
+  h2: [['M8 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z', 'f'], ['M16 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z', 'f']],
+  lade: [['M8.5 2v5M15.5 2v5', 's'], ['M5 7h14v3.5a7 7 0 0 1-14 0Z', 'f'], ['M12 17.5v4.5', 's']],
+  waerme: [['M12 2.5l9 8h-2.5v10h-13v-10H3Z', 'f'], ['M9 19v-4c0-1.5 1-1.5 1-3M12.5 19v-4c0-1.5 1-1.5 1-3', 'x']],
+};
+const QNAME = {solar: 'Solar', wind: 'Wind', wind_an: 'Wind', wind_see: 'Wind auf See', gas: 'Erdgas', stein: 'Steinkohle', braun: 'Braunkohle', kern: 'Kernkraft', wasser: 'Wasserkraft', bio: 'Biomasse', speicher: 'Speicher', oel: 'Öl, Abfall, Sonstige', h2: 'Wasserstoff', lade: 'Ladepunkte', waerme: 'Wärmepumpe'};
+const QFARBE = {solar: '--q-solar', wind: '--q-wind', wind_an: '--q-wind_an', wind_see: '--q-wind_see', gas: '--q-gas', stein: '--q-stein', braun: '--q-braun', kern: '--q-kern', wasser: '--q-wasser', bio: '--q-bio', speicher: '--s7', oel: '--q-oel', h2: '--s3', lade: '--s1', waerme: '--s2'};
+const ikonId = t => ICON[t] ? t : t === 'wind_an' || t === 'wind_see' ? 'wind' : 'oel';
+// SVG: Symbol in Farbe, optional auf farbigem Kreis (Marker)
+function ikonSvg(t, gr = 24, {farbe, marker} = {}) {
+  const f = farbe || `var(${QFARBE[t] || '--ref'})`, vorder = marker ? '#fff' : f, ab = marker ? f : 'var(--surface)';
+  const teile = ICON[ikonId(t)].map(([d, m]) => m === 'f' ? `<path d="${d}" fill="${vorder}"/>` : m === 's' ? `<path d="${d}" fill="none" stroke="${vorder}" stroke-width="1.8" stroke-linecap="round"/>` : `<path d="${d}" fill="none" stroke="${ab}" stroke-width="1.6" stroke-linecap="round"/>`).join('');
+  return marker ? `<svg width="${gr}" height="${gr}" viewBox="-4 -4 32 32" style="display:inline-block;vertical-align:middle;overflow:visible;width:${gr}px;height:${gr}px;flex:none"><circle cx="12" cy="12" r="15" fill="${f}"/>${teile}</svg>`
+    : `<svg width="${gr}" height="${gr}" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;overflow:visible;width:${gr}px;height:${gr}px;flex:none">${teile}</svg>`;
+}
+// Canvas: Marker mit Symbol
+const P2D = {}; Object.entries(ICON).forEach(([k, v]) => P2D[k] = v.map(([d, m]) => [new Path2D(d), m]));
+function ikonCanvas(c, t, x, y, r, farbe, rand) {
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, 2 * Math.PI); c.fillStyle = farbe; c.fill(); if (rand) { c.strokeStyle = rand; c.lineWidth = 1.2; c.stroke(); }
+  const s = r * 1.3 / 24; c.translate(x - 12 * s, y - 12 * s); c.scale(s, s);
+  P2D[ikonId(t)].forEach(([p, m]) => { if (m === 'f') { c.fillStyle = '#fff'; c.fill(p); } else { c.strokeStyle = m === 's' ? '#fff' : farbe; c.lineWidth = 1.8; c.lineCap = 'round'; c.stroke(p); } });
+  c.restore();
+}
+
+
+const LZ = X.letzt;
+const streu = (svg, P, {xLbl, yLbl, m: mm, c: cc, xFmt = v => fmt(v, 0), tip, xmin}) => {
+  const xT = nice(xmin ?? Math.min(...P.map(p => p.x)), Math.max(...P.map(p => p.x))), yT = nice(0, Math.max(...P.map(p => p.y)));
+  const A = achsen(svg, {xT, yT, xLbl, yLbl, xFmt});
+  if (mm != null) el('line', {x1: A.x(xT[0]), y1: A.y(Math.max(yT[0], mm * xT[0] + cc)), x2: A.x(xT.at(-1)), y2: A.y(Math.max(yT[0], mm * xT.at(-1) + cc)), stroke: 'var(--ref)', 'stroke-width': 2, 'stroke-dasharray': '6 4'}, svg);
+  [...P].sort((a, b) => a.s - b.s).forEach(p => { const c = el('circle', {cx: A.x(p.x), cy: A.y(p.y), r: 4, fill: p.s ? 'var(--s2)' : 'var(--s1)', 'fill-opacity': .7, stroke: 'var(--surface)', 'stroke-width': 1}, svg); hover(c, () => tip(p)); });
+  return A;
+};
+const koefPlot = (svg, M, links, rechts) => {
+  const W = 560, m = {l: 180, r: 20, t: 28, b: 30}, K = [...M.koef].sort((a, b) => b.b - a.b), lo = Math.min(-0.3, ...K.map(k => k.lo)), hi = Math.max(0.4, ...K.map(k => k.hi));
+  const xT = nice(lo, hi, 5), H = m.t + K.length * 40 + m.b; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const x = v => m.l + (v - xT[0]) / (xT.at(-1) - xT[0]) * (W - m.l - m.r);
+  xT.forEach(v => { el('line', {x1: x(v), x2: x(v), y1: m.t - 8, y2: H - m.b, stroke: v === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': v === 0 ? 1.5 : 1}, svg); el('text', {x: x(v), y: H - m.b + 16, 'text-anchor': 'middle'}, svg).textContent = fmt(v, 1); });
+  el('text', {x: x(0) - 6, y: m.t - 12, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = links; el('text', {x: x(0) + 6, y: m.t - 12, class: 'lbl'}, svg).textContent = rechts;
+  K.forEach((k, i) => { const yy = m.t + 16 + i * 40, sig = k.lo > 0 || k.hi < 0, f = k.b >= 0 ? 'var(--s1)' : 'var(--s2)';
+    el('text', {x: m.l - 12, y: yy + 4, 'text-anchor': 'end', class: sig ? 'lbl-b' : 'lbl'}, svg).textContent = k.name;
+    el('line', {x1: x(k.lo), x2: x(k.hi), y1: yy, y2: yy, stroke: f, 'stroke-width': 3, 'stroke-linecap': 'round', opacity: sig ? 1 : .35}, svg);
+    const c = el('circle', {cx: x(k.b), cy: yy, r: 6, fill: f, stroke: 'var(--surface)', 'stroke-width': 2, opacity: sig ? 1 : .45}, svg);
+    hover(c, () => `<b>${k.name}</b><br>Effekt ${fmt(k.b, 2)} (95 %: ${fmt(k.lo, 2)} bis ${fmt(k.hi, 2)})${sig ? '' : '<br>nicht klar von null zu unterscheiden'}`); });
+  return K;
+};
+
+// ── 55) Merit-Order-Effekt ──
+(() => {
+  const M = X.merit, J = Object.keys(M), svg = $('me');
+  $('me-leg').innerHTML = `<span>${ikonSvg('wind', 16, {marker: true})} Wind</span><span>${ikonSvg('solar', 16, {marker: true})} Sonne</span><span>Punkt: Schätzwert, Strich: 95-%-Bereich</span>`;
+  const alle = J.flatMap(j => [M[j].wind - 2 * M[j].wind_se, M[j].solar - 2 * M[j].solar_se]);
+  const A = achsen(svg, {xT: [-0.5, J.length - .5], xTicks: J.map((_, i) => i), xFmt: i => J[i], yT: nice(Math.min(...alle), 0), yFmt: v => fmt(v, 0), yLbl: '€/MWh je zusätzlichem GW', m: {l: 40, r: 10, t: 24, b: 30}});
+  J.forEach((j, i) => { for (const [k, dx, f] of [['wind', -.14, '--q-wind'], ['solar', .14, '--q-solar']]) { const b = M[j][k], s = M[j][k + '_se'];
+    el('line', {x1: A.x(i + dx), x2: A.x(i + dx), y1: A.y(b - 1.96 * s), y2: A.y(b + 1.96 * s), stroke: `var(${f})`, 'stroke-width': 3, 'stroke-linecap': 'round'}, svg);
+    const c = el('circle', {cx: A.x(i + dx), cy: A.y(b), r: 5.5, fill: `var(${f})`, stroke: 'var(--surface)', 'stroke-width': 2}, svg);
+    hover(c, () => `<b>${j}: ${k === 'wind' ? 'Wind' : 'Sonne'}</b><br>1 GW mehr senkt den Preis um ${fmt(-b, 2)} €/MWh<br>Gaspreis-Effekt: ${fmt(M[j].gas, 2)} € je € Gas<br>Modell erklärt ${fmt(M[j].r2 * 100, 0)} %`); } });
+  const a = M['2019'] || M[J[0]], b = M[LZ];
+  $('me-befund').innerHTML = `${LZ} senkte jedes zusätzliche GW Wind den Strompreis um <b>${fmt(-b.wind, 1)} €/MWh</b>, jedes GW Sonne um <b>${fmt(-b.solar, 1)} €</b> – 2019 war es je rund ${fmt(-a.wind, 1)} €. Der Effekt ist größer geworden, weil die Kraftwerke, die Wind verdrängt, heute teurer sind (Gas, CO₂). 10 GW mehr Wind sparen damit rund ${fmt(-b.wind * 10, 0)} €/MWh.`;
+})();
+
+// ── 56) Preis-Schätzer ──
+(() => {
+  const S = X.schaetzer, svg = $('ps'); let frei = 0;
+  ['wind', 'solar', 'gas'].forEach(k => $('ps-i-' + k).innerHTML = ikonSvg(k, 15));
+  $('ps-wind').value = Math.round(S.mittel.wind); $('ps-solar').value = Math.round(S.mittel.solar); $('ps-last').value = Math.round(S.mittel.last); $('ps-gas').value = Math.round(S.mittel.gas);
+  const ids = ['wind', 'solar', 'last', 'gas', 'std', 'mon'];
+  const rechne = () => { const v = Object.fromEntries(ids.map(i => [i, +$('ps-' + i).value]));
+    $('ps-o-wind').textContent = `${v.wind} GW`; $('ps-o-solar').textContent = `${v.solar} GW`; $('ps-o-last').textContent = `${v.last} GW`; $('ps-o-gas').textContent = `${v.gas} €/MWh`; $('ps-o-std').textContent = `${v.std} Uhr`; $('ps-o-mon').textContent = MONATE[v.mon - 1];
+    const p = S.b0 + S.wind * v.wind + S.solar * v.solar + S.last * v.last + S.gas * v.gas + S.frei * frei + S.stunde[v.std] + S.monat[v.mon - 1];
+    const ref = S.b0 + S.wind * S.mittel.wind + S.solar * S.mittel.solar + S.last * S.mittel.last + S.gas * S.mittel.gas + S.stunde[v.std] + S.monat[v.mon - 1];
+    svg.innerHTML = ''; const x = q => 20 + Math.max(-50, Math.min(300, q)) / 350 * 510 + 50 / 350 * 510 * 0, x0 = 20 + 50 / 350 * 510, sx = v2 => x0 + v2 / 350 * 510;
+    [-50, 0, 50, 100, 150, 200, 250, 300].forEach(t => { el('line', {x1: sx(t), x2: sx(t), y1: 30, y2: 120, stroke: t === 0 ? 'var(--axis)' : 'var(--grid)'}, svg); el('text', {x: sx(t), y: 138, 'text-anchor': 'middle'}, svg).textContent = t; });
+    el('rect', {x: Math.min(sx(0), sx(p)), y: 44, width: Math.abs(sx(p) - sx(0)), height: 30, rx: 5, fill: p < 0 ? 'var(--div-pos)' : preisFarbe0(p)}, svg);
+    el('text', {x: sx(Math.max(0, p)) + 8, y: 65, class: 'lbl-b', style: 'font-size:16px'}, svg).textContent = `${fmt(p, 0)} €/MWh`;
+    el('line', {x1: sx(ref), x2: sx(ref), y1: 38, y2: 82, stroke: 'var(--text)', 'stroke-width': 2, 'stroke-dasharray': '4 3'}, svg);
+    el('text', {x: sx(ref), y: 100, 'text-anchor': 'middle', class: 'lbl'}, svg).textContent = `bei mittlerem Wind, Sonne, Verbrauch, Gas: ${fmt(ref, 0)} €`;
+    $('ps-befund').innerHTML = `Mit diesen Werten schätzt das Modell <b>${fmt(p, 0)} €/MWh</b> für ${v.std} Uhr im ${MONATE[v.mon - 1]}. Regler verschieben: Jedes GW Wind spart ${fmt(-S.wind, 1)} €, jeder Euro Gaspreis kostet ${fmt(S.gas, 2)} € mehr.`; };
+  const preisFarbe0 = v => mischen(css('--div-mid'), css('--div-neg'), Math.min(1, v / 220) ** .85);
+  ids.forEach(i => $('ps-' + i).addEventListener('input', rechne)); segKnopf('ps-tag', b => { frei = +b.dataset.t; rechne(); }); rechne();
+  $('ps-wie').textContent = `Das Modell aus Grafik 55 für ${S.jahr} (lineare Regression, Stundenwerte). Es gibt typische Preise wieder, keine Ausreißer: Knappheitsspitzen, Importe und Kraftwerksausfälle kennt es nicht. Außerhalb üblicher Werte (z. B. 60 GW Wind bei 80 GW Verbrauch) wird es ungenau.`;
+})();
+
+// ── 57) Wasserfall ──
+(() => {
+  const W_ = X.wasserfall, svg = $('wf');
+  const st = [['Ø Preis ' + W_.von, W_.p0, 'gesamt', 'var(--ref)'], ['Gas teurer', W_.gas, 'delta', 'var(--q-gas)', 'gas'], ['mehr Wind und Sonne', W_.ee, 'delta', 'var(--q-wind)', 'wind'], ['Verbrauch', W_.last, 'delta', 'var(--s7)'], ['Sonstiges (v. a. CO₂-Preis, Atomausstieg)', W_.rest, 'delta', 'var(--s8)'], ['Ø Preis ' + W_.bis, W_.p1, 'gesamt', 'var(--text2)']];
+  const A = achsen(svg, {xT: [-0.5, st.length - .5], xTicks: [], yT: nice(0, Math.max(W_.p1, W_.p0 + W_.gas) * 1.08), yLbl: '€/MWh', m: {l: 44, r: 10, t: 24, b: 58}});
+  let lauf = 0; const bw = (A.x(1) - A.x(0)) * .62;
+  st.forEach(([n, v, art, f, ik], i) => { const y0 = art === 'gesamt' ? 0 : lauf, y1 = art === 'gesamt' ? v : lauf + v; if (art === 'gesamt') lauf = v; else lauf += v;
+    // Klötze: 5 €/MWh je Klotz
+    const lo = Math.min(y0, y1), hi = Math.max(y0, y1), n5 = Math.ceil((hi - lo) / 5 - 0.15);
+    for (let k = 0; k < n5; k++) { const a = lo + k * 5; el('rect', {x: A.x(i) - bw / 2, y: A.y(Math.min(hi, a + 5)) + 1, width: bw, height: Math.max(1, A.y(a) - A.y(Math.min(hi, a + 5)) - 2), rx: 2.5, fill: f, opacity: art === 'gesamt' ? .85 : 1}, svg); }
+    const r = el('rect', {x: A.x(i) - bw / 2, y: A.y(hi), width: bw, height: A.y(lo) - A.y(hi), fill: 'transparent'}, svg);
+    hover(r, () => `<b>${n}</b><br>${art === 'gesamt' ? fmt(v, 1) + ' €/MWh' : (v > 0 ? '+' : '') + fmt(v, 1) + ' €/MWh'}`);
+    el('text', {x: A.x(i), y: A.y(hi) - 6, 'text-anchor': 'middle', class: 'lbl-b'}, svg).textContent = art === 'gesamt' ? `${fmt(v, 0)} €` : `${v > 0 ? '+' : '−'}${fmt(Math.abs(v), 0)} €`;
+    const t = el('text', {x: A.x(i), y: A.H - A.m.b + 18, 'text-anchor': 'middle', class: 'lbl'}, svg); t.textContent = n.length > 26 ? n.split(' (')[0] : n;
+    if (n.includes('(')) el('text', {x: A.x(i), y: A.H - A.m.b + 32, 'text-anchor': 'middle'}, svg).textContent = '(' + n.split(' (')[1];
+    if (ik) { const g = el('g', {transform: `translate(${A.x(i) - 9},${A.H - A.m.b + 36})`}, svg); g.innerHTML = ikonSvg(ik, 18, {marker: true}); }
+    if (i < st.length - 1) el('line', {x1: A.x(i) + bw / 2, x2: A.x(i + 1) - bw / 2, y1: A.y(lauf), y2: A.y(lauf), stroke: 'var(--text3)', 'stroke-dasharray': '3 3'}, svg); });
+  $('wf-befund').innerHTML = `Der Strompreis stieg von <b>${fmt(W_.p0, 0)} €/MWh</b> (${W_.von}) auf <b>${fmt(W_.p1, 0)} €</b> (${W_.bis}). Rechnerisch gehen <b>+${fmt(W_.gas, 0)} €</b> auf den teureren Gaspreis (${fmt(W_.gas0, 0)} → ${fmt(W_.gas1, 0)} €/MWh); mehr Wind und Sonne haben den Preis um <b>${fmt(-W_.ee, 0)} €</b> gedrückt. Der Rest von +${fmt(W_.rest, 0)} € steckt in Dingen, die das Modell nicht kennt – vor allem dem CO₂-Preis.`;
+  $('wf-wie').textContent = `Regression über alle Tage ${W_.von}–${W_.bis} (Tagesmittel): Strompreis aus Gaspreis, Wind- und Solarleistung, Verbrauch, Wochenende und Monat (erklärt ${fmt(W_.r2 * 100, 0)} %). Jeder Beitrag = Wirkung je Einheit × Änderung des Jahresmittels zwischen ${W_.von} und ${W_.bis}. Jeder Klotz = 5 €/MWh. Ein echter CO₂-Preis fehlt in den Daten – kommt er dazu, wird „Sonstiges“ kleiner.`;
+})();
+
+// ── 58) Kopplung an Gas ──
+(() => {
+  const R = X.gaskopplung, svg = $('gk'), t = s => new Date(s).getTime();
+  const A = achsen(svg, {xT: [t(R[0][0]), t(R.at(-1)[0])], xTicks: [], yT: nice(Math.min(0, ...R.map(r => r[1] - 2 * r[2])), Math.max(3, ...R.map(r => r[1] + 2 * r[2]))), yFmt: v => fmt(v, 1), yLbl: '€/MWh Strom je €/MWh Gas', m: {l: 44, r: 10, t: 24, b: 30}});
+  for (let j = new Date(R[0][0]).getFullYear() + 1; j <= new Date(R.at(-1)[0]).getFullYear(); j++) el('text', {x: A.x(new Date(j, 0, 1).getTime()), y: A.H - A.m.b + 16, 'text-anchor': 'middle'}, svg).textContent = j;
+  let d = R.map((r, i) => `${i ? 'L' : 'M'}${A.x(t(r[0]))},${A.y(r[1] + 1.96 * r[2])}`).join(''); for (let i = R.length - 1; i >= 0; i--) d += `L${A.x(t(R[i][0]))},${A.y(R[i][1] - 1.96 * R[i][2])}`;
+  el('path', {d: d + 'Z', fill: 'var(--q-gas)', 'fill-opacity': .15}, svg);
+  el('line', {x1: A.m.l, x2: A.W - A.m.r, y1: A.y(2), y2: A.y(2), stroke: 'var(--ref)', 'stroke-dasharray': '6 4'}, svg); el('text', {x: A.W - A.m.r - 4, y: A.y(2) - 6, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = 'Gas setzt fast immer den Preis (≈ 2)';
+  el('path', {d: linie(R.map(r => [A.x(t(r[0])), A.y(r[1])])), fill: 'none', stroke: 'var(--q-gas)', 'stroke-width': 2.5}, svg);
+  const fla = el('rect', {x: A.m.l, y: A.m.t, width: A.W - A.m.l - A.m.r, height: A.H - A.m.t - A.m.b, fill: 'transparent'}, svg);
+  hover(fla, ev => { const b = svg.getBoundingClientRect(), vx = (ev.clientX - b.left) / b.width * A.W, tt = t(R[0][0]) + (vx - A.m.l) / (A.W - A.m.l - A.m.r) * (t(R.at(-1)[0]) - t(R[0][0])); const r = R.reduce((a, x) => Math.abs(t(x[0]) - tt) < Math.abs(t(a[0]) - tt) ? x : a);
+    return `<b>180 Tage bis ${new Date(r[0]).toLocaleDateString('de-DE')}</b><br>+1 € Gas → +${fmt(r[1], 2)} € Strom`; });
+  const l = R.at(-1), max = R.reduce((a, r) => r[1] > a[1] ? r : a);
+  $('gk-befund').innerHTML = `Zuletzt stieg der Strompreis um <b>${fmt(l[1], 1)} €/MWh</b>, wenn Gas 1 €/MWh teurer wurde. Am engsten war die Kopplung um <b>${new Date(max[0]).toLocaleDateString('de-DE', {month: 'long', year: 'numeric'})}</b> (${fmt(max[1], 1)}). Je mehr Stunden Wind und Sonne den Preis setzen, desto lockerer wird diese Verbindung.`;
+})();
+
+// ── 59) Temperatur ──
+(() => {
+  const T = X.temp, J = Object.keys(T.eff), P = T.punkte, [j0, j1] = Object.keys(P);
+  $('te-leg').innerHTML = `<span><i style="background:var(--ref);border-radius:50%"></i>${j0}</span><span><i style="background:var(--s1);border-radius:50%"></i>${j1}</span>`;
+  const s1 = $('te1'), alle = [...P[j0], ...P[j1]];
+  const A = achsen(s1, {xT: nice(Math.min(...alle.map(p => p[0])), Math.max(...alle.map(p => p[0]))), yT: nice(Math.min(...alle.map(p => p[1])) - 2, Math.max(...alle.map(p => p[1]))), xLbl: 'Tagesmittel Temperatur in °C', yLbl: 'Stromverbrauch, GW (Werktage)'});
+  for (const [j, f] of [[j0, '--ref'], [j1, '--s1']]) { P[j].forEach(([x, y]) => el('circle', {cx: A.x(x), cy: A.y(y), r: 2.8, fill: `var(${f})`, 'fill-opacity': .6}, s1));
+    const k = P[j].filter(p => p[0] < 15), mx = k.reduce((a, p) => a + p[0], 0) / k.length, my = k.reduce((a, p) => a + p[1], 0) / k.length, b = -T.eff[j].b;
+    el('line', {x1: A.x(Math.min(...k.map(p => p[0]))), y1: A.y(my + b * (Math.min(...k.map(p => p[0])) - mx)), x2: A.x(15), y2: A.y(my + b * (15 - mx)), stroke: `var(${f})`, 'stroke-width': 2.5}, s1); }
+  const s2 = $('te2'), mx = Math.max(...J.map(j => T.eff[j].b + 2 * T.eff[j].se));
+  const B = achsen(s2, {xT: [-0.5, J.length - .5], xTicks: J.map((_, i) => i), xFmt: i => `'${J[i].slice(2)}`, yT: nice(0, mx), yFmt: v => fmt(v, 1), yLbl: 'GW mehr je 1 °C kälter', m: {l: 40, r: 10, t: 24, b: 30}});
+  const bw = (B.x(1) - B.x(0)) * .6;
+  J.forEach((j, i) => { const e = T.eff[j]; const r = el('rect', {x: B.x(i) - bw / 2, y: B.y(e.b), width: bw, height: B.y(0) - B.y(e.b), rx: 4, fill: j == J.at(-1) ? 'var(--seq-3)' : 'var(--s1)'}, s2);
+    el('line', {x1: B.x(i), x2: B.x(i), y1: B.y(e.b - 1.96 * e.se), y2: B.y(e.b + 1.96 * e.se), stroke: 'var(--text)', 'stroke-width': 1.5}, s2);
+    hover(r, () => `<b>${j}</b><br>${fmt(e.b, 2)} GW mehr je Grad kälter<br>(${e.n} Werktage unter 15 °C)`); });
+  const a = T.eff['2016'], b = T.eff[LZ], c = T.eff[J.at(-1)];
+  $('te-befund').innerHTML = `${LZ} brauchte Deutschland an einem Werktag <b>${fmt(b.b, 2)} GW mehr Strom</b> je Grad Kälte, 2016 waren es ${fmt(a.b, 2)} GW – ein Plus von ${fmt((b.b / a.b - 1) * 100, 0)} %. ${J.at(-1) != LZ ? `${J.at(-1)} liegt bisher sogar bei ${fmt(c.b, 2)} GW. ` : ''}Das passt zu mehr Wärmepumpen: Kälte verschiebt Last vom Gas zum Strom – wichtig für windstille Winterabende.`;
+  // Wärmepumpen-Symbol neben die Überschrift
+  $('te-befund').insertAdjacentHTML('afterbegin', ikonSvg('waerme', 18, {marker: true}) + ' ');
+})();
+
+// ── 60) Handel ──
+(() => {
+  const Hd = X.handel, svg = $('ha'), J = Object.keys(Hd.jahre), k = Hd.kanten;
+  const alle = J.flatMap(j => Hd.jahre[j].mitte.filter(v => v != null));
+  const A = achsen(svg, {xT: [0, 80], xTicks: [0, 20, 40, 60, 80], yT: nice(Math.min(...alle), Math.max(...alle)), yFmt: v => fmt(v, 0), xLbl: 'Wind + Sonne in GW', yLbl: 'Stromhandel in GW (+ Import, − Export)', m: {l: 40, r: 50, t: 24, b: 38}});
+  $('ha-leg').innerHTML = J.map(j => `<span><i class="linie" style="background:${jahrFarbe(+j, J.map(Number))}"></i>${j}</span>`).join('') + `<span>${ikonSvg('wind', 15)}${ikonSvg('solar', 15)}</span>`;
+  const ende = [];
+  J.forEach(j => { const r = Hd.jahre[j], f = jahrFarbe(+j, J.map(Number));
+    el('path', {d: linie(r.mitte.map((v, i) => [A.x(k[i] + 2.5), v == null ? null : A.y(v)])), fill: 'none', stroke: f, 'stroke-width': 2.5}, svg);
+    r.mitte.forEach((v, i) => { if (v == null) return; const c = el('circle', {cx: A.x(k[i] + 2.5), cy: A.y(v), r: 4, fill: f, stroke: 'var(--surface)', 'stroke-width': 1.5}, svg); hover(c, () => `<b>${j}</b>, ${k[i]}–${k[i + 1]} GW Wind + Sonne<br>Handel im Mittel ${v > 0 ? '+' : ''}${fmt(v, 1)} GW`); });
+    const li = r.mitte.length - 1 - [...r.mitte].reverse().findIndex(v => v != null); ende.push([j, A.x(k[li] + 2.5) + 6, A.y(r.mitte[li]) + 4]); });
+  ende.sort((a, b) => a[2] - b[2]).forEach((e, i, arr) => { if (i && e[2] - arr[i - 1][2] < 13) e[2] = arr[i - 1][2] + 13; el('text', {x: e[1], y: e[2], class: 'lbl-b'}, svg).textContent = e[0]; });
+  const l = Hd.jahre[LZ];
+  $('ha-befund').innerHTML = `${LZ}: Bei wenig Wind und Sonne importiert Deutschland im Mittel <b>${fmt(l.mitte.find(v => v != null), 0)} GW</b>, bei sehr viel exportiert es bis zu <b>${fmt(-Math.min(...l.mitte.filter(v => v != null)), 0)} GW</b>. Je 10 GW mehr Wind und Sonne verschiebt sich der Handel um rund ${fmt(-l.b * 10, 1)} GW Richtung Export. Die ganze Kurve ist seit 2015 nach oben gewandert: mehr Import bei gleichem Wetter.`;
+})();
+
+// ── 61) Negative Preise ──
+(() => {
+  const N = X.negativ, svg = $('ng'), J = Object.keys(N.jahre), k = N.kanten; let jahr = String(LZ);
+  const zeichne = () => { svg.innerHTML = ''; const r = N.jahre[jahr];
+    const A = achsen(svg, {xT: [0, 130], xTicks: [0, 25, 50, 75, 100, 125], yT: [0, 25, 50, 75, 100], xFmt: v => `${v} %`, yFmt: v => `${v} %`, xLbl: 'Wind + Sonne in % des Verbrauchs', yLbl: 'Anteil der Stunden mit negativem Preis', m: {l: 44, r: 14, t: 24, b: 38}});
+    for (const [n, f] of [['werktag', '--s1'], ['frei', '--s2']]) { el('path', {d: linie(r[n].map((v, i) => [A.x(k[i] + 5), v == null ? null : A.y(v)])), fill: 'none', stroke: `var(${f})`, 'stroke-width': 2.5}, svg);
+      r[n].forEach((v, i) => { if (v == null) return; const c = el('circle', {cx: A.x(k[i] + 5), cy: A.y(v), r: 4, fill: `var(${f})`, stroke: 'var(--surface)', 'stroke-width': 1.5}, svg); hover(c, () => `<b>${n === 'frei' ? 'Wochenende/Feiertag' : 'Werktag'} ${jahr}</b><br>${k[i]}–${k[i + 1]} % Wind + Sonne<br>${fmt(v, 0)} % der Stunden negativ`); }); }
+    const i8 = k.indexOf(80), w = r.werktag[i8], f = r.frei[i8];
+    $('ng-befund').innerHTML = `${jahr}: Decken Wind und Sonne 80–90 % des Verbrauchs, ist der Preis an <b>Werktagen in ${fmt(w, 0)} %</b> dieser Stunden negativ, an <b>Wochenenden und Feiertagen in ${fmt(f, 0)} %</b>. Ab etwa 100 % ist er fast immer negativ – dann muss Strom exportiert oder gespeichert werden.`; };
+  segment('ng-jahr', J.map(j => [j, j + (j > LZ ? ' bisher' : '')]), jahr, kk => { jahr = kk; zeichne(); }); zeichne();
+})();
+
+// ── 62) Atomausstieg ──
+(() => {
+  const At = X.atom, s1 = $('at1'), M = At.monate;
+  const A = achsen(s1, {xT: [0, M.length - 1], xTicks: M.map((m, i) => m.endsWith('-01') ? i : null).filter(i => i != null), xFmt: i => M[i].slice(0, 4), yT: nice(Math.min(...At.imp), Math.max(...At.imp)), yFmt: v => fmt(v, 0), yLbl: 'Stromhandel, GW im Monatsmittel (+ Import)', m: {l: 40, r: 10, t: 24, b: 30}});
+  const ia = M.indexOf('2023-04');
+  el('rect', {x: A.x(ia), y: A.m.t, width: A.W - A.m.r - A.x(ia), height: A.H - A.m.t - A.m.b, fill: 'var(--q-kern)', 'fill-opacity': .07}, s1);
+  el('line', {x1: A.x(ia), x2: A.x(ia), y1: A.m.t, y2: A.H - A.m.b, stroke: 'var(--q-kern)', 'stroke-width': 2, 'stroke-dasharray': '5 4'}, s1);
+  const g = el('g', {transform: `translate(${A.x(ia) + 6},${A.m.t + 2})`}, s1); g.innerHTML = ikonSvg('kern', 18, {marker: true}); el('text', {x: A.x(ia) + 30, y: A.m.t + 16, class: 'lbl-b'}, s1).textContent = 'letzte Kernkraftwerke vom Netz';
+  const bw = (A.x(1) - A.x(0)) * .75;
+  M.forEach((m, i) => { const v = At.imp[i]; const r = el('rect', {x: A.x(i) - bw / 2, y: A.y(Math.max(0, v)), width: bw, height: Math.abs(A.y(0) - A.y(v)), rx: 1.5, fill: v > 0 ? 'var(--s1)' : 'var(--s2)'}, s1); hover(r, () => `<b>${MONATE[+m.slice(5) - 1]} ${m.slice(0, 4)}</b><br>${v > 0 ? 'Import' : 'Export'} ${fmt(Math.abs(v), 1)} GW im Mittel`); });
+  const s2 = $('at2'), B = achsen(s2, {xT: [-0.5, 1.5], xTicks: [], yT: nice(Math.min(At.roh_vor, 0, At.effekt) - .5, Math.max(At.roh_nach, At.effekt) + .5), yFmt: v => fmt(v, 0), yLbl: 'GW (+ Import)', m: {l: 36, r: 10, t: 24, b: 50}});
+  [['vorher', At.roh_vor, '--s2', 0], ['nachher', At.roh_nach, '--s1', 1]].forEach(([n, v, f, i]) => { el('rect', {x: B.x(i) - 40, y: B.y(Math.max(0, v)), width: 80, height: Math.abs(B.y(0) - B.y(v)), rx: 5, fill: `var(${f})`}, s2);
+    el('text', {x: B.x(i), y: v > 0 ? B.y(v) - 6 : B.y(v) + 16, 'text-anchor': 'middle', class: 'lbl-b'}, s2).textContent = `${v > 0 ? '+' : '−'}${fmt(Math.abs(v), 1)} GW`;
+    el('text', {x: B.x(i), y: B.H - B.m.b + 18, 'text-anchor': 'middle', class: 'lbl'}, s2).textContent = n === 'vorher' ? 'Jahr davor' : 'Jahr danach'; });
+  el('line', {x1: B.x(0) + 40, x2: B.x(1) - 40, y1: B.y(At.roh_vor), y2: B.y(At.roh_vor), stroke: 'var(--text3)', 'stroke-dasharray': '3 3'}, s2);
+  el('text', {x: B.x(.5), y: B.H - 8, 'text-anchor': 'middle', class: 'lbl'}, s2).textContent = `bereinigt: +${fmt(At.effekt, 1)} GW (± ${fmt(1.96 * At.se, 1)})`;
+  $('at-befund').innerHTML = `Im Jahr vor dem Atomausstieg exportierte Deutschland im Mittel <b>${fmt(-At.roh_vor, 1)} GW</b>, im Jahr danach importierte es <b>${fmt(At.roh_nach, 1)} GW</b>. Bereinigt um Wetter, Jahreszeit, Verbrauch und Gaspreis bleibt ein Sprung von <b>${fmt(At.effekt, 1)} GW</b> – etwa die Leistung der drei zuletzt abgeschalteten Kraftwerke (rund 4 GW). Rechnerisch wurde der Atomstrom also fast vollständig durch Importe ersetzt – ob das am Ausstieg liegt oder an günstigerem Strom nebenan, kann das Modell nicht trennen.`;
+})();
+
+// ── 63) E-Autos ──
+(() => {
+  const M = X.ev, K = koefPlot($('ev'), M, '← weniger E-Autos', 'mehr E-Autos →');
+  const s = K.filter(k => k.lo > 0 || k.hi < 0);
+  $('ev-befund').innerHTML = `${ikonSvg('lade', 18, {marker: true})} Am stärksten hängt der E-Auto-Anteil mit <b>${K[0].name}</b> zusammen, danach mit ${K[1].name} und ${K[2].name}. ${K.filter(k => !(k.lo > 0 || k.hi < 0)).length ? `Keinen klaren Zusammenhang gibt es mit <b>${K.filter(k => !(k.lo > 0 || k.hi < 0)).map(k => k.name).join(', ')}</b>. ` : ''}Zusammen erklären die Größen <b>${fmt(M.r2 * 100, 0)} %</b> der Unterschiede zwischen den Kreisen.`;
+  $('ev-wie').textContent = `Mehrfache Regression über ${M.n} Kreise, alle Größen standardisiert (Effekt in Standardabweichungen). Ziel: Anteil reiner E-Autos am Pkw-Bestand (Kraftfahrt-Bundesamt). Ladepunkte können Ursache und Folge sein – wo viele E-Autos fahren, werden mehr Ladesäulen gebaut.`;
+})();
+
+// ── 64) Balkonkraftwerke ──
+(() => {
+  const B = X.balkon, svg = $('bk');
+  streu(svg, B.punkte, {xLbl: 'Anteil Mieterhaushalte in %', yLbl: 'Balkonkraftwerke je 1.000 Einw.', m: B.m, c: B.c, tip: p => `<b>${p.n}</b><br>${fmt(p.x, 0)} % Mieter · ${fmt(p.y, 1)} Balkonkraftwerke je 1.000 Einw.`});
+  $('bk-befund').innerHTML = `${ikonSvg('solar', 18, {marker: true})} Anders als oft gedacht: Je mehr Menschen zur Miete wohnen, desto <b>weniger</b> Balkonkraftwerke gibt es (r = ${fmt(B.r, 2)}). Je 10 Prozentpunkte mehr Mieter sind es rund ${fmt(-B.m * 10, 1)} weniger je 1.000 Einwohner. Wer ein eigenes Haus hat, hat schlicht mehr Platz und muss niemanden fragen.`;
+  $('bk-wie').textContent = `${B.punkte.length} Kreise, für die das Marktstammdatenregister schon gezählt ist (die übrigen folgen im rollierenden Abruf). Mieteranteil = 100 % minus Eigentümerquote (Zensus 2022). Zusammenhang, keine Ursache: Mieter dürfen seit 2024 Balkonkraftwerke verlangen – der Effekt könnte sich verschieben.`;
+})();
+
+// ── 65) Speicherquote ──
+(() => {
+  const Q = X.speicher, svg = $('sq');
+  streu(svg, Q.punkte, {xLbl: 'Einkommen je Einwohner und Monat (€)', yLbl: 'Batteriespeicher je 100 Solaranlagen', m: Q.m, c: Q.c, xmin: Math.min(...Q.punkte.map(p => p.x)) - 50, tip: p => `<b>${p.n}</b><br>${fmt(p.y, 0)} Speicher je 100 Solaranlagen<br>Einkommen ${fmt(p.x, 0)} €`});
+  const s = [...Q.punkte].sort((a, b) => b.y - a.y);
+  $('sq-befund').innerHTML = `${ikonSvg('speicher', 18, {marker: true})} Ob zur Solaranlage ein Speicher kommt, hängt <b>kaum vom Einkommen</b> ab (r = ${fmt(Q.r, 2)}). Die höchste Quote hat <b>${s[0].n}</b> mit ${fmt(s[0].y, 0)} Speichern je 100 Anlagen, die niedrigste ${s.at(-1).n} (${fmt(s.at(-1).y, 0)}). Was die Unterschiede erklärt, wäre eine eigene Analyse wert – Kandidaten sind das Alter der Anlagen und Förderprogramme der Länder.`;
+})();
+
+// ── 66) Wetterjahre ──
+(() => {
+  const Wj = X.wetterjahr, svg = $('wj'); let art = 'wind';
+  const zeichne = () => { svg.innerHTML = ''; const r = Wj[art], J = Object.keys(r).filter(j => r[j]), m = J.reduce((a, j) => a + r[j], 0) / J.length, abw = J.map(j => (r[j] / m - 1) * 100);
+    const A = achsen(svg, {xT: [-0.5, J.length - .5], xTicks: J.map((_, i) => i), xFmt: i => `'${J[i].slice(2)}`, yT: nice(Math.min(...abw), Math.max(...abw)), yFmt: v => `${v > 0 ? '+' : ''}${fmt(v, 0)} %`, m: {l: 46, r: 10, t: 16, b: 30}});
+    const bw = (A.x(1) - A.x(0)) * .62;
+    J.forEach((j, i) => { const v = abw[i]; const rr = el('rect', {x: A.x(i) - bw / 2, y: A.y(Math.max(0, v)), width: bw, height: Math.abs(A.y(0) - A.y(v)), rx: 3, fill: v >= 0 ? 'var(--div-pos)' : 'var(--div-neg)'}, svg);
+      hover(rr, () => `<b>${j}</b><br>${fmt(r[j], 0)} Volllaststunden<br>${v > 0 ? '+' : ''}${fmt(v, 1)} % zum Mittel`); });
+    const s = J.map((j, i) => [j, abw[i]]).sort((a, b) => a[1] - b[1]);
+    $('wj-befund').innerHTML = `${ikonSvg(art, 18, {marker: true})} ${art === 'wind' ? 'Wind an Land' : 'Sonne'}: Das schwächste Jahr war <b>${s[0][0]}</b> (${fmt(s[0][1], 0)} %), das stärkste <b>${s.at(-1)[0]}</b> (+${fmt(s.at(-1)[1], 0)} %). ${LZ}: ${fmt(abw[J.indexOf(String(LZ))], 0)} %. Solche Schwankungen erklären oft mehr als der Ausbau, warum ein Jahr mehr oder weniger Ökostrom bringt.`; };
+  segment('wj-art', [['wind', 'Wind an Land'], ['solar', 'Sonne']], art, k => { art = k; zeichne(); }); zeichne();
+})();
+</script>
+<script>
+(() => { const w = document.getElementById('app-wahl'); document.getElementById('app-chev').onclick = () => { w.hidden = false; }; w.querySelectorAll('[data-zu]').forEach(e => e.onclick = () => { w.hidden = true; }); addEventListener('keydown', ev => { if (ev.key === 'Escape') w.hidden = true; });
+  // Gestaltungsentwürfe ohne Daten ausblenden, leere Abschnitte mit
+  [51, 52, 53, 54, 83].forEach(n => { const e = document.getElementById('k' + n); if (e) e.remove(); });
+  document.querySelectorAll('main .grid').forEach(g => { if (!g.querySelector('section, .card')) { const a = g.previousElementSibling; if (a && a.classList.contains('abschnitt')) { document.querySelectorAll(`nav.inhalt a[href="#${a.id}"]`).forEach(x => x.remove()); a.remove(); } g.remove(); } });
+  if (location.hash) { const z = document.getElementById(location.hash.slice(1)); if (z) setTimeout(() => z.scrollIntoView({block: 'start'}), 300); }
+})();
+</script>
+</body>
+</html>

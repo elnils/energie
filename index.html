@@ -10636,6 +10636,8 @@ setInterval(async () => {
   <a class="app-w an" href="index.html" aria-current="page" onclick="appWahlZu()"><span class="app-mark">⚡</span><span class="app-t"><b>Energie-Dashboard</b><span>Lage, Preise, Versorgung – laufend aktualisiert</span></span><span class="app-ok">✓</span></a>
   <a class="app-w" href="analytics.html"><span class="app-mark ana">A</span><span class="app-t"><b>Energie Analytics</b><span>Fragen, Karten, Netz und Vergleiche</span></span></a></div></div>
 <script>
+// Sprung aus Energie Analytics in einen Reiter: index.html#tab=strom
+(() => { const m = location.hash.match(/^#tab=([\w-]+)$/); if (!m) return; const los = () => { gotoTab(m[1]); history.replaceState(null, '', location.pathname + location.search); }; if (document.readyState === 'complete') setTimeout(los, 400); else addEventListener('load', () => setTimeout(los, 400)); })();
 function appWahlAuf(){ document.getElementById('app-wahl').hidden = false; }
 function appWahlZu(){ document.getElementById('app-wahl').hidden = true; }
 addEventListener('keydown', ev => { if (ev.key === 'Escape') appWahlZu(); });
