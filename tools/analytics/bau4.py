@@ -1,0 +1,10 @@
+import os, json
+h = os.path.dirname(os.path.abspath(__file__))
+lies = lambda f: open(os.path.join(h, f)).read()
+d4 = json.loads(lies('daten4.json')); d2 = json.loads(lies('daten2.json'))
+d4['waffel'] = d2['waffel']; d4['letzt'] = str(d2['letzt'])
+daten = json.dumps(d4, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+kopf = lies('teil_kopf.html').replace('<title>Entwürfe Analytics</title>', '<title>Gemeindekarte und Symbole</title>')
+seite = kopf + lies('teil4_body.html').replace('__DATEN__', daten) + lies('teil_js.js') + lies('teil4.js')
+open(os.path.join(h, 'entwuerfe4.html'), 'w').write(seite)
+print(len(seite) // 1024, 'KB')

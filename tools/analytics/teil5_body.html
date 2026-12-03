@@ -1,0 +1,130 @@
+<body>
+<main>
+  <h1>Entwürfe Teil 5: Effekte und Regressionen</h1>
+  <p class="lead">Hier geht es nicht nur ums Zeigen, sondern ums Erklären: Wie stark drückt Wind den Strompreis? Wie viel vom Preisanstieg kommt vom Gas? Was hat der Atomausstieg bewirkt? Gerechnet mit den Stundendaten seit 2015, Tagestemperaturen und den Kreisdaten (Stand <span id="stand"></span>). Jede Karte nennt das Verfahren und seine Grenzen.</p>
+  <nav class="inhalt"><a href="#e1">Strompreis</a><a href="#e2">Verbrauch und Handel</a><a href="#e3">Atomausstieg</a><a href="#e4">Regionen</a><a href="#e5">Wetterjahre</a></nav>
+
+  <div class="abschnitt" id="e1">Was den Strompreis treibt</div>
+  <div class="grid">
+    <section class="card">
+      <h2><span class="nr">55</span>Wie stark Wind und Sonne den Preis drücken</h2><span class="takt">täglich</span>
+      <p class="befund" id="me-befund"></p>
+      <div class="leg" id="me-leg"></div>
+      <svg id="me" viewBox="0 0 560 340" role="img" aria-label="Merit-Order-Effekt je Jahr"></svg>
+      <div class="wie">Regression über alle Stunden eines Jahres: Day-Ahead-Preis erklärt durch Wind- und Solarleistung, Verbrauch, Gaspreis (TTF), Wochenende/Feiertag, Uhrzeit und Monat. Gezeigt: um wie viel €/MWh der Preis je zusätzlichem GW Wind bzw. Sonne sinkt, mit 95-%-Bereich. Ab 2018, weil der Gaspreis erst seitdem vorliegt.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">56</span>Preis-Schätzer: was kostet Strom, wenn …?</h2><span class="takt">täglich</span>
+      <p class="befund" id="ps-befund"></p>
+      <div class="regler" style="grid-template-columns:1fr 1fr">
+        <label><span id="ps-i-wind"></span> Wind <output id="ps-o-wind"></output><input type="range" id="ps-wind" min="0" max="60" step="1"></label>
+        <label><span id="ps-i-solar"></span> Sonne <output id="ps-o-solar"></output><input type="range" id="ps-solar" min="0" max="65" step="1"></label>
+        <label>Verbrauch <output id="ps-o-last"></output><input type="range" id="ps-last" min="35" max="80" step="1"></label>
+        <label><span id="ps-i-gas"></span> Gaspreis <output id="ps-o-gas"></output><input type="range" id="ps-gas" min="10" max="150" step="1"></label>
+        <label>Uhrzeit <output id="ps-o-std"></output><input type="range" id="ps-std" min="0" max="23" step="1" value="18"></label>
+        <label>Monat <output id="ps-o-mon"></output><input type="range" id="ps-mon" min="1" max="12" step="1" value="1"></label>
+      </div>
+      <div class="ctl"><div class="seg" id="ps-tag"><button data-t="0" class="an">Werktag</button><button data-t="1">Wochenende/Feiertag</button></div></div>
+      <svg id="ps" viewBox="0 0 560 150" role="img" aria-label="Geschätzter Strompreis"></svg>
+      <div class="wie" id="ps-wie"></div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">57</span>Warum Strom teurer ist als 2019 – in Klötzen</h2><span class="takt">jährlich</span>
+      <p class="befund" id="wf-befund"></p>
+      <svg id="wf" viewBox="0 0 1180 330" role="img" aria-label="Wasserfall: Zerlegung des Preisanstiegs"></svg>
+      <div class="wie" id="wf-wie"></div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">58</span>Wie eng der Strompreis am Gaspreis hängt</h2><span class="takt">täglich</span>
+      <p class="befund" id="gk-befund"></p>
+      <svg id="gk" viewBox="0 0 1180 300" role="img" aria-label="Gleitende Kopplung des Strompreises an den Gaspreis"></svg>
+      <div class="wie">Gleitende Regression über jeweils 180 Tage: Tagesmittel des Strompreises erklärt durch Gaspreis, Wind und Sonne und Verbrauch. Linie: Wie viele €/MWh der Strompreis steigt, wenn Gas 1 €/MWh teurer wird; Band: 95-%-Bereich. Um 2 heißt: Gaskraftwerke setzen fast immer den Preis (sie brauchen rund 2 MWh Gas je MWh Strom).</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="e2">Verbrauch und Handel</div>
+  <div class="grid">
+    <section class="card breit">
+      <h2><span class="nr">59</span>Strom wird temperaturabhängiger – der Wärmepumpen-Effekt</h2><span class="takt">jährlich</span>
+      <p class="befund" id="te-befund"></p>
+      <div class="zeile2 zwei">
+        <div><div class="leg" id="te-leg"></div><svg id="te1" viewBox="0 0 560 330" role="img" aria-label="Stromverbrauch gegen Temperatur"></svg></div>
+        <svg id="te2" viewBox="0 0 560 360" role="img" aria-label="Zusätzlicher Verbrauch je Grad Kälte, je Jahr"></svg>
+      </div>
+      <div class="wie">Werktage unter 15 °C: Tagesmittel des Stromverbrauchs gegen die mittlere Temperatur aus sechs Großstädten (Open-Meteo). Rechts die Steigung je Jahr: wie viele GW mehr Strom gebraucht werden, wenn es 1 °C kälter ist. 2026 bis November.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">60</span>Viel Wind und Sonne – mehr Export</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ha-befund"></p>
+      <div class="leg" id="ha-leg"></div>
+      <svg id="ha" viewBox="0 0 560 340" role="img" aria-label="Stromhandel gegen Wind- und Solarleistung"></svg>
+      <div class="wie">Alle Stunden eines Jahres nach Wind- und Solarleistung sortiert (5-GW-Stufen), Mittel des Stromhandels je Stufe. Über null: Deutschland importiert, unter null: exportiert.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">61</span>Wann der Strompreis unter null fällt</h2><span class="takt">täglich</span>
+      <p class="befund" id="ng-befund"></p>
+      <div class="ctl"><div class="seg" id="ng-jahr"></div></div>
+      <div class="leg"><span><i class="linie" style="background:var(--s1)"></i>Werktag</span><span><i class="linie" style="background:var(--s2)"></i>Wochenende und Feiertag</span></div>
+      <svg id="ng" viewBox="0 0 560 320" role="img" aria-label="Wahrscheinlichkeit negativer Preise"></svg>
+      <div class="wie">Anteil der Stunden mit negativem Preis, nach Anteil von Wind und Sonne am Verbrauch (10-%-Stufen). Stufen mit weniger als 15 Stunden sind ausgelassen.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="e3">Atomausstieg</div>
+  <div class="grid">
+    <section class="card breit">
+      <h2><span class="nr">62</span>Was der Atomausstieg am 15. April 2023 verändert hat</h2><span class="takt">einmalig</span>
+      <p class="befund" id="at-befund"></p>
+      <div class="zeile2 zwei-r">
+        <svg id="at1" viewBox="0 0 760 320" role="img" aria-label="Stromhandel je Monat seit 2021"></svg>
+        <svg id="at2" viewBox="0 0 360 320" role="img" aria-label="Importe vorher und nachher, roh und bereinigt"></svg>
+      </div>
+      <div class="wie">Vergleich je ein Jahr vor und nach dem 15.4.2023. „Bereinigt“: Regression des täglichen Stromhandels auf einen Nachher-Schalter, Wind, Sonne, Verbrauch, Gaspreis, Wochenende und Monat – so zählt nur, was nicht durch Wetter, Jahreszeit und Gaspreis erklärt wird. Andere gleichzeitige Änderungen (Kraftwerke in Nachbarländern, CO₂-Preis) stecken noch mit drin.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="e4">Regionen</div>
+  <div class="grid">
+    <section class="card">
+      <h2><span class="nr">63</span>Was erklärt, wo E-Autos fahren?</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ev-befund"></p>
+      <svg id="ev" viewBox="0 0 560 320" role="img" aria-label="Einflussgrößen auf den E-Auto-Anteil"></svg>
+      <div class="wie" id="ev-wie"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">64</span>Balkonkraftwerke: eher bei Eigentümern als bei Mietern</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="bk-befund"></p>
+      <div class="leg"><span><i style="background:var(--s1);border-radius:50%"></i>Landkreise</span><span><i style="background:var(--s2);border-radius:50%"></i>Kreisfreie Städte</span><span><i class="linie" style="background:var(--ref)"></i>Trend</span></div>
+      <svg id="bk" viewBox="0 0 560 330" role="img" aria-label="Balkonkraftwerke gegen Mieterquote"></svg>
+      <div class="wie" id="bk-wie"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">65</span>Wer zur Solaranlage einen Speicher baut</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="sq-befund"></p>
+      <div class="leg"><span><i style="background:var(--s1);border-radius:50%"></i>Landkreise</span><span><i style="background:var(--s2);border-radius:50%"></i>Kreisfreie Städte</span></div>
+      <svg id="sq" viewBox="0 0 560 330" role="img" aria-label="Speicher je Solaranlage gegen Einkommen"></svg>
+      <div class="wie">x: verfügbares Einkommen je Einwohner und Monat (INKAR). y: Batteriespeicher je 100 Solaranlagen (Marktstammdatenregister). Manchmal ist auch „kein Zusammenhang“ ein Befund.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="e5">Wetterjahre</div>
+  <div class="grid">
+    <section class="card">
+      <h2><span class="nr">66</span>Gutes Windjahr, schlechtes Windjahr</h2><span class="takt">jährlich</span>
+      <p class="befund" id="wj-befund"></p>
+      <div class="ctl"><div class="seg" id="wj-art"></div></div>
+      <svg id="wj" viewBox="0 0 560 300" role="img" aria-label="Abweichung der Volllaststunden vom Mittel"></svg>
+      <div class="wie">Volllaststunden je Jahr (Erzeugung ÷ installierte Leistung, Energy-Charts), Abweichung vom Mittel aller Jahre. So sieht man, ob weniger Windstrom am Wetter oder am Ausbau lag.</div>
+    </section>
+  </div>
+</main>
+<div class="tip" id="tip"></div>
+<script id="daten" type="application/json">__DATEN__</script>
+<script>

@@ -1,0 +1,170 @@
+<body>
+<style>
+.sel{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);max-width:100%;min-width:0}
+.info{font-size:13px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;line-height:1.5}
+.info b{font-variant-numeric:tabular-nums}
+.info table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:4px}.info td{padding:2px 0}.info td+td{text-align:right;font-variant-numeric:tabular-nums}
+.netzk path.land{stroke:var(--surface);stroke-width:.6}
+.politik{font-size:13px;background:var(--bg);border-radius:10px;padding:9px 12px;margin-top:10px;color:var(--text2)}
+.politik b{color:var(--text)}
+.fakten{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.fakt{border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:34px 1fr;gap:2px 10px;align-items:center}
+.fakt .z{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.fakt .t{font-size:12px;color:var(--text2);grid-column:2}
+.fakt svg{grid-row:span 2}
+.kl{display:flex;flex-wrap:wrap;gap:2px;max-width:300px}.kl i{width:calc(10% - 2px);aspect-ratio:1;border-radius:3px;display:block}
+#nk-cv,#ns-cv{width:100%;display:block;touch-action:none}
+</style>
+<main>
+  <h1>Entwürfe Teil 8: Netz und Infrastruktur</h1>
+  <p class="lead">Die Infrastrukturbasis: Europas Höchstspannungsnetz, Leitungen über die Grenzen, der Nord-Süd-Engpass, wer die Windräder baut, wie groß sie geworden sind, wo Speicher stehen – jeweils verbunden mit der politischen Frage dahinter. Stand <span id="stand"></span>.</p>
+  <nav class="inhalt"><a href="#i1">Europas Netz</a><a href="#i2">Deutschlands Netz</a><a href="#i3">Netzkosten</a><a href="#i4">Hersteller und Anlagen</a><a href="#i5">Speicher</a></nav>
+
+  <div class="abschnitt" id="i1">Europas Netz</div>
+  <div class="grid">
+    <section class="card breit">
+      <h2><span class="nr">101</span>Europas Höchstspannungsnetz</h2><span class="takt">jährlich</span>
+      <p class="befund" id="nk-befund"></p>
+      <div class="ctl"><div class="seg" id="nk-seg"></div></div>
+      <div class="zeile2" style="grid-template-columns:minmax(0,1fr) 300px">
+        <div><div class="leg" id="nk-leg"></div><svg id="nk" class="netzk" role="img" aria-label="Karte des europäischen Höchstspannungsnetzes"></svg></div>
+        <div><div class="info" id="nk-info">Land antippen oder mit der Maus darüberfahren.</div>
+          <div class="politik"><b>Die Frage dahinter:</b> Je enger die Netze verbunden sind, desto mehr können sich Länder gegenseitig aushelfen – bei Flaute, Hitze oder Kraftwerksausfällen. Gleichzeitig gleichen sich die Preise an: Gut für Verbraucher in teuren Ländern, unpopulär in Ländern mit billigem Strom, wo Exporte den Preis nach oben ziehen (Debatte in Norwegen und Schweden).</div></div>
+      </div>
+      <div class="wie">Leitungen ab 220 kV aus OpenStreetMap (aufbereitet im offenen Netzmodell PyPSA-Eur, © OpenStreetMap-Mitwirkende, ODbL). Grenzkapazität: Summe der thermischen Übertragungsfähigkeit aller Leitungen zwischen zwei Ländern. Installierte Kraftwerksleistung: Eurostat. Aktualisierung: jährlich neuer Netzstand.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">102</span>Wie gut ist jedes Land angebunden?</h2><span class="takt">jährlich</span>
+      <p class="befund" id="an-befund"></p>
+      <svg id="an" viewBox="0 0 520 560" role="img" aria-label="Grenzkapazität je installierter Leistung nach Land"></svg>
+      <div class="politik"><b>Die Frage dahinter:</b> Spanien und Portugal sind fast eine „Strominsel“ – 2022 durften sie deshalb als einzige den Gaspreis im Strommarkt deckeln („iberische Ausnahme“). Große Länder müssen mehr selbst absichern, kleine leben vom Netz der Nachbarn.</div>
+      <div class="wie">Thermische Grenzkapazität in Prozent der installierten Kraftwerksleistung. Das EU-Ziel (15 % bis 2030) misst die tatsächlich handelbare Kapazität; die physische Kapazität liegt höher, weil Leitungen aus Sicherheitsgründen nie voll ausgelastet werden. Quellen: OSM/PyPSA-Eur, Eurostat.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">103</span>Die stärksten Grenzverbindungen Europas</h2><span class="takt">jährlich</span>
+      <p class="befund" id="gp-befund"></p>
+      <svg id="gp" viewBox="0 0 520 560" role="img" aria-label="Grenzkapazität der 20 stärksten Länderpaare"></svg>
+      <div class="wie">Summe der thermischen Übertragungsfähigkeit (Gigavoltampere ≈ Gigawatt) aller Leitungen zwischen zwei Ländern, Wechsel- und Gleichstrom. Deutsche Verbindungen hervorgehoben. Quelle: OSM/PyPSA-Eur.</div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">104</span>Deutschlands Nachbarn: Leitungen, Handel und gleiche Preise</h2><span class="takt">jährlich</span>
+      <p class="befund" id="nb-befund"></p>
+      <div class="zwei" style="display:grid;gap:18px">
+        <div><div class="hinweis3d">Stromhandel 2025 (netto, Terawattstunden) – rechts: Deutschland importiert</div><svg id="nb-h" viewBox="0 0 520 380" role="img" aria-label="Nettohandel mit den Nachbarn"></svg></div>
+        <div><div class="hinweis3d">Mehr Leitung, gleicherer Preis? Anteil der Stunden 2025 mit (fast) gleichem Börsenpreis wie in Deutschland</div><svg id="nb-k" viewBox="0 0 520 380" role="img" aria-label="Grenzkapazität und Preisgleichheit"></svg></div>
+      </div>
+      <div class="politik"><b>Die Frage dahinter:</b> Zur Schweiz hat Deutschland die meisten Leitungen – aber nur in 8 % der Stunden denselben Preis. Grund: Die Schweiz ist (noch) nicht in den gemeinsamen EU-Strommarkt eingebunden, ein Stromabkommen ist ausgehandelt, aber nicht in Kraft. Nach Norwegen und Schweden führen nur einzelne Gleichstromkabel – dort gleichen sich die Preise fast nie an.</div>
+      <div class="wie">Handel: physikalische Nettoflüsse 2025 (Energy-Charts). Preisgleichheit: Stunden, in denen der Day-Ahead-Preis um weniger als 1 €/MWh vom deutschen abweicht (Dänemark: DK1, Schweden: SE4, Norwegen: NO2). Luxemburg gehört zur deutschen Preiszone. Grenzkapazität: OSM/PyPSA-Eur.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="i2">Deutschlands Netz</div>
+  <div class="grid">
+    <section class="card breit">
+      <h2><span class="nr">105</span>Wind im Norden, Industrie im Süden: der Nord-Süd-Engpass</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ns-befund"></p>
+      <div class="ctl"><div class="seg" id="ns-seg"></div><label class="hinweis3d" style="display:flex;gap:8px;align-items:center;min-width:220px">Trennlinie verschieben <input type="range" id="ns-lat" min="49" max="53.5" step="0.25" value="51" style="width:140px"></label></div>
+      <div class="zeile2" style="grid-template-columns:minmax(0,1fr) 300px">
+        <div><canvas id="ns-cv" height="560" data-frei="1"></canvas></div>
+        <div><div class="info" id="ns-info"></div>
+          <div class="politik"><b>Die Frage dahinter:</b> Weil der Windstrom nicht über die Leitungen in den Süden passt, müssen Netzbetreiber täglich Kraftwerke im Norden drosseln und im Süden hochfahren – das kostet mehrere Milliarden Euro im Jahr und landet in den Netzentgelten. Die EU drängt deshalb auf eine Aufteilung in mehrere Preiszonen: Strom wäre im Norden billiger, im Süden teurer. Die Bundesregierung lehnt das bisher ab – nicht zuletzt wegen der Industrie in Bayern und Baden-Württemberg.</div></div>
+      </div>
+      <div class="wie">Windräder an Land: Marktstammdatenregister (in Betrieb). Leitungen ab 220 kV: OSM/PyPSA-Eur. Leitungskapazität über die Linie: Summe der thermischen Übertragungsfähigkeit aller Leitungen, deren Endpunkte auf verschiedenen Seiten liegen (ohne Umweg über Nachbarländer). Die Trennlinie lässt sich verschieben.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">106</span>Wie viele Netzkilometer hat jedes Land?</h2><span class="takt">jährlich</span>
+      <p class="befund" id="km-befund"></p>
+      <div class="ctl"><div class="seg" id="km-seg"></div></div>
+      <div class="leg" id="km-leg"></div>
+      <svg id="km" viewBox="0 0 520 600" role="img" aria-label="Leitungskilometer nach Land und Spannung"></svg>
+      <div class="wie">Trassenlänge der Leitungen ab 220 kV (Grenzleitungen je zur Hälfte). Mehrere Stromkreise auf einem Mast zählen einmal. Quellen: OSM/PyPSA-Eur, Eurostat (Einwohner, Kraftwerksleistung).</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">107</span>An welchem Netz hängen die Anlagen?</h2><span class="takt">jährlich</span>
+      <p class="befund" id="sp-befund"></p>
+      <div class="leg" id="sp-leg"></div>
+      <svg id="sp" viewBox="0 0 520 470" role="img" aria-label="Leistung nach Spannungsebene"></svg>
+      <div class="politik"><b>Die Frage dahinter:</b> Die Windkraft hängt überwiegend an den regionalen Verteilnetzen. Deren Ausbaukosten zahlten lange nur die Kunden vor Ort – deshalb waren die Netzentgelte ausgerechnet in windreichen, dünn besiedelten Regionen am höchsten. Seit 2025 werden diese Kosten bundesweit verteilt.</div>
+      <div class="wie">Windräder: Marktstammdatenregister. Große Kraftwerke (ab 10 MW): Kraftwerksliste der Bundesnetzagentur. Umspannebenen sind der jeweils höheren Ebene zugerechnet.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="i3">Netzkosten</div>
+  <div class="grid">
+    <section class="card breit">
+      <h2><span class="nr">108</span>Netzentgelt-Werkstatt: Macht die Energiewende das Netz teuer?</h2><span class="takt">jährlich</span>
+      <p class="befund" id="nw-befund"></p>
+      <div class="ctl"><label class="hinweis3d" style="display:grid;gap:4px;min-width:0;max-width:420px;width:100%">Netzentgelt (Haushalte, ct/kWh) im Vergleich zu <select class="sel" id="nw-x"></select></label></div>
+      <div class="zeile2" style="grid-template-columns:minmax(0,1fr) 300px">
+        <svg id="nw" viewBox="0 0 640 420" role="img" aria-label="Streudiagramm Netzentgelt"></svg>
+        <div class="info" id="nw-erg"></div>
+      </div>
+      <div class="wie">Netzkostenanteil im Haushaltsstrompreis 2025 (Eurostat, Verbrauch 2.500–5.000 kWh). Lineare Regression über die Länder, für die beide Werte vorliegen. Zusammenhang heißt nicht Ursache.</div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">109</span>Netzentgelte 2019 und 2025</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ne-befund"></p>
+      <div class="leg"><span><i style="background:var(--ref)"></i>2019</span><span><i style="background:var(--s2)"></i>2025</span></div>
+      <svg id="ne" viewBox="0 0 900 330" role="img" aria-label="Netzentgelte je Land 2019 und 2025"></svg>
+      <div class="wie">Netzkosten im Haushaltsstrompreis, Cent je Kilowattstunde (Eurostat). Sortiert nach 2025.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="i4">Hersteller und Anlagen</div>
+  <div class="grid">
+    <section class="card breit">
+      <h2><span class="nr">110</span>Wer baut Deutschlands Windräder?</h2><span class="takt">jährlich</span>
+      <p class="befund" id="he-befund"></p>
+      <div class="ctl"><div class="seg" id="he-seg"></div></div>
+      <div class="leg" id="he-leg"></div>
+      <svg id="he" viewBox="0 0 900 360" role="img" aria-label="Neu gebaute Windleistung nach Hersteller und Jahr"></svg>
+      <div class="wie">Windräder an Land und auf See in Betrieb, nach Inbetriebnahmejahr und Herstellerangabe im Marktstammdatenregister. Inzwischen stillgelegte Anlagen fehlen – frühe Jahre sind daher unvollständig. Übernahmen sind dem heutigen Hersteller zugeordnet (z. B. NEG Micon → Vestas, Bonus → Siemens Gamesa).</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">111</span>Made in Europe? Woher die Windräder kommen</h2><span class="takt">jährlich</span>
+      <p class="befund" id="mi-befund"></p>
+      <div class="leg" id="mi-leg"></div>
+      <div class="kl" id="mi"></div>
+      <div class="politik"><b>Die Frage dahinter:</b> Bei Windrädern ist Europa (noch) weitgehend unabhängig – anders als bei Solarmodulen, deren Fertigung laut Internationaler Energieagentur zu über 80 % in China liegt. Die EU prüft seit 2024, ob chinesische Windturbinen unfair subventioniert werden, und will mit dem „Net-Zero Industry Act“ heimische Fertigung stärken.</div>
+      <div class="wie">Je Klotz 1 % der heute installierten Windleistung, nach Firmensitz des Herstellers. Marktstammdatenregister.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">112</span>Höher, größer: Windräder im Lauf der Zeit</h2><span class="takt">jährlich</span>
+      <p class="befund" id="gr-befund"></p>
+      <svg id="gr" viewBox="0 0 520 400" role="img" aria-label="Typische Windräder nach Baujahr im Größenvergleich"></svg>
+      <div class="wie">Median von Nabenhöhe und Rotordurchmesser der in diesem Jahr in Betrieb gegangenen Windräder an Land (Marktstammdatenregister). Zum Vergleich: Kölner Dom, 157 Meter.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="i5">Speicher</div>
+  <div class="grid">
+    <section class="card breit">
+      <h2><span class="nr">113</span>Speicher: Millionen Keller, wenige Großanlagen</h2><span class="takt">monatlich</span>
+      <p class="befund" id="sk-befund"></p>
+      <div class="zwei" style="display:grid;gap:18px">
+        <div><div class="hinweis3d">Anzahl Batteriespeicher nach Größe (logarithmische Skala)</div><svg id="sk-n" viewBox="0 0 520 300" role="img" aria-label="Anzahl Speicher nach Größe"></svg></div>
+        <div><div class="hinweis3d">Neue Großspeicher ab 10 MW, Megawatt je Jahr</div><svg id="sk-j" viewBox="0 0 520 300" role="img" aria-label="Zubau Großspeicher nach Jahr"></svg></div>
+      </div>
+      <div class="politik"><b>Die Frage dahinter:</b> Heimspeicher machen Haushalte unabhängiger, entlasten das Netz aber kaum – sie laden meist mittags, wenn der Strom ohnehin billig ist, und sind abends leer. Große Speicher am Netz können gezielt Spitzen glätten. Ihr Ausbau hängt an Netzanschlüssen, Baukostenzuschüssen und der Frage, ob Speicher doppelt Netzentgelte zahlen.</div>
+      <div class="wie">Stromspeicher in Betrieb laut Marktstammdatenregister (Nettonennleistung). Laufendes Jahr: bis heute.</div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">114</span>Deutschlands Energie-Infrastruktur in Zahlen</h2><span class="takt">jährlich</span>
+      <p class="befund">Die Basis, auf der alles andere läuft – zum Einordnen der übrigen Grafiken.</p>
+      <div class="fakten" id="fz"></div>
+      <div class="wie">Quellen: OSM/PyPSA-Eur (Netz), Marktstammdatenregister (Anlagen, Speicher), Eurostat (Kraftwerksleistung). Leitungen ab 220 kV; die Verteilnetze (bis 110 kV) sind mit rund 1,8 Mio. Kilometern um ein Vielfaches länger.</div>
+    </section>
+  </div>
+</main>
+<div class="tip" id="tip"></div>
+<script id="daten" type="application/json">__DATEN__</script>
+<script>

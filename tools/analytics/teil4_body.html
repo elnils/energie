@@ -1,0 +1,65 @@
+<body>
+<style>.karte-zeile{grid-template-columns:minmax(0,1fr) 240px}@media (max-width:1100px){.karte-zeile{grid-template-columns:1fr}}.card.vollbild{position:fixed;inset:0;z-index:50;border-radius:0;overflow:auto;margin:0}.card.vollbild .karte-zeile{grid-template-columns:minmax(0,1fr) 260px}.card.vollbild .befund,.card.vollbild .wie,.card.vollbild .takt,.card.vollbild h2{display:none}.card.vollbild #gk-sym{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.card.vollbild #gk-sym .knopf{flex:none}@media (max-width:860px){.card.vollbild .karte-zeile{grid-template-columns:1fr}}</style>
+<main>
+  <h1>Entwürfe Teil 4: Gemeindekarte, Symbole, Datenkalender</h1>
+  <p class="lead">Die Karte geht hier bis auf die Ebene der rund 10.800 Gemeinden, mit Windrädern, Kraftwerken und Wasserstoff als Symbolen. Dazu kommen ein Symbolsatz für alle Energieträger und eine Liste, welche Daten wann erscheinen. Stand <span id="stand"></span>.</p>
+  <nav class="inhalt"><a href="#c1">Gemeindekarte</a><a href="#c2">Symbole</a><a href="#c3">Datenkalender</a></nav>
+
+  <div class="abschnitt" id="c1">Gemeindekarte</div>
+  <div class="grid">
+    <section class="card breit">
+      <h2><span class="nr">50</span>Deutschland Gemeinde für Gemeinde</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="gk-befund"></p>
+      <div class="ctl"><span class="hinweis3d">Fläche:</span><div class="seg" id="gk-flaeche"></div></div>
+      <div class="ctl"><span class="hinweis3d">Symbole:</span><div class="seg" id="gk-punkte"></div>
+        <input class="suche" id="gk-suche" list="gk-dl" placeholder="Gemeinde suchen …" style="min-width:200px"><datalist id="gk-dl"></datalist>
+        <button class="knopf" id="gk-rein">+</button><button class="knopf" id="gk-raus">−</button><button class="knopf" id="gk-reset">Ganz Deutschland</button><button class="knopf" id="gk-voll" style="font-weight:650">Vollbild</button></div>
+      <div class="leg" id="gk-leg"></div>
+      <div class="ctl" id="gk-sym" style="font-size:12px;color:var(--text2);gap:6px 8px"></div>
+      <div class="zeile2 karte-zeile">
+        <canvas id="gk" height="860" style="cursor:grab;touch-action:none;border-radius:10px;background:var(--bg)"></canvas>
+        <div class="liste" id="gk-info"></div>
+      </div>
+      <div class="wie" id="gk-wie"></div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="c2">Symbole für Energieträger</div>
+  <div class="grid">
+    <section class="card">
+      <h2><span class="nr">51</span>Der Symbolsatz</h2><span class="takt">fest</span>
+      <p class="befund">Ein Symbol je Energieträger, in den Farben des Dashboards. Einsetzbar als Kartenmarker, in Legenden, auf Kacheln und in Favoriten – auf dem Handy oft schneller erfassbar als ein Farbpunkt.</p>
+      <div id="sy" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px"></div>
+      <div class="wie">Eigene, schlichte Symbole (keine fremden Logos), als SVG gezeichnet: gestochen scharf in jeder Größe, im Hell- und Dunkelmodus.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">52</span>Strommix in Symbolen</h2><span class="takt">täglich</span>
+      <p class="befund" id="is-befund"></p>
+      <div class="ctl"><div class="seg" id="is-jahr"></div></div>
+      <svg id="is" viewBox="0 0 560 420" role="img" aria-label="Strommix als Symbolreihen"></svg>
+      <div class="wie">Jedes Symbol = 5 TWh der öffentlichen Nettostromerzeugung (Energy-Charts). Angefangene Symbole werden anteilig gezeigt.</div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">53</span>Kacheln mit Symbol</h2><span class="takt">täglich</span>
+      <p class="befund">So könnten die Kennzahl-Kacheln oben im Dashboard mit Symbol aussehen – das Symbol trägt die Bedeutung, die Farbe bleibt dieselbe wie in den Grafiken.</p>
+      <div id="ka" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px"></div>
+      <div class="wie">Beispielwerte aus dem Jahr 2025 (Energy-Charts, Bundesnetzagentur, European Hydrogen Observatory).</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="c3">Datenkalender: was wann erscheint</div>
+  <div class="grid">
+    <section class="card breit">
+      <h2><span class="nr">54</span>Welche Daten wann aktualisiert werden</h2><span class="takt">Übersicht</span>
+      <p class="befund">Alle Quellen der Entwürfe, sortiert nach Rhythmus. „Automatisch“ heißt: Der Abruf holt die neue Ausgabe selbst. „Von Hand“ heißt: Die Quelle erscheint nur als PDF oder Bericht; ein paar Zahlen müssen einmal im Jahr übertragen werden. Termine sind die üblichen Zeitpunkte – sie verschieben sich manchmal um einige Wochen.</p>
+      <div class="ctl"><div class="seg" id="dk-filter"></div></div>
+      <div style="overflow-x:auto"><table class="ep dk" id="dk"></table></div>
+      <div class="wie">Diese Liste könnte im Dashboard als eigene Seite „Quellen und Aktualisierung“ stehen, mit dem Datum des letzten erfolgreichen Abrufs je Quelle.</div>
+    </section>
+  </div>
+</main>
+<div class="tip" id="tip"></div>
+<script id="daten" type="application/json">__DATEN__</script>
+<script>

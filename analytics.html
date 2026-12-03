@@ -245,15 +245,35 @@ body{background:var(--bg);font-family:"Source Sans 3",system-ui,-apple-system,"S
 .gk b{margin-top:6px}
 .gk span:not(.gv){-webkit-line-clamp:2}
 @media (min-width:1100px){.bib-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Analytics: etwas hellere Kopfzeile als das Dashboard, damit man sieht, wo man ist */
+.kopf{background:linear-gradient(180deg,#2b6191 0%,#22527d 100%)}
+.kopf .mlogo .logo-sub{color:#b9cde3}.kopf .app-chev{color:#b9cde3}.rechts{color:#c3d3e6}
+.kopf .suche{flex:0 1 300px;max-width:300px;margin-left:auto;margin-right:4px}
+.kopf .suche input{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:8px;color:#fff;font-size:13.5px;padding:6px 10px 6px 30px}
+.kopf .suche input::placeholder{color:#c3d3e6}
+.kopf .suche input:focus{background:#fff;color:#111;border-color:#fff}
+.kopf .suche svg{left:9px;top:8px;width:15px;height:15px;z-index:1}
+.kopf .suche svg *{stroke:#c3d3e6}.kopf .suche:focus-within svg *{stroke:#8c8c8c}
+.kopf .treffer{color:var(--text)}
+@media (max-width:760px){
+  .kopf{gap:8px}
+  .kopf .suche{flex:0 0 34px;max-width:34px}
+  .kopf .suche input{width:34px;padding:6px 0 6px 30px;color:transparent}.kopf .suche input::placeholder{color:transparent}
+  .kopf .suche input:focus{position:fixed;left:10px;right:10px;top:8px;width:auto;z-index:260;padding-left:32px;color:#111}
+  .kopf .suche input:focus::placeholder{color:#8c8c8c}
+  .kopf .suche:focus-within svg{position:fixed;left:20px;top:18px;z-index:261}
+  .kopf .treffer{position:fixed;left:10px;right:10px;top:50px;width:auto}
+}
+.kopf .suche svg{pointer-events:none}
 </style>
 <header class="kopf">
   <div class="marke"><a class="mlogo" href="#start"><span class="logo-mark" aria-hidden="true">⚡</span>Energie<span class="logo-sub">Analytics</span></a><button class="app-chev" id="app-chev" aria-label="Zwischen Energie-Dashboard und Energie Analytics wechseln" title="Dashboard / Analytics"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+  <div class="suche"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="var(--text3)" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="var(--text3)" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Grafik, Ort oder Zahl suchen" autocomplete="off" aria-label="Suche"><div class="treffer" id="treffer"></div></div>
   <div class="rechts"><span class="hstand">Stand <b id="stand">…</b></span><a class="hbtn" href="#gemerkt" title="Gemerkte Grafiken">☆<span> Gemerkt</span></a><a class="hbtn" href="index.html" title="Zum Energie-Dashboard">⚡<span> Dashboard</span></a></div>
 </header>
 <nav class="tabs"><div class="nav1" id="nav1" aria-label="Kategorien"></div><div class="nav2" id="nav2" aria-label="Fragen"></div></nav>
-<div class="leiste"><div class="jetzt" id="jetzt"></div>
-  <div class="suche"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="var(--text3)" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="var(--text3)" stroke-width="2" stroke-linecap="round"/></svg>
-    <input id="q" type="search" placeholder="Grafik, Ort oder Zahl suchen" autocomplete="off" aria-label="Suche"><div class="treffer" id="treffer"></div></div></div>
+<div class="leiste"><div class="jetzt" id="jetzt"></div></div>
 <div class="seite">
   <main id="inhalt"><p class="leer" id="laedt">Daten werden geladen …</p></main>
 </div>

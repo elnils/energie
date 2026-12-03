@@ -1,0 +1,10 @@
+# Zwischenstände und Rohdaten der Neuberechnung (groß, werden lokal erzeugt)
+daten*.json
+entwuerfe*.html
+roh/
+dl/
+vorschau/
+vorschau_roh/
+*.png
+__pycache__/
+inkar/

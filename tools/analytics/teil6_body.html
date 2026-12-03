@@ -1,0 +1,124 @@
+<body>
+<style>.sel{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);max-width:100%;width:100%;min-width:0}.werk-ctl>*{min-width:0}
+.chipk{border:1px solid var(--border);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--text2);background:var(--surface);cursor:pointer;font:inherit;font-size:12px}
+.chipk.an{background:var(--text);color:var(--surface);border-color:var(--text)}
+.werk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.erg{font-size:13px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.erg b{font-variant-numeric:tabular-nums}
+.werk-ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin:6px 0 8px}
+.werk-ctl label{font-size:12px;color:var(--text2);display:grid;gap:3px}
+@media (max-width:860px){.werk{grid-template-columns:1fr}.werk-ctl{grid-template-columns:1fr}}
+.karte-mini path{stroke:var(--surface);stroke-width:.4;cursor:pointer}.karte-mini path.wahl{stroke:var(--text);stroke-width:2}
+</style>
+<main>
+  <h1>Entwürfe Teil 6: Energie, Gesellschaft und Wahlen</h1>
+  <p class="lead">Zum Selberklicken: Zusammenhänge zwischen Energiewende, Sozialstruktur und Wahlverhalten – für 400 Kreise und rund 10.500 Gemeinden. Dazu politökonomische Fragen: Wer trägt die Windräder? Wie abhängig sind wir von Autokratien? Leidet die Industrie unter dem Gaspreis? Stand <span id="stand"></span>.</p>
+  <nav class="inhalt"><a href="#f1">Selbst ausprobieren</a><a href="#f2">Windräder und Wahlen</a><a href="#f3">Verteilung</a><a href="#f4">Abhängigkeit und Industrie</a></nav>
+
+  <div class="abschnitt" id="f1">Selbst ausprobieren</div>
+  <div class="grid">
+    <section class="card breit">
+      <h2><span class="nr">67</span>Regressions-Werkstatt: Was hängt womit zusammen?</h2><span class="takt">mit jedem Datenstand</span>
+      <p class="befund" id="rw-befund"></p>
+      <div class="werk-ctl">
+        <label>Was soll erklärt werden? (y)<select class="sel" id="rw-y"></select></label>
+        <label>Wodurch? (x)<select class="sel" id="rw-x"></select></label>
+        <label>Einfärben nach<select class="sel" id="rw-farbe"><option value="ost">Ost / West</option><option value="stadt">Stadt / Landkreis</option><option value="rest">Abweichung vom Modell</option></select></label>
+      </div>
+      <div class="ctl" style="gap:6px"><span class="hinweis3d">Herausrechnen (Kontrollvariablen):</span><span id="rw-kon" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
+      <div class="werk">
+        <div><div class="leg" id="rw-leg"></div><svg id="rw" viewBox="0 0 640 430" role="img" aria-label="Streudiagramm der Regressions-Werkstatt"></svg></div>
+        <div><div class="erg" id="rw-erg"></div><div class="hinweis3d" style="margin-bottom:4px">Wo das Modell daneben liegt (rot: weniger als erwartet, blau: mehr) – Kreis anklicken</div><svg id="rw-karte" class="karte-mini" role="img" aria-label="Karte der Abweichungen"></svg><div id="rw-kreis" class="erg" style="margin-top:8px"></div></div>
+      </div>
+      <div class="wie">Lineare Regression über 400 Kreise (kleinste Quadrate). Mit Kontrollvariablen zeigt das Diagramm den „bereinigten“ Zusammenhang: beide Achsen um die Kontrollvariablen bereinigt (Frisch-Waugh). Zusammenhang heißt nicht Ursache. Quellen: INKAR (Sozialdaten, Wahl 2025), Zensus 2022, Marktstammdatenregister, KBA.</div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">68</span>Zusammenhang in 3D: zwei Ursachen, eine Wirkung</h2><span class="takt">mit jedem Datenstand</span>
+      <p class="befund" id="d3-befund"></p>
+      <div class="werk-ctl">
+        <label>Höhe (y)<select class="sel" id="d3-y"></select></label>
+        <label>Achse 1 (x₁)<select class="sel" id="d3-x1"></select></label>
+        <label>Achse 2 (x₂)<select class="sel" id="d3-x2"></select></label>
+      </div>
+      <canvas id="d3" class="dreh" height="560" style="touch-action:pan-y"></canvas>
+      <div class="ctl"><span class="hinweis3d">Ziehen zum Drehen</span><label class="hinweis3d">Blickwinkel <input type="range" id="d3-elev" min="5" max="85" value="25" style="width:140px;vertical-align:middle"></label><button class="knopf" id="d3-auto">Drehen</button><label class="hinweis3d"><input type="checkbox" id="d3-ebene" checked> Regressionsebene</label><label class="hinweis3d"><input type="checkbox" id="d3-stiel" checked> Abstände zur Ebene</label></div>
+      <div class="wie">Jeder Punkt ein Kreis (orange: Ost, blau: West). Die Fläche ist die Regressionsebene y = a + b₁·x₁ + b₂·x₂; die Striche zeigen, wie weit jeder Kreis darüber oder darunter liegt.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="f2">Windräder und Wahlen</div>
+  <div class="grid">
+    <section class="card breit">
+      <h2><span class="nr">69</span>Wählen Kreise mit vielen Windrädern anders? 128 Antworten auf eine Frage</h2><span class="takt">mit jeder Wahl</span>
+      <p class="befund" id="sk-befund"></p>
+      <div class="ctl"><div class="seg" id="sk-partei"><button data-p="afd" class="an">AfD</button><button data-p="gruene">Grüne</button></div></div>
+      <svg id="sk" viewBox="0 0 1180 420" role="img" aria-label="Spezifikationskurve"></svg>
+      <div class="wie">Spezifikationskurve: Dieselbe Regression (Wahlergebnis 2025 auf Windleistung je Fläche, standardisiert) wird mit allen 128 Kombinationen von sieben Kontrollvariablen gerechnet. Oben jeder Schätzwert mit 95-%-Bereich, sortiert; unten, welche Kontrollen jeweils drin sind. Liegt fast alles auf einer Seite der Null, ist der Befund robust – sonst hängt er an der Modellwahl.</div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">70</span>Gemeinden im Vergleich – innerhalb desselben Kreises</h2><span class="takt">mit jeder Wahl</span>
+      <p class="befund" id="gv-befund"></p>
+      <div class="ctl"><div class="seg" id="gv-partei"></div></div>
+      <div class="zeile2 zwei">
+        <div><h4 style="font-size:12.5px;margin:0 0 4px;color:var(--text2)">Roh: Mittel je Gemeindegruppe</h4><svg id="gv1" viewBox="0 0 560 300" role="img" aria-label="Wahlergebnis nach Windleistung, roh"></svg></div>
+        <div><h4 style="font-size:12.5px;margin:0 0 4px;color:var(--text2)">Bereinigt: Abweichung vom Kreismittel</h4><svg id="gv2" viewBox="0 0 560 300" role="img" aria-label="Wahlergebnis nach Windleistung, innerhalb des Kreises"></svg></div>
+      </div>
+      <div class="wie" id="gv-wie"></div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="f3">Verteilung: wer trägt was?</div>
+  <div class="grid">
+    <section class="card">
+      <h2><span class="nr">71</span>Wer trägt die Windräder?</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="lo-befund"></p>
+      <svg id="lo" viewBox="0 0 560 340" role="img" aria-label="Lorenz-Kurve der Windleistung"></svg>
+      <svg id="lo2" viewBox="0 0 560 330" role="img" aria-label="Windleistung je Einwohner nach Bundesland"></svg>
+      <div class="wie">Kreise nach Windleistung je Einwohner sortiert. Die Kurve zeigt: Welcher Anteil der Bevölkerung lebt dort, wo welcher Anteil der Windleistung steht? Gerade Linie = gleich verteilt. Gini-Koeffizient: 0 = gleich, 1 = alles an einem Ort.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">72</span>Ost und West: wo sie sich unterscheiden</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ow-befund"></p>
+      <div class="leg"><span><i style="background:var(--s1);border-radius:50%"></i>West</span><span><i style="background:var(--s2);border-radius:50%"></i>Ost (mit Berlin)</span></div>
+      <svg id="ow" viewBox="0 0 560 620" role="img" aria-label="Unterschiede Ost und West"></svg>
+      <div class="wie">Mittelwerte über die Kreise, umgerechnet in Standardabweichungen, damit Prozente, Euro und Jahre vergleichbar werden. Darüberfahren zeigt die echten Werte.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="f4">Abhängigkeit und Industrie</div>
+  <div class="grid">
+    <section class="card">
+      <h2><span class="nr">73</span>Wie viel Energie kommt aus nicht freien Staaten?</h2><span class="takt">jährlich</span>
+      <p class="befund" id="fr-befund"></p>
+      <div class="ctl"><div class="seg" id="fr-art"></div></div>
+      <div class="leg"><span><i style="background:var(--s3)"></i>frei</span><span><i style="background:var(--s4)"></i>teilweise frei</span><span><i style="background:var(--s8)"></i>nicht frei</span><span><i style="background:var(--grid);outline:1px solid var(--border)"></i>Herkunft nicht ausgewiesen</span></div>
+      <svg id="fr" viewBox="0 0 560 340" role="img" aria-label="Importe nach Freiheitsstatus der Lieferländer"></svg>
+      <div class="wie">Importe nach Herkunftsland (Eurostat), Lieferländer nach dem Freiheitsstatus von Freedom House (Freedom in the World 2025) zusammengefasst – vereinfacht, ein Status für alle Jahre. Bei Gas hat Deutschland die Herkunft bis 2022 nur teilweise gemeldet.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="nr">74</span>Energieintensive Industrie und Gaspreis</h2><span class="takt">monatlich</span>
+      <p class="befund" id="in-befund"></p>
+      <div class="leg" id="in-leg"></div>
+      <svg id="in1" viewBox="0 0 560 270" role="img" aria-label="Produktion der energieintensiven Industrie"></svg>
+      <svg id="in2" viewBox="0 0 560 150" role="img" aria-label="Gaspreis"></svg>
+      <div class="wie">Produktionsindex (saison- und kalenderbereinigt, Eurostat), 2019 = 100. Unten der Gaspreis (TTF, Monatsmittel) auf eigener Achse – zwei Grafiken statt einer Doppelachse.</div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">75</span>Wie viel vom Strompreis an den Staat geht – Europa im Vergleich</h2><span class="takt">halbjährlich</span>
+      <p class="befund" id="st-befund"></p>
+      <div class="zeile2 zwei">
+        <svg id="st1" viewBox="0 0 560 360" role="img" aria-label="Strompreis gegen Steuer- und Abgabenanteil"></svg>
+        <div><h4 id="st-titel" style="font-size:12.5px;margin:0 0 4px;color:var(--text2)"></h4><svg id="st2" viewBox="0 0 560 330" role="img" aria-label="Verlauf des Steueranteils"></svg></div>
+      </div>
+      <div class="wie">Haushaltsstrom (2.500–5.000 kWh im Jahr), Preis inklusive aller Steuern und Abgaben und deren Anteil (Eurostat). Land anklicken für den Verlauf seit 2015.</div>
+    </section>
+  </div>
+</main>
+<div class="tip" id="tip"></div>
+<script id="daten" type="application/json">__DATEN__</script>
+<script>
