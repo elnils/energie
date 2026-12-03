@@ -68,6 +68,8 @@ EXPECTED_KEYS: Dict[str, Set[str]] = {
     'themen':        {'themen', 'meldungen'},
     'vor_ort':       {'kreise'},
     'strom_live':    {'ampel', 'prognose', 'preis_morgen', 'preis_heute'},
+    'laender':       {'laender'},
+    'laender_jahre': {'offen'},
 }
 
 FORBIDDEN_KEYS: Dict[str, Set[str]] = {
@@ -97,6 +99,8 @@ FORBIDDEN_KEYS: Dict[str, Set[str]] = {
     'themen':        {'gas', 'points', 'articles', 'cities'},
     'vor_ort':       {'gas', 'points', 'articles', 'cities'},
     'strom_live':    {'gas', 'points', 'articles', 'cities'},
+    'laender':       {'gas', 'points', 'articles', 'cities'},
+    'laender_jahre': {'gas', 'points', 'articles', 'cities'},
 }
 
 
