@@ -274,6 +274,7 @@ body{background:var(--bg);font-family:"Source Sans 3",system-ui,-apple-system,"S
 .zeitleiste button.an{background:var(--surface);color:var(--text);font-weight:650;box-shadow:0 1px 2px rgba(15,30,55,.12)}
 .zeitleiste .zl-h{font-size:12px;color:var(--text3)}
 @media (max-width:700px){.zeitleiste{gap:4px 8px;padding:8px 0}.zeitleiste .zl-h,.zeitleiste .zl-t{display:none}.zeitleiste .zl-opt{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.zeitleiste button{padding:5px 8px;font-size:12.5px;white-space:nowrap}}
+.gem-graf{padding:30px 0 10px;border-top:1px solid var(--grid)}.gem-graf h3{font-size:18px;margin:0 0 12px}
 </style>
 <header class="kopf">
   <div class="marke"><a class="mlogo" href="#start"><span class="logo-mark" aria-hidden="true">⚡</span>Energie<span class="logo-sub">Analytics</span></a><button class="app-chev" id="app-chev" aria-label="Zwischen Energie-Dashboard und Energie Analytics wechseln" title="Dashboard / Analytics"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
@@ -553,7 +554,7 @@ const zelle = v => v == null ? '' : typeof v === 'number' ? String(Math.round(v 
 const alsCsv = ({spalten, zeilen}, quelle, name) => herunter(new Blob(['﻿' + [spalten.map(zelle).join(';'), ...zeilen.map(r => r.map(zelle).join(';')), '', zelle('Quelle: ' + quelle)].join('\r\n')], {type: 'text/csv;charset=utf-8'}), name + '.csv');
 const toast = t => { $('toast').textContent = t; $('toast').classList.add('an'); setTimeout(() => $('toast').classList.remove('an'), 1800); };
 let GEMERKT = []; try { GEMERKT = JSON.parse(localStorage.getItem('analytics-gemerkt') || '[]'); } catch (e) {}
-const gemerktInfo = () => { try { const o = {}; for (const id of GEMERKT) { const d = S[id]; if (!d) continue; o[id] = {titel: d.titel, frage: d.frage, kat: d.kat[0] === 'start' ? d.kat[1] || 'start' : d.kat[0]}; } localStorage.setItem('analytics-gemerkt-info', JSON.stringify(o)); } catch (e) {} };
+const gemerktInfo = () => { try { const o = {}, alt = JSON.parse(localStorage.getItem('analytics-gemerkt-info') || '{}'); for (const id of GEMERKT) { const d = S[id]; if (!d) { if (alt[id]) o[id] = alt[id]; continue; } o[id] = {titel: d.titel, frage: d.frage, kat: d.kat[0] === 'start' ? d.kat[1] || 'start' : d.kat[0]}; } localStorage.setItem('analytics-gemerkt-info', JSON.stringify(o)); } catch (e) {} };
 const merken = id => { GEMERKT = GEMERKT.includes(id) ? GEMERKT.filter(x => x !== id) : [...GEMERKT, id]; try { localStorage.setItem('analytics-gemerkt', JSON.stringify(GEMERKT)); } catch (e) {} gemerktInfo(); };
 
 // ═════════ Datenbasis ═════════
@@ -906,6 +907,7 @@ const KAT = [['start', 'Start'], ['strom', 'Strom'], ['netz', 'Netz'], ['preise'
 const START = ['netz-live', 'teurer', 'strom-jetzt', 'gasspeicher', 'oekostrom-jahr'];
 const inKat = k => k === 'start' ? START : k === 'gemerkt' ? GEMERKT.filter(id => S[id]) : Object.values(S).filter(d => d.kat.includes(k) && d.id !== 'gemeinde').map(d => d.id);
 
+const standTag = () => { try { return new Date(MX.stand || X.stand).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit', year: 'numeric'}); } catch (e) { return ''; } };
 // ═════════ Zeitraum für alle Grafiken mit Zeitachse (wie im Dashboard) ═════════
 const ZEIT_OPT = [['std', 'Standard'], ['7d', 'Woche', 7], ['30d', 'Monat', 30], ['90d', '3 Mon.', 90], ['ytd', 'Jahr bisher'], ['1y', '1 J.', 365], ['2y', '2 J.', 730], ['5y', '5 J.', 1826], ['max', 'Gesamt']];
 const ZEIT = {k: (() => { try { const v = localStorage.getItem('analytics-zeitraum'); return ZEIT_OPT.some(o => o[0] === v) ? v : 'std'; } catch (e) { return 'std'; } })(),
@@ -942,11 +944,11 @@ function abschnitt(ziel, d, imModal) { const st = ZUSTAND[d.id] ||= {aus: new Se
   const sv = zeitSicht(st, d); const s = document.createElement('section'); s.className = 'sek'; s.id = 's-' + d.id; ziel.appendChild(s);
   const legHtml = d.legende ? `<div class="legw">${d.legende.map(([k, n, f], i) => `${i ? '<span class="tr">·</span>' : ''}${d.legNurText ? `<span style="color:${f};font-weight:600">${n}</span>` : `<button data-k="${k}" style="color:${f};font-weight:600" class="${st.aus.has(k) ? 'aus' : ''}">${n}</button>`}`).join('')}</div>` : '';
   const ausHtml = d.ausschnitt === 'land' ? `<select data-aus><option value="">Ganz Deutschland</option>${Object.entries(X.laender).map(([c, n]) => `<option value="${c}"${c === st.land ? ' selected' : ''}>${n}</option>`).join('')}</select>` : d.ausschnitt === 'eu' ? `<select data-aus><option value="">Ganze EU</option>${Object.entries(EUREG).map(([c, [n]]) => `<option value="${c}"${c === st.land ? ' selected' : ''}>${n}</option>`).join('')}</select>` : '';
-  s.innerHTML = `<div class="schiene"><button class="stern ${GEMERKT.includes(d.id) ? 'an' : ''}" data-a="merken" title="Merken">${GEMERKT.includes(d.id) ? '★' : '☆'}</button><button data-a="tabelle">Tabelle</button><span class="dl"><button data-a="dl">Download</button><span class="dl-menu"><button data-a="png">Bild (PNG)</button><button data-a="svg">Vektorgrafik (SVG)</button><button data-a="csv">Daten (CSV)</button></span></span><button data-a="teilen">Teilen</button></div>
+  s.innerHTML = `<div class="schiene"><button class="stern ${GEMERKT.includes(d.id) ? 'an' : ''}" data-a="merken" title="Merken">${GEMERKT.includes(d.id) ? '★' : '☆'}</button><button data-a="tabelle">Tabelle</button><span class="dl"><button data-a="dl">Download</button><span class="dl-menu"><button data-a="png">Bild (PNG)</button><button data-a="svg">Vektorgrafik (SVG)</button><button data-a="csv">Daten (CSV)</button></span></span><button data-a="teilen">Teilen</button><button data-a="zitieren">Zitieren</button></div>
     <div class="haupt"><p class="kicker">${d.frage}</p><h2>${d.titel}</h2><div class="nz">Neueste Zahl</div><p class="satz"></p>
       <div class="zeile-oben"><div><div class="einh">${d.einheit}</div>${legHtml}</div><div class="zeitr">${(d.zeitraum || []).map(([k, l]) => `<button data-zr="${k}" class="${k === st.zr ? 'an' : ''}">${l}</button>`).join('')}${ausHtml ? 'Ausschnitt ' + ausHtml : ''}</div></div>
       <div class="steuer"></div><div class="panels"></div><div class="aus-hinweis"></div><div class="tabelle"></div></div>
-    <div class="seite-sl"><span class="t">So lesen</span><div>${d.so}</div><div class="mehr">Mehr dazu: ${d.mehr.map(nr => { const k = X.katalog.find(q => q.nr === nr); return k ? `<a href="${k.seite}#k${nr}" >${k.titel}</a>` : ''; }).filter(Boolean).join(' · ')}</div><div class="mehr" style="color:var(--text3)">Quelle: ${d.quelle}</div></div>`;
+    <div class="seite-sl"><span class="t">So lesen</span><div>${d.so}</div><div class="mehr">Mehr dazu: ${d.mehr.map(nr => { const k = X.katalog.find(q => q.nr === nr); return k ? `<a href="${k.seite}#k${nr}" >${k.titel}</a>` : ''; }).filter(Boolean).join(' · ')}</div><div class="mehr" style="color:var(--text3)">Quelle: ${d.quelle}</div><div class="mehr" style="color:var(--text3)">Datenstand ${standTag()}</div></div>`;
   const P = s.querySelector('.panels'), hinweis = s.querySelector('.aus-hinweis');
   const zeichne = () => { P.innerHTML = ''; P.className = 'panels'; hinweis.innerHTML = ''; s.querySelector('.satz').innerHTML = d.satz(sv);
     const ctx = {st: sv, raster: n => P.classList.add('p' + n), panel: titel => { const w = document.createElement('div'); w.className = 'panel'; P.appendChild(w); if (titel) w.innerHTML = `<h3>${titel}</h3>`; const svg = el('svg', {class: 'haupt', role: 'img', 'aria-label': titel || d.titel}, w); svg._titel = titel; return svg; },
@@ -973,6 +975,7 @@ function abschnitt(ziel, d, imModal) { const st = ZUSTAND[d.id] ||= {aus: new Se
     if (a === 'png' || a === 'svg') { menu.classList.remove('an'); const teile = [...s.querySelectorAll('.panels svg.haupt')].map(svg => ({svg, titel: svg._titel})), leg = (d.legende || []).filter(l => !st.aus.has(l[0])).map(l => [css(l[2].slice(4, -1)), l[1]]), e = exportSvg(teile, d.titel, 'Quelle: ' + d.quelle, zusatz(), leg);
       if (a === 'png') alsBild(e, name()); else herunter(new Blob([e.text], {type: 'image/svg+xml'}), name() + '.svg'); }
     if (a === 'csv') { menu.classList.remove('an'); alsCsv(d.daten(sv), d.quelle, name()); }
+    if (a === 'zitieren') { const u = location.href.split('#')[0] + '#' + (aktKat || 'start') + '/' + d.id, z = `Energie Analytics (${new Date().getFullYear()}): „${d.titel}“. Daten: ${d.quelle}. Datenstand ${standTag()}. ${u} (aufgerufen am ${new Date().toLocaleDateString('de-DE')}).`; (navigator.clipboard ? navigator.clipboard.writeText(z) : Promise.reject()).then(() => toast('Quellenangabe kopiert'), () => prompt('Zum Kopieren:', z)); }
     if (a === 'teilen') { const u = location.href.split('#')[0] + '#' + (aktKat || 'start') + '/' + d.id; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link kopiert'), () => toast(u)); }
   });
   s._zeichne = zeichne; if (d.steuer) d.steuer(s.querySelector('.steuer'), sv, () => zeichne()); zeichne(); return s; }
@@ -1014,8 +1017,11 @@ function seite(kat, ziel, extra) { aktKat = kat; const ids = kat === 'alle' ? []
   if (kat === 'alle') { bibliothek(I, ziel); jetztLeiste(); scrollTo(0, 0); return; }
   if ([extra, ...ids.map(i => S[i])].some(x => x && x.zeitachse)) zeitLeiste(I);
   if (extra) abschnitt(I, extra);
-  if (!ids.length) I.innerHTML += '<p class="leer">Noch nichts gemerkt. Bei jeder Grafik links auf ☆ klicken.</p>';
-  ids.forEach(id => abschnitt(I, S[id])); jetztLeiste();
+  const gGem = kat === 'gemerkt' ? GEMERKT.filter(id => /^k\d+$/.test(id)).map(id => X.katalog.find(k => 'k' + k.nr === id)).filter(Boolean) : [];
+  if (!ids.length && !gGem.length) I.innerHTML += '<p class="leer">Noch nichts gemerkt. Bei jeder Grafik links auf ☆ klicken.</p>';
+  ids.forEach(id => abschnitt(I, S[id]));
+  if (gGem.length) { const box = document.createElement('div'); box.className = 'gem-graf'; box.innerHTML = `<h3>Gemerkte Grafiken</h3><div class="bib-grid">${gGem.map(k => `<a class="gk" href="${k.seite}#k${k.nr}"><span class="gv"><img src="grafiken/vorschau/k${k.nr}.jpg" loading="lazy" alt="" width="560" height="350"></span><b>${k.titel}</b><span>${k.befund}</span><i>Grafik öffnen →</i></a>`).join('')}</div>`; I.appendChild(box); }
+  jetztLeiste();
   if (ziel) { const e = $('s-' + ziel); if (e) setTimeout(() => e.scrollIntoView({block: 'start'}), 30); } else scrollTo(0, 0); }
 function route() { const h = decodeURIComponent((location.hash || '#start').slice(1)), [pfad, qs] = h.split('?'), [kat, id] = pfad.split('/'), P = new URLSearchParams(qs || '');
   if (kat === 'ort' && GEMA[id]) { S.gemeinde = gemeindeDef(id); delete ZUSTAND.gemeinde; return seite('vorort', null, S.gemeinde); }
