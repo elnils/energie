@@ -76,12 +76,13 @@ def _durations(ts: List[int]) -> List[float]:
     return out
 
 
-def _prices(year: int) -> Dict[str, list]:
-    """Day-Ahead-Preise eines Jahres; vor Oktober 2018 Gebotszone DE-AT-LU."""
+def _prices(year: int, zones: Optional[List[str]] = None) -> Dict[str, list]:
+    """Day-Ahead-Preise eines Jahres; ohne Angabe Deutschland (vor Oktober 2018 Gebotszone DE-AT-LU)."""
     start, end = f'{year}-01-01', f'{year}-12-31'
     ts: List[int] = []
     pr: List[float] = []
-    zones = ['DE-LU'] if year > 2018 else (['DE-AT-LU', 'DE-LU'] if year == 2018 else ['DE-AT-LU'])
+    if zones is None:
+        zones = ['DE-LU'] if year > 2018 else (['DE-AT-LU', 'DE-LU'] if year == 2018 else ['DE-AT-LU'])
     seen = set()
     for bzn in zones:
         try:
@@ -114,11 +115,13 @@ def _price_lookup(price_ts: List[int], prices: List[float]):
     return at
 
 
-def _capacity() -> Dict[str, Dict[int, float]]:
-    d = _get('installed_power', {'country': 'de', 'time_step': 'yearly',
+def _capacity(country: str = 'de') -> Dict[str, Dict[int, float]]:
+    d = _get('installed_power', {'country': country, 'time_step': 'yearly',
                                  'installation_decommission': 'false'})
     years = [int(y) for y in d.get('time', [])]
     want = {'Solar DC': 'solar', 'Wind onshore': 'wind_on', 'Wind offshore': 'wind_off'}
+    if not any(p.get('name') == 'Solar DC' for p in d.get('production_types', [])):
+        want['Solar AC'] = 'solar'                 # manche Länder melden nur die Wechselrichterleistung
     out: Dict[str, Dict[int, float]] = {}
     for p in d.get('production_types', []):
         key = want.get(p.get('name'))
@@ -149,8 +152,9 @@ def _gas_yearly() -> Dict[int, float]:
         return {}
 
 
-def _compute_year(year: int, cap: Dict[str, Dict[int, float]]) -> Optional[dict]:
-    pw = _get('public_power', {'country': 'de', 'start': f'{year}-01-01',
+def _compute_year(year: int, cap: Dict[str, Dict[int, float]], country: str = 'de',
+                  zones: Optional[List[str]] = None) -> Optional[dict]:
+    pw = _get('public_power', {'country': country, 'start': f'{year}-01-01',
                                'end': f'{year}-12-31'}, timeout=120)
     ts = pw.get('unix_seconds') or []
     if len(ts) < 96:
@@ -163,7 +167,7 @@ def _compute_year(year: int, cap: Dict[str, Dict[int, float]]) -> Optional[dict]
         vals = types.get(name) or []
         return sum((v or 0.0) * h for v, h in zip(vals, dur))
 
-    pr = _prices(year)
+    pr = _prices(year, zones)
     at = _price_lookup(pr['ts'], pr['price'])
     p_dur = _durations(pr['ts'])
     hours_priced = sum(p_dur)
@@ -255,7 +259,9 @@ def _compute_year(year: int, cap: Dict[str, Dict[int, float]]) -> Optional[dict]
         now_c, prev_c = c.get(year), c.get(year - 1)
         if now_c is None and prev_c is None:
             return None
-        mean_gw = ((now_c or prev_c) + (prev_c or now_c)) / 2.0
+        a = now_c if now_c is not None else prev_c
+        b = prev_c if prev_c is not None else now_c
+        mean_gw = (a + b) / 2.0                     # 0 ist ein Wert (z. B. keine Windkraft auf See), kein Fehlen
         if not mean_gw:
             return None
         hours = energy(name) / (mean_gw * 1000.0)

@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta name="description" content="Energie Analytics: Fragen, Karten und Vergleiche zu Strom, Gas, Netz und Preisen in Deutschland und Europa – mit laufend aktualisierten Daten.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energie Analytics</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f7f9; --surface:#ffffff; --border:#dde3eb; --grid:#eef1f5; --axis:#c5cdd8;
+  --text:#191919; --text2:#56657a; --text3:#8c98a8;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647; --ref:#a8b3c2;
+  --div-neg:#ec4647; --div-mid:#efefef; --div-pos:#257de0;
+  --seq-1:#cce3fd; --seq-2:#9dc8f7; --seq-3:#6aabf1; --seq-4:#338ced; --seq-5:#2370cd; --seq-6:#1757ac; --seq-7:#0e3d7e;
+  --q-braun:#7c5e2a; --q-stein:#4a5568; --q-gas:#dc6803; --q-kern:#7e57c2; --q-oel:#94a3b8; --q-bio:#1f9d55; --q-wasser:#0891b2;
+  --q-wind_see:#1e3a8a; --q-wind_an:#0e6cb6; --q-wind:#0e6cb6; --q-solar:#e3a008; --q-import:#cfd6df;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark; --bg:#121212; --surface:#191919; --border:#2c2f34; --grid:#26292e; --axis:#3a3f46;
+  --text:#efefef; --text2:#b4bcc8; --text3:#8a93a0; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; --ref:#5d6672;
+  --div-neg:#eb6263; --div-mid:#383838; --div-pos:#338ced;
+  --seq-1:#0e3d7e; --seq-2:#1757ac; --seq-3:#2370cd; --seq-4:#338ced; --seq-5:#6aabf1; --seq-6:#9dc8f7; --seq-7:#cce3fd;
+  --q-braun:#a07a3a; --q-stein:#7a8699; --q-kern:#9b7ad6; --q-oel:#6b7686; --q-wind_see:#3b5bc4; --q-import:#3a4049;}}
+:root[data-theme="dark"]{color-scheme:dark; --bg:#121212; --surface:#191919; --border:#2c2f34; --grid:#26292e; --axis:#3a3f46;
+  --text:#efefef; --text2:#b4bcc8; --text3:#8a93a0; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; --ref:#5d6672;
+  --div-neg:#eb6263; --div-mid:#383838; --div-pos:#338ced;
+  --seq-1:#0e3d7e; --seq-2:#1757ac; --seq-3:#2370cd; --seq-4:#338ced; --seq-5:#6aabf1; --seq-6:#9dc8f7; --seq-7:#cce3fd;
+  --q-braun:#a07a3a; --q-stein:#7a8699; --q-kern:#9b7ad6; --q-oel:#6b7686; --q-wind_see:#3b5bc4; --q-import:#3a4049;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+.lead{color:var(--text2);margin:0 0 14px;max-width:820px}
+.inhalt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.inhalt a{font-size:12.5px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:2px 10px;background:var(--surface)}
+.abschnitt{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin:30px 0 10px;scroll-margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{grid-column:span 6;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px 14px;min-width:0;position:relative}
+.card.breit{grid-column:span 12}
+.card h2{font-size:17px;margin:0;letter-spacing:-.005em;padding-right:120px}
+.nr{display:inline-block;min-width:22px;height:22px;border-radius:6px;background:var(--grid);color:var(--text2);font-size:12px;font-weight:700;text-align:center;line-height:22px;margin-right:8px;vertical-align:1px}
+.takt{position:absolute;top:16px;right:18px;font-size:11px;color:var(--text3);border:1px solid var(--border);border-radius:999px;padding:1px 8px}
+.befund{font-size:14.5px;margin:6px 0 10px;color:var(--text)}
+.befund b{font-weight:650}
+.wie{font-size:12px;color:var(--text3);margin-top:10px;border-top:1px solid var(--grid);padding-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text2);margin:2px 0 6px}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+.leg i.linie{border-radius:2px;height:3px;width:14px;vertical-align:3px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-size:11px;fill:var(--text3)}
+svg .lbl{fill:var(--text2);font-size:11.5px}
+svg .lbl-b{fill:var(--text);font-size:12px;font-weight:600}
+canvas{display:block;width:100%}
+.tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12.5px;box-shadow:0 8px 24px -8px rgba(0,0,0,.25);display:none;z-index:9;max-width:280px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:4px 0 8px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--surface);color:var(--text2);font:inherit;font-size:12px;padding:3px 9px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button.an{background:var(--text);color:var(--surface)}
+.regler{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 16px;margin:6px 0 10px}
+.regler.vier{grid-template-columns:repeat(4,1fr)}
+.regler label{font-size:12px;color:var(--text2);display:grid;gap:2px}
+.regler output{font-weight:650;color:var(--text);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--s1)}
+.knopf{border:1px solid var(--border);background:var(--surface);color:var(--text2);border-radius:8px;font:inherit;font-size:12px;padding:3px 10px;cursor:pointer}
+.knopf:hover{color:var(--text);border-color:var(--text3)}
+.zeile2{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start}
+.liste h4{font-size:12px;margin:4px 0 4px;color:var(--text2);font-weight:650}
+.liste ol{margin:0 0 10px;padding-left:18px;font-size:12.5px}
+.liste li{display:flex;gap:8px}.liste li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.liste li span:last-child{color:var(--text2);font-variant-numeric:tabular-nums}
+.waffeln{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 18px}
+.waffel{min-width:0}
+.waffel .j{font-size:12.5px;font-weight:650;margin-top:4px;display:flex;flex-wrap:wrap;gap:0 6px;justify-content:space-between}
+.waffel .j span{color:var(--text2);font-weight:400}
+table.ep{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.ep th{font-weight:600;color:var(--text2);text-align:right;padding:3px 6px;border-bottom:1px solid var(--border)}
+table.ep td{text-align:right;padding:3px 6px;border-bottom:1px solid var(--grid)}
+table.ep th:first-child,table.ep td:first-child{text-align:left}
+.dreh{cursor:grab;touch-action:pan-y}
+.dreh:active{cursor:grabbing}
+.hinweis3d{font-size:11.5px;color:var(--text3)}
+input.suche{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);min-width:220px}
+.zeile2>*{min-width:0}
+.zwei{grid-template-columns:1fr 1fr}.zwei-r{grid-template-columns:minmax(0,1fr) 340px}
+@media (max-width:860px){.zwei,.zwei-r{grid-template-columns:1fr}.card{grid-column:span 12}.zeile2{grid-template-columns:1fr}.regler,.regler.vier{grid-template-columns:1fr 1fr}.waffeln{grid-template-columns:repeat(3,1fr)}.card h2{padding-right:0}.takt{position:static;display:inline-block;margin:6px 0 0}}
+</style>
+</head>
+<body>
+<style>
+body{background:var(--surface)}
+.seite{max-width:1320px;margin:0 auto;padding:22px 28px 80px}
+.kopf{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
+.marke{display:flex;flex-direction:column}
+.marke b{font-size:27px;letter-spacing:-.02em;display:flex;gap:8px;align-items:center}
+.marke b svg{width:24px;height:24px;display:inline}.mlogo{display:inline-flex;gap:8px;align-items:center;color:var(--text);text-decoration:none}.mlogo em{font-style:normal;font-weight:500;color:var(--text2);margin-left:-2px}
+.app-chev{border:0;background:none;color:var(--text2);cursor:pointer;padding:4px;margin-left:2px;display:inline-flex;border-radius:6px}.app-chev:hover{background:var(--bg);color:var(--text)}.app-chev svg{width:18px!important;height:18px!important}
+.app-wahl[hidden]{display:none}.app-wahl{position:fixed;inset:0;z-index:300}.app-scrim{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.app-panel{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--surface);border-radius:16px 16px 0 0;padding:4px 0 14px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media (min-width:760px){.app-panel{top:84px;bottom:auto;border-radius:14px}}
+.app-kopf{display:flex;justify-content:flex-end;padding:2px 8px;border-bottom:1px solid var(--border)}.app-zu{border:0;background:none;font-size:22px;cursor:pointer;color:var(--text2)}
+.app-w{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none}.app-w.an{background:var(--bg)}
+.app-mark{width:42px;height:42px;border-radius:10px;background:#12345c;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}.app-mark.ana{background:#0f766e}
+.app-t{display:flex;flex-direction:column;flex:1}.app-t span{font-size:13px;color:var(--text2)}.app-ok{color:#0f766e;font-weight:700}
+.marke small{font-size:12px;color:var(--text3);margin-top:2px}
+.suche{position:relative;max-width:560px;width:100%}
+.suche input{width:100%;border:0;border-bottom:1.5px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:16px;padding:9px 4px 9px 30px;outline:none}
+.suche input:focus{border-bottom-color:var(--text)}
+.suche svg{position:absolute;left:2px;top:11px;width:18px;height:18px}
+.treffer{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.1);z-index:30;display:none;max-height:440px;overflow:auto;padding:4px 0}
+.treffer.an{display:block}
+.treffer .gr{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);padding:9px 14px 3px}
+.treffer a{display:block;padding:6px 14px;color:var(--text);text-decoration:none;font-size:14.5px}
+.treffer a small{color:var(--text3);margin-left:6px;font-size:12.5px}
+.treffer a:hover,.treffer a.sel{background:var(--bg)}
+.rechts{display:flex;gap:18px;font-size:14px;color:var(--text2);align-items:center}
+.rechts a{color:var(--text2);text-decoration:none}.rechts a:hover{color:var(--text)}
+.nav1{display:flex;gap:4px;flex-wrap:wrap;margin:20px 0 6px}
+.nav1 a{font-size:18px;color:var(--text);text-decoration:none;padding:4px 10px;border-radius:6px}
+.nav1 a.an{background:var(--bg);font-weight:700}
+.nav1 a:hover{background:var(--bg)}
+.nav2{display:flex;gap:4px 6px;flex-wrap:wrap;margin:2px 0 10px;padding-left:2px}
+.nav2 a{font-size:14px;color:var(--text2);text-decoration:none;padding:3px 9px;border-radius:6px}
+.nav2 a:hover{background:var(--bg);color:var(--text)}
+.jetzt{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;font-size:14px;color:var(--text2);border-top:1px solid var(--grid);border-bottom:1px solid var(--grid);padding:9px 2px;margin:6px 0 0}
+.jetzt .k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--s6);display:inline-flex;gap:6px;align-items:center}.jetzt .k i{width:7px;height:7px;border-radius:50%;background:var(--s6)}
+.jetzt a{color:var(--text);text-decoration:none}.jetzt a b{font-variant-numeric:tabular-nums}.jetzt a:hover{text-decoration:underline}.jetzt .st{margin-left:auto;font-size:12px;color:var(--text3)}
+.steuer{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px;color:var(--text2);margin:4px 0 2px}.steuer select,.steuer input[type=text]{font:inherit;font-size:13px;border:0;border-bottom:1.5px solid var(--border);background:transparent;color:var(--text);padding:2px 2px;max-width:220px}
+.steuer input[type=range]{width:min(420px,60vw)}.steuer .chip{border:1px solid var(--border);border-radius:999px;padding:1px 9px;font-size:12.5px;background:var(--surface);color:var(--text);cursor:pointer}.steuer .chip:hover{border-color:var(--s8)}
+.steuer button.lk{border:0;background:none;font:inherit;font-size:13px;color:var(--text3);cursor:pointer;padding:0 0 2px;border-bottom:1.5px solid transparent}.steuer button.lk.an{color:var(--text);border-bottom-color:var(--text)}
+.sek{display:grid;grid-template-columns:84px minmax(0,1fr) 250px;gap:0 36px;padding:46px 0 34px;border-top:1px solid transparent}
+.sek+.sek{border-top-color:var(--grid)}
+.schiene{display:flex;flex-direction:column;align-items:center;gap:9px;padding-top:8px;font-size:13px;color:var(--text3)}
+.schiene button{border:0;background:none;font:inherit;font-size:13px;color:var(--text3);cursor:pointer;padding:2px 4px;border-radius:5px}
+.schiene button:hover{color:var(--text);background:var(--bg)}
+.schiene .stern{font-size:19px;line-height:1}.schiene .stern.an{color:var(--s4)}
+.dl{position:relative}.dl-menu{position:absolute;left:100%;top:-4px;margin-left:6px;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.1);display:none;z-index:20;min-width:150px;padding:4px 0}
+.dl-menu.an{display:block}.dl-menu button{display:block;width:100%;text-align:left;padding:6px 12px;color:var(--text);border-radius:0}
+.kicker{font-size:14px;font-style:italic;color:var(--text3);margin:0 0 4px}
+.sek h2{font-size:27px;letter-spacing:-.015em;margin:0 0 10px;line-height:1.2}
+.nz{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:2px}
+.satz{font-size:16.5px;line-height:1.55;margin:0 0 14px;max-width:760px}
+.einh{font-size:14px;color:var(--text3);margin-bottom:2px}
+.zeile-oben{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.legw{font-size:14px;margin:2px 0 6px}.legw button{border:0;background:none;font:inherit;font-size:14px;cursor:pointer;padding:0}.legw button.aus{opacity:.35;text-decoration:line-through}
+.legw .tr{color:var(--text3);margin:0 6px}
+.zeitr{display:flex;gap:14px;font-size:13px}.zeitr button{border:0;background:none;font:inherit;font-size:13px;color:var(--text3);cursor:pointer;padding:0 0 2px;border-bottom:1.5px solid transparent}
+.zeitr button.an{color:var(--text);border-bottom-color:var(--text)}
+.zeitr select{font:inherit;font-size:13px;border:0;border-bottom:1.5px solid var(--border);background:transparent;color:var(--text);padding:1px 2px}
+.panels{display:grid;gap:28px 40px;margin-top:8px}.panels.p2{grid-template-columns:repeat(2,minmax(0,1fr))}.panels.p3{grid-template-columns:repeat(3,minmax(0,1fr))}.panels.p4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel{min-width:0}.panel h3{font-size:15px;margin:0 0 2px;font-weight:700}
+.panel svg{overflow:visible}.panel svg.zu{overflow:hidden}.panels.p2 svg text,.panels.p3 svg text,.panels.p4 svg text{font-size:13px}
+.aus-hinweis{font-size:12.5px;color:var(--text3);margin-top:6px;min-height:18px}
+.aus-hinweis button{border:0;background:none;color:var(--s1);font:inherit;font-size:12.5px;cursor:pointer;padding:0}
+.seite-sl{padding-top:8px;font-size:14px;line-height:1.55;color:var(--text2)}
+.seite-sl .t{color:var(--text);border-bottom:1.5px solid var(--text);display:inline-block;margin-bottom:10px;font-size:14px}
+.seite-sl .mehr{margin-top:14px;font-size:13px}.seite-sl .mehr a{color:var(--text2)}
+.tabelle{margin-top:12px;max-height:320px;overflow:auto;border-top:1px solid var(--grid);display:none}.tabelle.an{display:block}
+.tabelle table{border-collapse:collapse;font-size:12.5px;width:100%}.tabelle th,.tabelle td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}.tabelle th:first-child,.tabelle td:first-child{text-align:left}
+.tabelle th{position:sticky;top:0;background:var(--surface);font-weight:650}
+svg.zug{cursor:crosshair}
+.ort-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:6px 0 4px}.ort-k .z{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}.ort-k .t{font-size:13px;color:var(--text2)}
+.leer{color:var(--text3);font-size:15px;padding:40px 0}
+.modal{position:fixed;inset:0;background:var(--surface);z-index:60;display:none;overflow:auto;padding:30px 5vw}.modal.an{display:block}
+.modal .zu{position:fixed;right:22px;top:16px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--text2)}
+.modal .sek{grid-template-columns:minmax(0,1fr);padding-top:10px}.modal .schiene,.modal .seite-sl{display:none}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:8px 16px;border-radius:8px;font-size:14px;display:none;z-index:70}.toast.an{display:block}
+@media (max-width:1100px){.sek{grid-template-columns:70px minmax(0,1fr);}.seite-sl{grid-column:2}}
+@media (max-width:760px){.panel{overflow-x:auto}.panel svg.fest{min-width:640px}.seite{padding:14px 16px 60px}.kopf{grid-template-columns:1fr}.rechts{display:none}.nav1 a{font-size:16px;padding:3px 8px}
+  .sek{grid-template-columns:minmax(0,1fr);padding:30px 0 22px}.schiene{flex-direction:row;flex-wrap:wrap;order:2;padding:6px 0 0;gap:4px 10px}.seite-sl{grid-column:1;order:3}
+  .sek h2{font-size:22px}.panels.p2,.panels.p3,.panels.p4{grid-template-columns:minmax(0,1fr)}.ort-k{grid-template-columns:1fr 1fr}.dl-menu{left:0;top:100%;margin:4px 0 0}}
+</style>
+<div class="seite">
+  <header class="kopf">
+    <div class="marke"><b><a class="mlogo" href="#start"><svg viewBox="0 0 24 24"><path d="M13.5 2L4 14h7l-1.5 8L20 9.5h-7z" fill="var(--s4)"/></svg>Energie <em>Analytics</em></a><button class="app-chev" id="app-chev" aria-label="Zwischen Energie-Dashboard und Energie Analytics wechseln" title="Dashboard / Analytics"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></b><small>Daten vom <span id="stand">…</span></small></div>
+    <div class="suche"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="var(--text3)" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="var(--text3)" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Grafik, Ort oder Zahl suchen" autocomplete="off" aria-label="Suche"><div class="treffer" id="treffer"></div></div>
+    <div class="rechts"><a href="#gemerkt">☆ Gemerkt</a><a href="index.html">Zum Dashboard</a></div>
+  </header>
+  <nav class="nav1" id="nav1"></nav>
+  <nav class="nav2" id="nav2"></nav>
+  <div class="jetzt" id="jetzt"></div>
+  <main id="inhalt"><p class="leer" id="laedt">Daten werden geladen …</p></main>
+</div>
+<div class="app-wahl" id="app-wahl" hidden><div class="app-scrim" data-zu></div><div class="app-panel" role="dialog" aria-label="Seite wählen"><div class="app-kopf"><button class="app-zu" data-zu aria-label="Schließen">×</button></div>
+  <a class="app-w" href="index.html"><span class="app-mark">⚡</span><span class="app-t"><b>Energie-Dashboard</b><span>Lage, Preise, Versorgung – laufend aktualisiert</span></span></a>
+  <a class="app-w an" href="analytics.html" aria-current="page"><span class="app-mark ana">A</span><span class="app-t"><b>Energie Analytics</b><span>Fragen, Karten, Netz und Vergleiche</span></span><span class="app-ok">✓</span></a></div></div>
+<div class="toast" id="toast"></div>
+<div class="tip" id="tip"></div>
+<script>
+
+let X = null;
+const fmt = (v, d = 1) => v == null || isNaN(v) ? '–' : new Intl.NumberFormat('de-DE', {minimumFractionDigits: d, maximumFractionDigits: d}).format(Math.abs(v) < 0.5 * 10 ** -d ? 0 : v);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (parent) parent.appendChild(e); return e; };
+const $ = id => document.getElementById(id);
+const tip = $('tip');
+const zeig = (ev, html) => { tip.innerHTML = html; tip.style.display = 'block'; const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + 'px'; tip.style.top = Math.min(ev.clientY + 14, innerHeight - h - 8) + 'px'; };
+const weg = () => { tip.style.display = 'none'; };
+const hover = (node, f) => { node.addEventListener('mousemove', ev => zeig(ev, f(ev))); node.addEventListener('mouseleave', weg); };
+const nice = (lo, hi, n = 5) => { const step0 = (hi - lo) / n || 1, p = 10 ** Math.floor(Math.log10(step0)), s = [1, 2, 2.5, 5, 10].map(f => f * p).find(f => f >= step0); const a = Math.floor(lo / s) * s, b = Math.ceil(hi / s) * s; const t = []; for (let v = a; v <= b + s / 2; v += s) t.push(+v.toFixed(6)); return t; };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hx = s => { s = s.trim(); if (s.startsWith('#')) return [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const m = s.match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [128, 128, 128]; };
+const mischen = (a, b, t) => { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+const rampe = (stops, t) => { t = Math.max(0, Math.min(1, t)) * (stops.length - 1); const i = Math.min(stops.length - 2, Math.floor(t)); return mischen(stops[i], stops[i + 1], t - i); };
+const SEQ = () => [1, 2, 3, 4, 5, 6, 7].map(i => css('--seq-' + i));
+const preisFarbe = v => { if (v == null) return css('--grid'); const t = Math.min(1, Math.abs(v) / 220) ** .85; return mischen(css('--div-mid'), css(v < 0 ? '--div-pos' : '--div-neg'), v < 0 ? Math.min(1, Math.abs(v) / 40) ** .6 : t); };
+const segment = (id, werte, an, cb) => { const s = $(id); s.innerHTML = werte.map(([k, l]) => `<button data-k="${k}" class="${k == an ? 'an' : ''}">${l}</button>`).join('');
+  s.querySelectorAll('button').forEach(b => b.onclick = () => { s.querySelectorAll('button').forEach(x => x.classList.toggle('an', x === b)); cb(b.dataset.k); }); };
+const segKnopf = (id, cb) => { const s = $(id); s.querySelectorAll('button').forEach(b => b.onclick = () => { s.querySelectorAll('button').forEach(x => x.classList.toggle('an', x === b)); cb(b); }); };
+const MONATE = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+
+const jahrFarbe0 = 1;
+
+function achsen(svg, {xT, yT, xLbl, yLbl, xFmt = v => fmt(v, 0), yFmt = v => fmt(v, 0), m = {l: 46, r: 16, t: 30, b: 38}, xTicks}) {
+  const W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height;
+  const x = v => m.l + (v - xT[0]) / (xT.at(-1) - xT[0]) * (W - m.l - m.r), y = v => H - m.b - (v - yT[0]) / (yT.at(-1) - yT[0]) * (H - m.t - m.b);
+  yT.forEach(v => { el('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': 1}, svg); el('text', {x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end'}, svg).textContent = yFmt(v); });
+  (xTicks || xT).forEach(v => el('text', {x: x(v), y: H - m.b + 16, 'text-anchor': 'middle'}, svg).textContent = xFmt(v));
+  el('line', {x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: 'var(--axis)'}, svg);
+  if (xLbl) el('text', {x: W - m.r, y: H - 4, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = xLbl;
+  if (yLbl) el('text', {x: 4, y: 12, class: 'lbl'}, svg).textContent = yLbl;
+  return {x, y, W, H, m};
+}
+const linie = (pts) => pts.map((p, i) => p[1] == null ? '' : `${i && pts[i - 1][1] != null ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('');
+function leinwand(cv) { const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.dataset.frei ? +cv.getAttribute('height') : Math.round(Math.min(+cv.dataset.h || +cv.getAttribute('height'), Math.max(260, w * 1.15))); cv.dataset.h ||= cv.getAttribute('height'); cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return {c, w, h}; }
+const neuZeichnen = []; let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => neuZeichnen.forEach(f => f()), 150); });
+// Jahresfarben: alt hell → neu dunkel (sequentiell)
+const jahrFarbe = (j, liste) => rampe(SEQ().slice(1), (liste.indexOf(j)) / Math.max(1, liste.length - 1));
+
+// ───────────── 3D-Werkstatt ─────────────
+function szene3d(cv, {elevId, autoId, boden, kloetze, tipText, theta = -0.45, mitte, groesse, hoehenMax}) {
+  const S = {theta, elev: +$(elevId).value * Math.PI / 180, auto: false, polys: []};
+  let P;
+  const proj = (x, y, z) => { const dx = x - mitte[0], dy = y - mitte[1], c = Math.cos(S.theta), s = Math.sin(S.theta);
+    const xr = dx * c - dy * s, yr = dx * s + dy * c; return [P.X0 + P.k * xr, P.Y0 + P.k * (yr * Math.sin(S.elev) - z * Math.cos(S.elev)), yr]; };
+  const zeichne = () => {
+    const {c, w, h} = leinwand(cv); c.clearRect(0, 0, w, h);
+    const R = groesse / 2; const k = Math.min(w / (2 * R * 1.02), (h * 0.92) / (2 * R * Math.sin(S.elev) + hoehenMax * Math.cos(S.elev)));
+    P = {k, X0: w / 2, Y0: h * 0.04 + k * (R * Math.sin(S.elev) + hoehenMax * Math.cos(S.elev))};
+    if (P.Y0 + k * R * Math.sin(S.elev) > h) P.Y0 = h - k * R * Math.sin(S.elev) - 4;
+    boden(c, proj);
+    const K = kloetze().map(b => ({...b, tiefe: proj(b.x + b.w / 2, b.y + b.d / 2, 0)[2]})).sort((a, b) => a.tiefe - b.tiefe);
+    S.polys = [];
+    const ct = Math.cos(S.theta), st = Math.sin(S.theta), rand = css('--surface');
+    for (const b of K) {
+      const ecken = [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.d], [b.x, b.y + b.d]], nrm = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+      const unten = ecken.map(([x, y]) => proj(x, y, 0)), oben = ecken.map(([x, y]) => proj(x, y, b.h));
+      const flaechen = [];
+      for (let i = 0; i < 4; i++) { const [nx, ny] = nrm[i]; const nyr = nx * st + ny * ct, nxr = nx * ct - ny * st; if (nyr <= 0) continue;
+        const j = (i + 1) % 4; flaechen.push({p: [unten[i], unten[j], oben[j], oben[i]], f: mischen(b.farbe, '#000000', 0.22 - 0.12 * nxr)}); }
+      flaechen.push({p: oben, f: b.farbe});
+      for (const fl of flaechen) { c.beginPath(); fl.p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fillStyle = fl.f; c.fill(); c.strokeStyle = rand; c.globalAlpha = .35; c.lineWidth = .5; c.stroke(); c.globalAlpha = 1; }
+      S.polys.push({b, fl: flaechen.map(f => f.p)});
+    }
+  };
+  const innen = (pt, poly) => { let r = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) r = !r; } return r; };
+  let zug = null;
+  cv.addEventListener('pointerdown', ev => { zug = {x: ev.clientX, t: S.theta}; S.auto = false; });
+  addEventListener('pointerup', () => zug = null);
+  cv.addEventListener('pointermove', ev => {
+    if (zug) { S.theta = zug.t + (ev.clientX - zug.x) * 0.008; zeichne(); weg(); return; }
+    const r = cv.getBoundingClientRect(), pt = [ev.clientX - r.left, ev.clientY - r.top];
+    for (let i = S.polys.length - 1; i >= 0; i--) if (S.polys[i].fl.some(p => innen(pt, p))) { zeig(ev, tipText(S.polys[i].b)); return; }
+    weg(); });
+  cv.addEventListener('pointerleave', weg);
+  $(elevId).addEventListener('input', e => { S.elev = e.target.value * Math.PI / 180; zeichne(); });
+  const lauf = () => { if (!S.auto) return; S.theta += 0.006; zeichne(); requestAnimationFrame(lauf); };
+  $(autoId).onclick = () => { S.auto = !S.auto; $(autoId).textContent = S.auto ? 'Anhalten' : 'Drehen'; lauf(); };
+  neuZeichnen.push(() => { if (cv.offsetParent) zeichne(); });
+  return {zeichne, S, proj: (...a) => proj(...a)};
+}
+const pfadRinge = d => (d.match(/M[^M]+/g) || []).map(r => r.replace(/[MZ]/g, '').split('L').filter(Boolean).map(p => p.split(',').map(Number)));
+function poly3d(c, proj, ringe, fill, stroke, lw = .6) { c.beginPath(); for (const r of ringe) r.forEach(([x, y], i) => { const [sx, sy] = proj(x, y, 0); i ? c.lineTo(sx, sy) : c.moveTo(sx, sy); }); c.closePath();
+  if (fill) { c.fillStyle = fill; c.fill('evenodd'); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); } }
+
+
+// ───────────── Symbolsatz (24 × 24, f = Füllung, s = Linie) ─────────────
+const ICON = {
+  solar: [['M12 7.2a4.8 4.8 0 1 0 0 9.6a4.8 4.8 0 1 0 0-9.6Z', 'f'], ['M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1', 's']],
+  wind: [['M11.2 23h1.6l-.45-12.2h-.7Z', 'f'], ['M12 9.3a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3Z', 'f'], ['M11.4 10.4L10.6 1.2L13 1.4L12.7 10.3Z', 'f'], ['M12.7 11.3L20.9 15.6L19.8 17.6L12.1 12.4Z', 'f'], ['M11.3 11.6L4.2 17.7L2.9 15.8L10.6 10.6Z', 'f']],
+  gas: [['M12 1.8c.9 3.9 5.6 6.2 5.6 11.6a5.6 5.6 0 0 1-11.2 0c0-3.2 1.8-4.6 2.3-7.5c1.5 1.1 2.2 2.7 2.3 4.4c1.2-2 1.4-5 1-8.5Z', 'f']],
+  stein: [['M2.5 17.5l2.8-6.2l5.4-2.2l4 3l-1 6.6l-7.3 1.2Z', 'f'], ['M13.6 9.6l4.8-3.1l3.7 3.9l-.9 6.5h-4.6l.6-5.4Z', 'f']],
+  braun: [['M2 19h20v2H2Z', 'f'], ['M4 18.5l2.5-5l4.5-1.6l3.4 2.4l-.6 4.2Z', 'f'], ['M13.5 18.5l1.5-6l4-2.2l3 3.3l-.4 4.9Z', 'f'], ['M9 6.5a2 2 0 1 0 0 .1M14 4.5a1.5 1.5 0 1 0 0 .1', 's']],
+  kern: [['M12 10.2a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6Z', 'f'], ['M2 12a10 3.8 0 1 0 20 0a10 3.8 0 1 0-20 0Z', 's'], ['M7 3.34A10 3.8 60 1 0 17 20.66A10 3.8 60 1 0 7 3.34Z', 's'], ['M7 20.66A10 3.8 120 1 0 17 3.34A10 3.8 120 1 0 7 20.66Z', 's']],
+  wasser: [['M12 1.8C9 7 5.8 10.6 5.8 14.6a6.2 6.2 0 0 0 12.4 0C18.2 10.6 15 7 12 1.8Z', 'f']],
+  bio: [['M4 20.5C4 11 10 4 20.5 3.5C20.5 13.5 13.5 20 4 20.5Z', 'f'], ['M4.8 19.7L14 10.5', 'x']],
+  speicher: [['M2.5 7.5h16.5v9H2.5Z', 's'], ['M19.5 10h2.2v4h-2.2Z', 'f'], ['M5 10h9.5v4H5Z', 'f']],
+  oel: [['M6 2.5h12v19H6Z', 'f'], ['M6 8h12M6 16h12', 'x']],
+  h2: [['M8 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z', 'f'], ['M16 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z', 'f']],
+  lade: [['M8.5 2v5M15.5 2v5', 's'], ['M5 7h14v3.5a7 7 0 0 1-14 0Z', 'f'], ['M12 17.5v4.5', 's']],
+  waerme: [['M12 2.5l9 8h-2.5v10h-13v-10H3Z', 'f'], ['M9 19v-4c0-1.5 1-1.5 1-3M12.5 19v-4c0-1.5 1-1.5 1-3', 'x']],
+};
+const QNAME = {solar: 'Solar', wind: 'Wind', wind_an: 'Wind', wind_see: 'Wind auf See', gas: 'Erdgas', stein: 'Steinkohle', braun: 'Braunkohle', kern: 'Kernkraft', wasser: 'Wasserkraft', bio: 'Biomasse', speicher: 'Speicher', oel: 'Öl, Abfall, Sonstige', h2: 'Wasserstoff', lade: 'Ladepunkte', waerme: 'Wärmepumpe'};
+const QFARBE = {solar: '--q-solar', wind: '--q-wind', wind_an: '--q-wind_an', wind_see: '--q-wind_see', gas: '--q-gas', stein: '--q-stein', braun: '--q-braun', kern: '--q-kern', wasser: '--q-wasser', bio: '--q-bio', speicher: '--s7', oel: '--q-oel', h2: '--s3', lade: '--s1', waerme: '--s2'};
+const ikonId = t => ICON[t] ? t : t === 'wind_an' || t === 'wind_see' ? 'wind' : 'oel';
+// SVG: Symbol in Farbe, optional auf farbigem Kreis (Marker)
+function ikonSvg(t, gr = 24, {farbe, marker} = {}) {
+  const f = farbe || `var(${QFARBE[t] || '--ref'})`, vorder = marker ? '#fff' : f, ab = marker ? f : 'var(--surface)';
+  const teile = ICON[ikonId(t)].map(([d, m]) => m === 'f' ? `<path d="${d}" fill="${vorder}"/>` : m === 's' ? `<path d="${d}" fill="none" stroke="${vorder}" stroke-width="1.8" stroke-linecap="round"/>` : `<path d="${d}" fill="none" stroke="${ab}" stroke-width="1.6" stroke-linecap="round"/>`).join('');
+  return marker ? `<svg width="${gr}" height="${gr}" viewBox="-4 -4 32 32" style="display:inline-block;vertical-align:middle;overflow:visible;width:${gr}px;height:${gr}px;flex:none"><circle cx="12" cy="12" r="15" fill="${f}"/>${teile}</svg>`
+    : `<svg width="${gr}" height="${gr}" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;overflow:visible;width:${gr}px;height:${gr}px;flex:none">${teile}</svg>`;
+}
+// Canvas: Marker mit Symbol
+const P2D = {}; Object.entries(ICON).forEach(([k, v]) => P2D[k] = v.map(([d, m]) => [new Path2D(d), m]));
+function ikonCanvas(c, t, x, y, r, farbe, rand) {
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, 2 * Math.PI); c.fillStyle = farbe; c.fill(); if (rand) { c.strokeStyle = rand; c.lineWidth = 1.2; c.stroke(); }
+  const s = r * 1.3 / 24; c.translate(x - 12 * s, y - 12 * s); c.scale(s, s);
+  P2D[ikonId(t)].forEach(([p, m]) => { if (m === 'f') { c.fillStyle = '#fff'; c.fill(p); } else { c.strokeStyle = m === 's' ? '#fff' : farbe; c.lineWidth = 1.8; c.lineCap = 'round'; c.stroke(p); } });
+  c.restore();
+}
+
+
+// ───────────── Daten laden: feste Basis + laufend abgerufene Dateien des Dashboards ─────────────
+async function ladeAlles() {
+  const j = async (f, opt) => { try { const r = await fetch(f, {cache: 'no-cache'}); if (!r.ok) throw 0; return await r.json(); } catch (e) { if (opt) return null; throw new Error(f); } };
+  const t = async f => { try { const r = await fetch(f, {cache: 'no-cache'}); return r.ok ? await r.text() : ''; } catch (e) { return ''; } };
+  const [B, sm, sl, gh, gs, fu, ho, ec, co, kt, fuH, gsH] = await Promise.all([j('data/analytics_basis.json'), j('data/smard.json'), j('data/strom_live.json'), j('data/gas_storage_history.json'), j('data/gas_storage.json', 1), j('data/fuel.json'),
+    j('data/heating_oil.json'), j('data/energy_charts.json'), j('data/commodities.json'), j('data/kennzahlen_tage.json'), t('data/history/fuel.jsonl'), t('data/history/gas_storage.jsonl')]);
+  const d = x => x && (x.data || x), avg = a => a.reduce((s, v) => s + v, 0) / a.length, r2 = v => Math.round(v * 100) / 100, A = {}, V = {};
+  // Strommix der letzten 7 Tage (SMARD, Viertelstunden-Energie → Stundenleistung in GW)
+  const SM = d(sm).series, GR = {wind: ['wind_onshore', 'wind_offshore'], solar: ['solar'], bio: ['biomass'], wasser: ['hydro', 'other_renewables'], braun: ['lignite'], stein: ['hard_coal'], gas: ['natural_gas'], sonst: ['other_conventional', 'pumped_storage', 'nuclear']};
+  const std = new Map(), la = new Map();
+  for (const [g, qs] of Object.entries(GR)) for (const q of qs) for (const p of SM[q] || []) { if (p.v == null) continue; const h = Math.floor(p.ts / 36e5); let o = std.get(h); if (!o) std.set(h, o = {}); (o[g + '|' + q] ||= []).push(p.v); }
+  for (const p of SM.load || []) { if (p.v == null) continue; const h = Math.floor(p.ts / 36e5); if (!la.has(h)) la.set(h, []); la.get(h).push(p.v); }
+  const hs = [...std.keys()].filter(h => la.has(h) && Object.keys(std.get(h)).length >= 8).sort((a, b) => a - b).slice(-168);
+  A.mix = {t0: hs[0] * 3600, gruppen: Object.keys(GR), werte: Object.fromEntries(Object.keys(GR).map(g => [g, hs.map(h => { const o = std.get(h); let s = 0; for (const k in o) if (k.startsWith(g + '|')) s += avg(o[k]); return r2(s * 4 / 1000); })])), last: hs.map(h => r2(avg(la.get(h)) * 4 / 1000)), stand: sm.updated};
+  // Börsenpreise heute und morgen
+  const SL = d(sl); A.preis = {ts: [...SL.preis_heute.ts, ...((SL.preis_morgen || {}).ts || [])], v: [...SL.preis_heute.v, ...((SL.preis_morgen || {}).v || [])], stand: sl.updated};
+  // Gasspeicher Deutschland je Jahr
+  const tagDJ = s => { const [y, m, dd] = s.split('-').map(Number); return [y, (Date.UTC(y, m - 1, dd) - Date.UTC(y, 0, 0)) / 864e5]; }, GJ = {};
+  for (const r of d(gh).countries.de.rows) { if (r[1] == null) continue; const [y, t_] = tagDJ(r[0]); (GJ[y] ||= {})[t_] = r[1]; }
+  const gde = gs && d(gs).gas && d(gs).gas.de; if (gde && gde.data) for (const r of gde.data) if (r.fill_pct != null) { const [y, t_] = tagDJ(r.date); (GJ[y] ||= {})[t_] = r.fill_pct; }
+  A.gas = {jahre: Object.fromEntries(Object.keys(GJ).filter(y => +y >= 2017).map(y => [y, Object.keys(GJ[y]).map(Number).sort((a, b) => a - b).map(t_ => [t_, GJ[y][t_]])])), stand: (gs && gs.updated) || gh.updated};
+  // Sprit und Heizöl
+  const C = d(fu).cities, n = Object.entries(C).filter(([k]) => !k.startsWith('_')).reduce((s, [, c]) => s + c.count, 0);
+  A.sprit = {staedte: Object.fromEntries(Object.entries(C).map(([k, c]) => [k, [c.e5_avg, c.e10_avg, c.diesel_avg, c.count]])), schnitt: ['e5_avg', 'e10_avg', 'diesel_avg'].map(x => r2(Object.entries(C).filter(([k]) => !k.startsWith('_')).reduce((s, [, c]) => s + c[x] * c.count, 0) / n)), stand: fu.updated};
+  const H = d(ho); A.heizoel = {jetzt: H.reference_price_eur_l, monat: H.destatis_monthly.consumer_eur_100l.map(x => [x.period, x.v]), stand: ho.updated};
+  // Stromflüsse über die Grenzen (+ = Import), Stundenmittel, letzte 7 Tage
+  const E = d(ec), cb = E.cbet_de, L = {};
+  for (const c of cb.countries) { if (/^sum/i.test(c.name)) continue; const m = new Map(); cb.unix_seconds.forEach((u, i) => { const x = c.data[i]; if (x == null) return; const h = Math.floor(u / 3600); if (!m.has(h)) m.set(h, []); m.get(h).push(x); }); L[c.name] = m; }
+  const alleH = [...new Set(Object.values(L).flatMap(m => [...m.keys()]))].sort((a, b) => a - b).slice(-168);
+  A.handel = {t0: alleH[0] * 3600, laender: Object.fromEntries(Object.entries(L).map(([k, m]) => [k, alleH.map(h => m.has(h) ? r2(avg(m.get(h))) : null)])), stand: ec.updated};
+  // Börsenstrom je Monat, Börsenpreise je Land
+  const mo = {}; E.price_de_monthly.unix_seconds.forEach((u, i) => { const p = E.price_de_monthly.price[i]; if (p == null) return; const dt = new Date(u * 1000), k = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`; (mo[k] ||= []).push(p); });
+  V.strom_monat = Object.keys(mo).sort().filter(k => mo[k].length > 480).map(k => [k, Math.round(avg(mo[k]) * 10) / 10]);
+  const ZK = {DE: ['price_de'], AT: ['price_at'], FR: ['price_fr'], PL: ['price_pl'], CH: ['price_ch'], NL: ['price_nl'], BE: ['price_be'], DK: ['price_dk1', 'price_dk2'], NO: ['price_no2'], SI: ['price_si'], HU: ['price_hu'], IT: ['price_it_north'], LU: ['price_de']}, zs = {};
+  for (const [l, ks] of Object.entries(ZK)) { const m = new Map(); for (const k of ks) { const v = E[k] || {}; (v.unix_seconds || []).forEach((u, i) => { const p = (v.price || [])[i]; if (p == null) return; const h = Math.floor(u / 3600); if (!m.has(h)) m.set(h, []); m.get(h).push(p); }); } if (m.size) zs[l] = m; }
+  const zh = [...new Set(Object.values(zs).flatMap(m => [...m.keys()]))].sort((a, b) => a - b);
+  const ZO = {t0: zh[0] * 3600, n: zh.length, preise: Object.fromEntries(Object.entries(zs).map(([l, m]) => [l, zh.map(h => m.has(h) ? Math.round(avg(m.get(h)) * 10) / 10 : null)]))};
+  // Rohstoffe, Wochenwerte seit 2019
+  const CO = d(co), woche = s => { const o = new Map(); for (const p of s) { const dt = new Date(p.ts * 1000); if (dt.getUTCFullYear() < 2019) continue; const w = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7))); o.set(w.toISOString().slice(0, 10), Math.round(p.v * 100) / 100); } return [...o.entries()].sort(); };
+  V.ttf = woche(CO.ttf_eu_proxy.series); V.brent = woche(CO.brent_crude.series); V.kohle = woche(CO.coal_atw.series);
+  // Tageskennzahlen seit 2015
+  const KJ = d(kt).jahre, js = Object.keys(KJ).sort(), kum = (a, b) => { let s1 = 0, s2 = 0; return a.map((x, i) => { s1 += x || 0; s2 += b[i] || 0; return s2 ? Math.round(s1 / s2 * 1000) / 10 : null; }); }, sum = a => a.reduce((s, x) => s + (x || 0), 0);
+  V.ee_kum = Object.fromEntries(js.map(y => [y, kum(KJ[y].ee, KJ[y].last)])); V.neg_kum = Object.fromEntries(js.map(y => { let s = 0; return [y, KJ[y].neg_h.map(x => Math.round(s += x || 0))]; }));
+  V.ee_jahr = Object.fromEntries(js.map(y => [y, Math.round(sum(KJ[y].ee) / sum(KJ[y].last) * 1000) / 10])); V.neg_jahr = Object.fromEntries(js.map(y => [y, sum(KJ[y].neg_h)])); V.preis_jahr = Object.fromEntries(js.map(y => [y, Math.round(sum(KJ[y].preis_h) / sum(KJ[y].h) * 10) / 10]));
+  // Verläufe aus der Historie: Spritpreise je Tag, Gasspeicher je Land
+  const zeilen = s => s.split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean);
+  V.sprit_tag = zeilen(fuH).filter(r => r.e10_avg).map(r => [r.date, r.e5_avg, r.e10_avg, r.diesel_avg]);
+  const G = zeilen(gsH); if (G.length) { const last = G.at(-1), grenze = new Date(Date.parse(last.date) - 30 * 864e5).toISOString().slice(0, 10), vor = G.find(r => r.date >= grenze) || G[0];
+    V.gas_laender = Object.fromEntries(Object.keys(last).filter(k => k.endsWith('_pct')).map(k => [k.slice(0, -4), [last[k], vor[k] ?? null]])); V.gas_laender_datum = [last.date, vor.date]; }
+  X = {...B, aktuell: A, verlauf: V, zonen: ZO, katalog: [], stand: sm.updated};
+}
+
+// Umschalter zwischen Dashboard und Analytics
+(() => { const w = document.getElementById('app-wahl'); document.getElementById('app-chev').onclick = () => { w.hidden = false; }; w.querySelectorAll('[data-zu]').forEach(e => e.onclick = () => { w.hidden = true; }); addEventListener('keydown', ev => { if (ev.key === 'Escape') w.hidden = true; }); })();
+
+ladeAlles().then(() => {
+// ───────────── Energie-Analytics (schlank) ─────────────
+const V = X.verlauf, AK = X.aktuell, Z = X.zahlen, KR = X.de.kreise, DV = X.de.vars, EW_ = X.eu.werte, EV = X.eu.vars;
+const EUN = {AT: 'Österreich', BE: 'Belgien', BG: 'Bulgarien', CY: 'Zypern', CZ: 'Tschechien', DE: 'Deutschland', DK: 'Dänemark', EE: 'Estland', EL: 'Griechenland', ES: 'Spanien', FI: 'Finnland', FR: 'Frankreich', HR: 'Kroatien', HU: 'Ungarn', IE: 'Irland', IT: 'Italien', LT: 'Litauen', LU: 'Luxemburg', LV: 'Lettland', MT: 'Malta', NL: 'Niederlande', PL: 'Polen', PT: 'Portugal', RO: 'Rumänien', SE: 'Schweden', SI: 'Slowenien', SK: 'Slowakei'};
+const norm = s => (s || '').toLowerCase().replace(/[„“"?!.,:;()/–-]/g, ' ').replace(/\s+/g, ' ').trim();
+const mittel = a => a.reduce((s, x) => s + x, 0) / a.length;
+const pct = (a, b) => (a / b - 1) * 100, vz = v => (v > 0 ? '+' : '') + fmt(v, 1);
+const tagFmt = ms => new Date(ms).toLocaleDateString('de-DE', {weekday: 'short', day: 'numeric', month: 'numeric'});
+const zeitFmt = ms => new Date(ms).toLocaleString('de-DE', {weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit'});
+const MON = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
+
+// ═════════ Zeichenhilfen ═════════
+function linien(svg, o) { const cw = svg.parentElement ? svg.parentElement.clientWidth : 0, W0 = o.W || 760, W = cw && cw < W0 ? Math.max(300, cw) : W0, H = Math.round((o.H || 300) * (W < 500 ? .82 : 1)), rl = o.labels === false ? 14 : Math.min(o.rechts || 150, W * .3), m = {l: o.links || 40, r: rl, t: o.einheit ? 26 : 16, b: 26, ...(o.m || {})};
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); const alle = o.serien.flatMap(s => s.pts.filter(p => p[1] != null && p[0] >= o.x0 && p[0] <= o.x1).map(p => p[1])).concat((o.band || []).flatMap(b => b.pts.filter(p => p[0] >= o.x0 && p[0] <= o.x1).flatMap(p => [p[1], p[2]])));
+  const yT = nice(o.yMin != null ? Math.min(o.yMin, ...alle) : Math.min(...alle), o.yMax != null ? Math.max(o.yMax, ...alle) : Math.max(...alle), o.yn || 4);
+  const x = v => m.l + (v - o.x0) / (o.x1 - o.x0) * (W - m.l - m.r), y = v => H - m.b - (v - yT[0]) / (yT.at(-1) - yT[0]) * (H - m.t - m.b);
+  yT.forEach(v => { el('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 0 ? 'var(--axis)' : 'var(--grid)'}, svg); el('text', {x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end'}, svg).textContent = (o.yFmt || (v => fmt(v, 0)))(v); });
+  if (o.einheit) el('text', {x: 0, y: 11, 'text-anchor': 'start'}, svg).textContent = o.einheit;
+  let lx = -1e9; (o.xTicks || []).filter(t => t[0] >= o.x0 && t[0] <= o.x1).forEach(([v, l]) => { const px = x(v); if (px - lx < Math.max(46, l.length * 6.5)) return; lx = px; el('text', {x: px, y: H - 6, 'text-anchor': 'middle'}, svg).textContent = l; });
+  (o.vLinien || []).forEach(([v, l]) => { if (v < o.x0 || v > o.x1) return; el('line', {x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, stroke: 'var(--axis)', 'stroke-dasharray': '3 3'}, svg); if (l) el('text', {x: x(v) + 4, y: m.t + 9, class: 'lbl'}, svg).textContent = l; });
+  (o.band || []).forEach(b => { const P = b.pts.filter(p => p[0] >= o.x0 && p[0] <= o.x1); if (P.length > 1) el('path', {d: 'M' + P.map(p => `${x(p[0])},${y(p[2])}`).join('L') + 'L' + P.map(p => `${x(p[0])},${y(p[1])}`).reverse().join('L') + 'Z', fill: b.farbe || 'var(--grid)', opacity: b.op || 1}, svg); });
+  const ends = [];
+  o.serien.forEach(s => { const P = s.pts.filter(p => p[0] >= o.x0 && p[0] <= o.x1); if (!P.length) return;
+    let d = ''; P.forEach((p, i) => { if (p[1] == null) return; const prev = P[i - 1]; if (s.stufen) d += (prev && prev[1] != null ? `L${x(p[0])},${y(prev[1])}L` : 'M') + `${x(p[0])},${y(p[1])}`; else d += (prev && prev[1] != null ? 'L' : 'M') + `${x(p[0])},${y(p[1])}`; });
+    if (s.stufen && P.at(-1)[1] != null) d += `L${x(Math.min(o.x1, P.at(-1)[0] + (s.schritt || 0)))},${y(P.at(-1)[1])}`;
+    el('path', {d, fill: 'none', stroke: s.farbe, 'stroke-width': s.breite || 2, opacity: s.op || 1, 'stroke-dasharray': s.strich || null, 'stroke-linejoin': 'round'}, svg);
+    const L_ = [...P].reverse().find(p => p[1] != null); if (L_ && s.label !== false && o.labels !== false) { ends.push({y: y(L_[1]), x: x(L_[0]), farbe: s.labelFarbe || s.farbe, wert: (s.fmt || o.endFmt || (v => fmt(v, 1)))(L_[1]), name: s.name, zusatz: s.zusatz}); el('circle', {cx: x(L_[0]), cy: y(L_[1]), r: 3.6, fill: s.labelFarbe || s.farbe}, svg); } });
+  ends.sort((a, b) => a.y - b.y); const gap = 33; ends.forEach((e, i) => { e.ly = i ? Math.max(e.y, ends[i - 1].ly + gap) : e.y; });
+  const ueber = ends.length ? Math.max(0, ends.at(-1).ly - (H - m.b + 8)) : 0; ends.forEach(e => e.ly -= ueber);
+  ends.forEach(e => { const lx = W - m.r + 10; el('text', {x: lx, y: e.ly + 2, style: `font-size:15px;font-weight:700;fill:${e.farbe}`}, svg).textContent = e.wert; el('text', {x: lx, y: e.ly + 17, style: `font-size:12px;fill:${e.farbe}`}, svg).textContent = e.name + (e.zusatz ? ', ' + e.zusatz : ''); });
+  const sk = {x, y, m, W, H, inv: px => o.x0 + (px - m.l) / (W - m.l - m.r) * (o.x1 - o.x0)};
+  if (o.hover) { const r = el('rect', {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent', class: 'hov'}, svg); const lin = el('line', {y1: m.t, y2: H - m.b, stroke: 'var(--text3)', 'stroke-width': 1, opacity: 0}, svg);
+    r.addEventListener('mousemove', ev => { if (svg.classList.contains('zug') && svg._ziehen) return; const b = svg.getBoundingClientRect(), xv = sk.inv((ev.clientX - b.left) / b.width * W), h = o.hover(xv); if (!h) return; lin.setAttribute('x1', x(h[0])); lin.setAttribute('x2', x(h[0])); lin.setAttribute('opacity', 1); zeig(ev, h[1]); });
+    r.addEventListener('mouseleave', () => { weg(); lin.setAttribute('opacity', 0); }); }
+  return sk; }
+const naechster = (pts, xv) => { let b = null; for (const p of pts) if (p[1] != null && (b == null || Math.abs(p[0] - xv) < Math.abs(b[0] - xv))) b = p; return b; };
+function balkenListe(svg, zeilen, o = {}) { const cw = svg.parentElement ? svg.parentElement.clientWidth : 0, W = cw && cw < (o.W || 760) ? Math.max(300, cw) : (o.W || 760), rh = o.rh || 26, l = W < 500 ? W * .44 : Math.min(o.links || 150, W * .34), fs = W < 500 ? 11.5 : 13, H = zeilen.length * rh + 26; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const vals = zeilen.flatMap(z => [z.wert, z.vorher].filter(v => v != null)), lo = o.punkt ? Math.min(...vals) * .92 : Math.min(0, ...vals), hi = Math.max(0, ...vals), padL = lo < 0 && !o.punkt ? (W < 500 ? 52 : 78) : 0, x = v => l + padL + (v - lo) / (hi - lo || 1) * (W - l - padL - (W < 500 ? 74 : 84));
+  if (lo < 0) el('line', {x1: x(0), x2: x(0), y1: 0, y2: H - 20, stroke: 'var(--axis)'}, svg);
+  zeilen.forEach((z, i) => { const yy = 10 + i * rh, g = el('g', {}, svg); el('text', {x: l - 10, y: yy + 5, 'text-anchor': 'end', style: `font-size:${fs}px;fill:var(--text);font-weight:${z.fett ? 700 : 400}`}, g).textContent = z.name;
+    if (o.pfeil && z.vorher != null) { el('line', {x1: x(z.vorher), x2: x(z.wert), y1: yy, y2: yy, stroke: z.farbe, 'stroke-width': 2.4}, g); el('circle', {cx: x(z.vorher), cy: yy, r: 3.2, fill: 'var(--surface)', stroke: z.farbe, 'stroke-width': 1.6}, g); el('circle', {cx: x(z.wert), cy: yy, r: 5, fill: z.farbe}, g); }
+    else if (o.punkt) el('circle', {cx: x(z.wert), cy: yy, r: 5.5, fill: z.farbe}, g);
+    else el('rect', {x: Math.min(x(0), x(z.wert)), y: yy - 8, width: Math.max(1.5, Math.abs(x(z.wert) - x(0))), height: 16, rx: 2, fill: z.farbe}, g);
+    el('text', {x: x(z.wert) + (z.wert < 0 && !o.punkt ? -9 : 9), y: yy + 5, 'text-anchor': z.wert < 0 && !o.punkt ? 'end' : 'start', style: `font-size:13px;font-weight:700;fill:${z.farbe}`}, g).textContent = z.label;
+    el('rect', {x: 0, y: yy - rh / 2, width: W, height: rh, fill: 'transparent'}, g); if (z.tip) hover(g, z.tip); });
+  if (o.fuss) el('text', {x: l, y: H - 4, class: 'lbl'}, svg).textContent = o.fuss; }
+// Karten
+const quantile = (vals, n) => { const s = vals.filter(v => v != null).sort((a, b) => a - b); return [...Array(n - 1).keys()].map(i => s[Math.floor((i + 1) / n * (s.length - 1))]); };
+const klasse = (v, gr) => gr.filter(g => v > g).length, SEQ5 = () => [1, 2, 3, 5, 7].map(i => css('--seq-' + i)), fW = v => v == null ? '–' : fmt(v, Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2);
+function karte(svg, o) { const DEU = o.raum !== 'eu', G = DEU ? X.de.geo : X.eu.geo, vb = DEU ? [0, 0, G.w, G.h] : [20, 180, 560, 640], S = SEQ5(), gr = o.gr || quantile(Object.keys(G.d).map(o.wert), 5);
+  let bb = null; const drin = o.drin || (() => true);
+  Object.entries(G.d).forEach(([k, d]) => { const w = o.wert(k), ja = drin(k), p = el('path', {d, fill: !ja ? 'var(--grid)' : w == null ? 'var(--grid)' : (o.farbe ? o.farbe(k, w) : S[klasse(w, gr)]), stroke: 'var(--surface)', 'stroke-width': DEU ? .35 : .6, opacity: ja ? 1 : .4, style: 'cursor:pointer'}, svg);
+    if (k === o.sel) { p.setAttribute('stroke', 'var(--text)'); p.setAttribute('stroke-width', DEU ? 1.6 : 1.8); }
+    if (o.tip) hover(p, () => o.tip(k, w)); if (o.klick) p.addEventListener('click', () => o.klick(k));
+    if (o.drin && ja) { const b = p.getBBox(); bb = bb ? [Math.min(bb[0], b.x), Math.min(bb[1], b.y), Math.max(bb[2], b.x + b.width), Math.max(bb[3], b.y + b.height)] : [b.x, b.y, b.x + b.width, b.y + b.height]; } });
+  if (o.sel) { const p = [...svg.querySelectorAll('path')].find(q => q.getAttribute('stroke') === 'var(--text)'); if (p) svg.appendChild(p); }
+  let v = vb; if (bb) { const pad = Math.max(bb[2] - bb[0], bb[3] - bb[1]) * .06; v = [bb[0] - pad, bb[1] - pad, bb[2] - bb[0] + 2 * pad, bb[3] - bb[1] + 2 * pad]; }
+  if (o.legende !== false) { const s = v[2] / 44, g = el('g', {}, svg); [0, 1, 2, 3, 4].forEach(i => { const yy = v[1] + s * (1 + i * 1.5); el('rect', {x: v[0] + s * .4, y: yy, width: s, height: s, rx: s * .15, fill: S[i]}, g); el('text', {x: v[0] + s * 1.8, y: yy + s * .85, style: `font-size:${s * 1.05}px;fill:var(--text2)`}, g).textContent = i === 0 ? 'bis ' + fW(gr[0]) : i === 4 ? 'ab ' + fW(gr[3]) : fW(gr[i - 1]) + '–' + fW(gr[i]); }); }
+  svg.setAttribute('viewBox', v.join(' ')); svg.classList.add('zu'); return gr; }
+
+// ═════════ Export, Tabelle, Teilen ═════════
+const slug = s => norm(s).replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+const herunter = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+const STILE = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'opacity', 'font-size', 'font-weight', 'font-family', 'text-anchor', 'display'];
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function inline(svg) { const cl = svg.cloneNode(true), a = [svg, ...svg.querySelectorAll('*')], b = [cl, ...cl.querySelectorAll('*')]; a.forEach((e, i) => { const c = getComputedStyle(e); b[i].setAttribute('style', STILE.map(p => `${p}:${c.getPropertyValue(p)}`).join(';')); }); cl.querySelectorAll('.hov').forEach(r => r.remove()); return cl; }
+function exportSvg(teile, titel, quelle, zusatz, legende) { const ff = getComputedStyle(document.body).fontFamily.replace(/"/g, "'"), tx = css('--text'), t2 = css('--text2'), t3 = css('--text3'), bg = css('--surface');
+  const sp = teile.length > 1 ? 2 : 1, BW = 1000, cw = sp === 1 ? BW : (BW - 40) / 2; let y = 30, body = '';
+  if (zusatz) { y += 16; } let lx = 0, ly = y + 16; const leg = (legende || []).map(([f, l]) => { const w = 26 + l.length * 7; if (lx + w > BW) { lx = 0; ly += 20; } const s = `<text x="${lx}" y="${ly}" style="font:600 13px ${ff};fill:${f}">${esc(l)}</text>`; lx += w; return s; }).join('');
+  if (legende && legende.length) y = ly + 10; else y += 10;
+  for (let i = 0; i < teile.length; i += sp) { let rowH = 0; teile.slice(i, i + sp).forEach((t, j) => { const vb = t.svg.viewBox.baseVal, h = vb.height * cw / vb.width, cl = inline(t.svg), x0 = j * (cw + 40);
+      cl.setAttribute('x', x0); cl.setAttribute('y', y + (t.titel ? 20 : 0)); cl.setAttribute('width', cw); cl.setAttribute('height', h);
+      body += (t.titel ? `<text x="${x0}" y="${y + 13}" style="font:700 14px ${ff};fill:${tx}">${esc(t.titel)}</text>` : '') + new XMLSerializer().serializeToString(cl); rowH = Math.max(rowH, h + (t.titel ? 20 : 0)); }); y += rowH + 18; }
+  const GH = y + 28;
+  return {text: `<svg xmlns="http://www.w3.org/2000/svg" width="${BW + 48}" height="${GH}" viewBox="-24 -6 ${BW + 48} ${GH}"><rect x="-24" y="-6" width="${BW + 48}" height="${GH}" fill="${bg}"/>
+    <text x="0" y="20" style="font:700 19px ${ff};fill:${tx}">${esc(titel)}</text>${zusatz ? `<text x="0" y="40" style="font:13px ${ff};fill:${t3}">${esc(zusatz)}</text>` : ''}${leg}${body}<text x="0" y="${GH - 16}" style="font:12px ${ff};fill:${t3}">${esc(quelle)}</text></svg>`, W: BW + 48, H: GH}; }
+function alsBild(e, name) { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'), k = 2; c.width = e.W * k; c.height = e.H * k; const x = c.getContext('2d'); x.scale(k, k); x.drawImage(img, 0, 0); c.toBlob(b => herunter(b, name + '.png'), 'image/png'); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(e.text); }
+const zelle = v => v == null ? '' : typeof v === 'number' ? String(Math.round(v * 1e4) / 1e4).replace('.', ',') : `"${String(v).replace(/"/g, '""')}"`;
+const alsCsv = ({spalten, zeilen}, quelle, name) => herunter(new Blob(['﻿' + [spalten.map(zelle).join(';'), ...zeilen.map(r => r.map(zelle).join(';')), '', zelle('Quelle: ' + quelle)].join('\r\n')], {type: 'text/csv;charset=utf-8'}), name + '.csv');
+const toast = t => { $('toast').textContent = t; $('toast').classList.add('an'); setTimeout(() => $('toast').classList.remove('an'), 1800); };
+let GEMERKT = []; try { GEMERKT = JSON.parse(localStorage.getItem('analytics-gemerkt') || '[]'); } catch (e) {}
+const merken = id => { GEMERKT = GEMERKT.includes(id) ? GEMERKT.filter(x => x !== id) : [...GEMERKT, id]; try { localStorage.setItem('analytics-gemerkt', JSON.stringify(GEMERKT)); } catch (e) {} };
+
+// ═════════ Datenbasis ═════════
+const MX = AK.mix, MN = MX.last.length, mixT = i => (MX.t0 + i * 3600) * 1000, EEG = ['wind', 'solar', 'bio', 'wasser'];
+const erz = i => MX.gruppen.reduce((s, g) => s + MX.werte[g][i], 0), eeAnt = i => EEG.reduce((s, g) => s + MX.werte[g][i], 0) / erz(i) * 100;
+const PR = AK.preis, prT = i => new Date(PR.ts[i]).getTime(), heuteTag = PR.ts[0].slice(0, 10);
+const HD = AK.handel, HL = Object.keys(HD.laender), Hn = HD.laender[HL[0]].length, hT = i => (HD.t0 + i * 3600) * 1000, netto = i => HL.reduce((s, l) => s + (HD.laender[l][i] ?? 0), 0);
+const LDE = {Austria: 'Österreich', Belgium: 'Belgien', 'Czech Republic': 'Tschechien', Denmark: 'Dänemark', France: 'Frankreich', Luxembourg: 'Luxemburg', Netherlands: 'Niederlande', Norway: 'Norwegen', Poland: 'Polen', Sweden: 'Schweden', Switzerland: 'Schweiz'};
+const GJ = AK.gas.jahre, gasJahre = Object.keys(GJ).map(Number).sort(), gasJ = gasJahre.at(-1), gasJetzt = GJ[gasJ].at(-1);
+const gasAm = (j, tag) => { let b = null; (GJ[j] || []).forEach(([t, v]) => { if (b == null || Math.abs(t - tag) < Math.abs(b[0] - tag)) b = [t, v]; }); return b && Math.abs(b[0] - tag) <= 3 ? b[1] : null; };
+const MIXF = {wind: ['Wind', '--q-wind'], solar: ['Solar', '--q-solar'], bio: ['Biomasse', '--q-bio'], wasser: ['Wasser u. a.', '--q-wasser'], braun: ['Braunkohle', '--q-braun'], stein: ['Steinkohle', '--q-stein'], gas: ['Erdgas', '--q-gas'], sonst: ['Sonstige', '--q-oel']};
+const jahrN = j => V.ee_kum[j].length, ms0 = j => Date.UTC(+j, 0, 1), tagTicks = [0, 59, 120, 181, 243, 304].map((d, i) => [d, MON[i * 2]]);
+const wochenPunkte = r => r.map(([d, v]) => [Date.parse(d), v]);
+const jahrTicks = (a, b) => { const t = []; for (let j = a; j <= b; j++) t.push([Date.UTC(j, 0, 1), String(j)]); return t; };
+const SPT = V.sprit_tag.map(r => [Date.parse(r[0]), r[1], r[2], r[3]]);
+const SP = AK.sprit, STAEDTE = Object.keys(SP.staedte).filter(k => !k.startsWith('_')), SPn = SP.staedte._national || SP.schnitt;
+const WF = Z.wasserfall, K19 = Z.komp['2019'], K25 = Z.komp['2025'], SN = Z.schnitt, windNord = SN.wind_nord / (SN.wind_nord + SN.wind_sued) * 100;
+const letztesJahr = (v, g) => { const o = (EW_[v] || {})[g]; if (!o) return [null, null]; const j = Object.keys(o).map(Number).sort().at(-1); return [j, o[j]]; };
+const euJahre = v => [...new Set(Object.values(EW_[v] || {}).flatMap(o => Object.keys(o)))].map(Number).sort();
+const AGS2NUTS = Object.fromEntries(Object.entries(X.de.ags).map(([n, a]) => [a, n]));
+const GEM = X.gem.map(([ags, n, ew, wn, mw, kwew, bj, lp, km2]) => ({ags, n, ew, wn, mw, kwew, bj, lp, km2})), GEMA = Object.fromEntries(GEM.map(g => [g.ags, g]));
+
+// Jahresvergleich der Preise
+const vorJahr = (pts, tage = 365) => { const l = pts.at(-1), z = l[0] - tage * 864e5; return [l, naechster(pts, z)]; };
+const PREISE = (() => { const o = [], ttf = wochenPunkte(V.ttf), br = wochenPunkte(V.brent), ko = wochenPunkte(V.kohle);
+  const sm = V.strom_monat, l = sm.at(-1), v = sm.find(r => r[0] === `${+l[0].slice(0, 4) - 1}${l[0].slice(4)}`);
+  if (v) o.push(['Strom an der Börse', v[1], l[1], '€/MWh', `Monatsmittel ${l[0]} gegenüber ${v[0]}`]);
+  const [a1, b1] = vorJahr(ttf); o.push(['Erdgas im Großhandel', b1[1], a1[1], '€/MWh', 'TTF, Wochenwert']);
+  const [a2, b2] = vorJahr(br); o.push(['Rohöl (Brent)', b2[1], a2[1], 'US-$/Barrel', 'Wochenwert']);
+  const [a3, b3] = vorJahr(ko); o.push(['Steinkohle', b3[1], a3[1], 'US-$/t', 'Wochenwert']);
+  const hm = AK.heizoel.monat; o.push(['Heizöl für Haushalte', hm.at(-13)[1], hm.at(-1)[1], '€/100 l', `${hm.at(-1)[0]} gegenüber ${hm.at(-13)[0]}`]);
+  const sh = EW_.strom_hh.DE, gh = EW_.gas_hh.DE, js = Object.keys(sh).map(Number).sort().filter(j => j <= 2025), j1 = js.at(-1);
+  o.push(['Strom für Haushalte', sh[j1 - 1], sh[j1], 'ct/kWh', `${j1} gegenüber ${j1 - 1}`]); if (gh[j1] && gh[j1 - 1]) o.push(['Gas für Haushalte', gh[j1 - 1], gh[j1], 'ct/kWh', `${j1} gegenüber ${j1 - 1}`]);
+  return o.map(([n, a, b, e, q]) => ({n, a, b, e, q, d: pct(b, a)})).sort((p, q) => q.d - p.d); })();
+
+// ═════════ Abschnitte ═════════
+const S = {};
+const def = d => S[d.id] = d;
+def({id: 'teurer', kat: ['start', 'preise'], frage: 'Was ist teurer, was billiger als vor einem Jahr?', titel: 'Energiepreise im Jahresvergleich',
+  satz: () => `Am stärksten verteuert hat sich ${PREISE[0].n} (${vz(PREISE[0].d)} %), am deutlichsten billiger wurde ${PREISE.at(-1).n} (${vz(PREISE.at(-1).d)} %).`,
+  einheit: 'Veränderung zum Vorjahr, in %. Kreis: vor einem Jahr, Punkt: heute.', legende: [['hoch', 'Teurer', 'var(--div-neg)'], ['runter', 'Billiger', 'var(--div-pos)']], legNurText: true,
+  so: 'Jede Zeile ist ein Preis. Der Strich läuft vom Stand vor einem Jahr (Kreis, bei null) zur Veränderung bis heute (Punkt). Rot heißt teurer, Blau billiger. Großhandelspreise reagieren schneller als Haushaltspreise, die Verträge glätten.', mehr: [39, 57, 58], quelle: 'Energy-Charts, ICE/Yahoo Finance über den Dashboard-Abruf, Statistisches Bundesamt, Eurostat',
+  draw(c) { const svg = c.panel(); balkenListe(svg, PREISE.map(p => ({name: p.n, wert: p.d, vorher: 0, farbe: p.d > 0 ? 'var(--div-neg)' : 'var(--div-pos)', label: vz(p.d) + ' %', tip: () => `<b>${p.n}</b><br>vor einem Jahr: ${fmt(p.a, 2)} ${p.e}<br>heute: ${fmt(p.b, 2)} ${p.e}<br><span style="color:var(--text3)">${p.q}</span>`})), {pfeil: true, links: 170}); },
+  daten: () => ({spalten: ['Preis', 'vor einem Jahr', 'heute', 'Einheit', 'Veränderung (%)', 'Vergleich'], zeilen: PREISE.map(p => [p.n, p.a, p.b, p.e, p.d, p.q])})});
+def({id: 'strom-jetzt', kat: ['start', 'strom'], frage: 'Wie viel Ökostrom fließt gerade?', titel: 'Strom in den letzten Tagen', zeitraum: [['7', '7 Tage'], ['2', '48 Stunden']], zeitachse: true,
+  satz: () => `Zuletzt (${zeitFmt(mixT(MN - 1))}) kamen ${fmt(eeAnt(MN - 1), 0)} % des erzeugten Stroms aus erneuerbaren Quellen, im Mittel der Woche ${fmt(mittel([...Array(MN).keys()].map(eeAnt)), 0)} %. Deutschland ${netto(Hn - 1) > 0 ? 'importierte' : 'exportierte'} zuletzt ${fmt(Math.abs(netto(Hn - 1)), 1)} GW.`,
+  einheit: 'Stundenwerte; Börsenpreis in Viertelstunden, bis morgen bekannt. Im Diagramm ziehen: Ausschnitt wählen.', so: 'Vier Felder zum Strom der letzten Tage, jedes mit eigener Skala: wie grün der Strom war, wie viel verbraucht und erzeugt wurde, was er an der Börse kostete und wie viel über die Grenzen floss. Positive Werte beim Austausch heißen Import.', mehr: [11, 13, 104], quelle: 'SMARD (Bundesnetzagentur), Energy-Charts (Fraunhofer ISE)',
+  draw(c, st) { c.raster(2); const ende = Math.max(mixT(MN - 1), hT(Hn - 1)), x1 = st.x1 ?? ende + (st.zr === '2' ? 0 : 0), x0 = st.x0 ?? (x1 - (st.zr === '2' ? 2 : 7) * 864e5), tt = []; for (let t = Math.ceil(x0 / 864e5) * 864e5; t <= Math.max(x1, prT(PR.ts.length - 1)); t += 864e5) tt.push([t + 432e5, tagFmt(t + 432e5).split(',')[0] + ' ' + new Date(t).getDate() + '.']);
+    const ee = [...Array(MN).keys()].map(i => [mixT(i), eeAnt(i)]);
+    c.zeit(linien(c.panel('Anteil erneuerbarer Energien'), {W: 520, H: 250, x0, x1, serien: [{name: 'erneuerbar', farbe: 'var(--s3)', pts: ee, fmt: v => fmt(v, 0) + ' %'}], yMin: 0, yMax: 100, einheit: '%', xTicks: tt, rechts: 108, hover: xv => { const p = naechster(ee, xv); return p && [p[0], `<b>${zeitFmt(p[0])}</b><br>${fmt(p[1], 0)} % erneuerbar`]; }}));
+    const vb = [...Array(MN).keys()].map(i => [mixT(i), MX.last[i]]), ez = [...Array(MN).keys()].map(i => [mixT(i), erz(i)]);
+    c.zeit(linien(c.panel('Verbrauch und Erzeugung'), {W: 520, H: 250, x0, x1, serien: [{name: 'Verbrauch', farbe: 'var(--text)', pts: vb, fmt: v => fmt(v, 0) + ' GW'}, {name: 'Erzeugung', farbe: 'var(--s1)', pts: ez, fmt: v => fmt(v, 0) + ' GW'}], yMin: 0, einheit: 'GW', xTicks: tt, rechts: 108, hover: xv => { const p = naechster(vb, xv), q = naechster(ez, xv); return p && [p[0], `<b>${zeitFmt(p[0])}</b><br>Verbrauch ${fmt(p[1], 1)} GW<br>Erzeugung ${fmt(q[1], 1)} GW`]; }}));
+    const pp = PR.v.map((v, i) => [prT(i), v]), px0 = st.x0 ?? prT(0), px1 = st.x1 ?? prT(PR.v.length - 1) + 9e5;
+    c.zeit(linien(c.panel('Börsenpreis heute und morgen'), {W: 520, H: 250, x0: Math.max(px0, prT(0)), x1: Math.min(Math.max(px1, prT(1)), prT(PR.v.length - 1) + 9e5), serien: [{name: 'Preis', farbe: 'var(--s2)', pts: pp, stufen: true, schritt: 9e5, fmt: v => fmt(v, 0) + ' €'}], yMin: 0, einheit: '€/MWh', xTicks: [...Array(PR.v.length).keys()].filter(i => PR.ts[i].endsWith('T00:00') || PR.ts[i].endsWith('T12:00')).map(i => [prT(i), PR.ts[i].endsWith('00:00') ? `${+PR.ts[i].slice(8, 10)}.${+PR.ts[i].slice(5, 7)}.` : '12 Uhr']), vLinien: [[prT(PR.ts.findIndex(t => !t.startsWith(heuteTag))), 'morgen']], rechts: 108, hover: xv => { const p = naechster(pp, xv); return p && [p[0], `<b>${zeitFmt(p[0])}</b><br>${fmt(p[1], 1)} €/MWh`]; }}), true);
+    const ns = [...Array(Hn).keys()].map(i => [hT(i), netto(i)]);
+    c.zeit(linien(c.panel('Austausch mit dem Ausland (+ = Import)'), {W: 520, H: 250, x0, x1, serien: [{name: 'Saldo', farbe: 'var(--s5)', pts: ns, fmt: v => (v > 0 ? '+' : '') + fmt(v, 1) + ' GW'}], einheit: 'GW', xTicks: tt, rechts: 108, hover: xv => { const p = naechster(ns, xv); return p && [p[0], `<b>${zeitFmt(p[0])}</b><br>${p[1] > 0 ? 'Import' : 'Export'} ${fmt(Math.abs(p[1]), 1)} GW`]; }})); },
+  daten: st => { const x0 = st.x0 ?? -Infinity, x1 = st.x1 ?? Infinity; return {spalten: ['Zeit (UTC)', 'Anteil erneuerbar (%)', 'Verbrauch (GW)', 'Erzeugung (GW)', 'Austausch-Saldo (GW)'], zeilen: [...Array(MN).keys()].filter(i => mixT(i) >= x0 && mixT(i) <= x1).map(i => { const h = HD.t0 * 1000 <= mixT(i) ? Math.round((mixT(i) - HD.t0 * 1000) / 36e5) : null; return [new Date(mixT(i)).toISOString().slice(0, 16), eeAnt(i), MX.last[i], erz(i), h != null && h < Hn ? netto(h) : null]; })}; }});
+def({id: 'gasspeicher', kat: ['start', 'waerme', 'versorgung'], frage: 'Reicht das Gas durch den Winter?', titel: 'Füllstand der Gasspeicher',
+  satz: () => { const fr = gasJahre.filter(j => j < gasJ).map(j => gasAm(j, gasJetzt[0])).filter(v => v != null); return `Die Speicher sind zu ${fmt(gasJetzt[1], 1)} % gefüllt – im Mittel der Jahre ${gasJahre[0]}–${gasJ - 1} waren es am selben Tag ${fmt(mittel(fr), 0)} %, im Vorjahr ${fmt(gasAm(gasJ - 1, gasJetzt[0]), 0)} %.`; },
+  einheit: 'Füllstand in %, Deutschland. Grau: Spanne der früheren Jahre.', so: 'Jede Linie ist ein Jahr, von Januar bis Dezember. Im Sommer wird eingespeichert, im Winter entnommen. Die graue Fläche zeigt, wie weit die Füllstände in früheren Jahren am selben Tag auseinanderlagen. Seit 2022 gelten gesetzliche Mindestfüllstände zum 1. November.', mehr: [24, 25, 36], quelle: 'GIE AGSI über den Dashboard-Abruf',
+  draw(c) { const fr = gasJahre.filter(j => j < gasJ - 1), band = []; for (let t = 1; t <= 366; t += 3) { const w = fr.map(j => gasAm(j, t)).filter(v => v != null); if (w.length > 2) band.push([t, Math.min(...w), Math.max(...w)]); }
+    const mit = band.map(([t]) => [t, mittel(fr.map(j => gasAm(j, t)).filter(v => v != null))]);
+    linien(c.panel(), {W: 900, H: 330, x0: 1, x1: 366, band: [{pts: band, farbe: 'var(--grid)'}], serien: [{name: `Mittel ${fr[0]}–${fr.at(-1)}`, farbe: 'var(--text3)', pts: mit, breite: 1.5, strich: '4 3', fmt: v => fmt(v, 0) + ' %'}, {name: String(gasJ - 1), farbe: 'var(--s2)', pts: GJ[gasJ - 1], breite: 1.8, fmt: v => fmt(v, 0) + ' %'}, {name: String(gasJ), farbe: 'var(--s1)', pts: GJ[gasJ], breite: 2.8, fmt: v => fmt(v, 1) + ' %', zusatz: 'aktuell'}],
+      yMin: 0, yMax: 100, einheit: '%', xTicks: [1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335].map((t, i) => [t, MON[i]]), hover: xv => { const t = Math.round(xv); return [t, `<b>${new Date(Date.UTC(2025, 0, t)).toLocaleDateString('de-DE', {day: 'numeric', month: 'long'})}</b><br>${gasJ}: ${fmt(gasAm(gasJ, t), 1)} %<br>${gasJ - 1}: ${fmt(gasAm(gasJ - 1, t), 1)} %`]; }}); },
+  daten: () => ({spalten: ['Jahr', 'Tag des Jahres', 'Füllstand (%)'], zeilen: gasJahre.flatMap(j => GJ[j].map(([t, v]) => [j, t, v]))})});
+def({id: 'oekostrom-jahr', kat: ['start', 'strom'], frage: 'Wird der Strom grüner?', titel: 'Anteil erneuerbarer Energien im Jahresverlauf', zeitraum: [['alle', 'Alle Jahre'], ['3', 'Letzte 3 Jahre']],
+  satz: () => { const j = Object.keys(V.ee_kum).sort().at(-1), a = V.ee_kum[j].at(-1), vj = V.ee_kum[j - 1][jahrN(j) - 1]; return `${j} lag der Anteil erneuerbarer Energien am Stromverbrauch bisher bei ${fmt(a, 1)} %, im Vorjahr zum selben Zeitpunkt bei ${fmt(vj, 1)} %. 2015 waren es übers Jahr ${fmt(V.ee_jahr['2015'], 0)} %.`; },
+  einheit: 'Anteil am Stromverbrauch seit Jahresbeginn, in %, ab 21. Januar.', so: 'Jede Linie ist ein Jahr und zeigt den Anteil erneuerbarer Energien seit dem 1. Januar, Tag für Tag aufsummiert. Im Winter schwankt er stark, ab dem Sommer kaum noch. Je höher die Linie, desto grüner das Jahr.', mehr: [15, 14, 17], quelle: 'Energy-Charts (Fraunhofer ISE), Tagessummen',
+  draw(c, st) { const js = Object.keys(V.ee_kum).sort(), akt = js.at(-1), zeig = st.zr === '3' ? js.slice(-3) : js;
+    linien(c.panel(), {W: 900, H: 340, x0: 20, x1: 365, yMin: 0, serien: zeig.map(j => ({name: j, farbe: j === akt ? 'var(--s1)' : j === String(akt - 1) ? 'var(--s2)' : j === '2015' ? 'var(--text2)' : 'var(--ref)', breite: j === akt ? 2.8 : j === String(akt - 1) ? 1.8 : 1, label: [akt, String(akt - 1), '2015', zeig[0]].includes(j), pts: V.ee_kum[j].map((v, i) => [i, v]).filter(p => p[0] >= 20), fmt: v => fmt(v, 1) + ' %'})),
+      einheit: '%', xTicks: tagTicks, hover: xv => { const t = Math.round(xv); return [t, `<b>${new Date(Date.UTC(2025, 0, t + 1)).toLocaleDateString('de-DE', {day: 'numeric', month: 'long'})}</b><br>${zeig.slice(-4).reverse().map(j => `${j}: ${fmt(V.ee_kum[j][t], 1)} %`).join('<br>')}`]; }}); },
+  daten: () => ({spalten: ['Jahr', 'Anteil erneuerbar übers Jahr (%)', 'Negative Stunden', 'Börsenpreis Jahresmittel (€/MWh)'], zeilen: Object.keys(V.ee_jahr).sort().map(j => [j, V.ee_jahr[j], V.neg_jahr[j], V.preis_jahr[j]])})});
+def({id: 'boerse', kat: ['start', 'preise'], frage: 'Wann ist Strom heute und morgen am günstigsten?', titel: 'Börsenpreis heute und morgen',
+  satz: () => { const h = PR.v.filter((_, i) => PR.ts[i].startsWith(heuteTag)), m = PR.v.filter((_, i) => !PR.ts[i].startsWith(heuteTag)), mn = PR.v.indexOf(Math.min(...PR.v)); return `Heute kostet Strom an der Börse im Mittel ${fmt(mittel(h), 0)} €/MWh${m.length ? `, morgen ${fmt(mittel(m), 0)} €/MWh` : ''}. Am günstigsten ist die Viertelstunde ab ${PR.ts[mn].slice(11, 16)} Uhr am ${+PR.ts[mn].slice(8, 10)}.${+PR.ts[mn].slice(5, 7)}. (${fmt(PR.v[mn], 0)} €/MWh).`; },
+  einheit: 'Day-Ahead-Preis in €/MWh, Viertelstunden. 100 €/MWh = 10 ct/kWh.', so: 'Die Stufenlinie zeigt den Preis jeder Viertelstunde, wie ihn die Auktion am Vortag festgelegt hat. Haushalte zahlen zusätzlich Netzentgelte, Steuern und Abgaben – nur dynamische Tarife geben den Börsenpreis direkt weiter.', mehr: [9, 18, 21], quelle: 'Energy-Charts, Day-Ahead-Auktion Deutschland/Luxemburg', zeitachse: true,
+  draw(c, st) { const pp = PR.v.map((v, i) => [prT(i), v]), x0 = st.x0 ?? prT(0), x1 = st.x1 ?? prT(PR.v.length - 1) + 9e5;
+    c.zeit(linien(c.panel(), {W: 900, H: 300, x0, x1, serien: [{name: 'letzte Viertelstunde', farbe: 'var(--s2)', pts: pp, stufen: true, schritt: 9e5, fmt: v => fmt(v, 0) + ' €'}], yMin: 0, einheit: '€/MWh', xTicks: [...Array(PR.v.length).keys()].filter(i => /T(00|06|12|18):00/.test(PR.ts[i])).map(i => [prT(i), PR.ts[i].endsWith('00:00') && PR.ts[i].slice(11, 13) === '00' ? `${+PR.ts[i].slice(8, 10)}.${+PR.ts[i].slice(5, 7)}.` : PR.ts[i].slice(11, 13) + ' Uhr']), vLinien: [[prT(PR.ts.findIndex(t => !t.startsWith(heuteTag))), 'morgen']], hover: xv => { const p = naechster(pp, xv); return p && [p[0], `<b>${zeitFmt(p[0])}</b><br>${fmt(p[1], 1)} €/MWh = ${fmt(p[1] / 10, 1)} ct/kWh`]; }})); },
+  daten: st => ({spalten: ['Beginn (Ortszeit)', 'Preis (€/MWh)'], zeilen: PR.v.map((v, i) => [PR.ts[i], v]).filter((_, i) => prT(i) >= (st.x0 ?? -Infinity) && prT(i) <= (st.x1 ?? Infinity))})});
+def({id: 'mix', kat: ['strom'], frage: 'Woher kommt der Strom?', titel: 'Stromerzeugung nach Energieträger, letzte 7 Tage', zeitachse: true, legende: Object.entries(MIXF).map(([k, [n, f]]) => [k, n, `var(${f})`]),
+  satz: () => `Zuletzt lieferten Wind ${fmt(MX.werte.wind[MN - 1], 0)} GW, Sonne ${fmt(MX.werte.solar[MN - 1], 0)} GW, Erdgas ${fmt(MX.werte.gas[MN - 1], 0)} GW und Kohle ${fmt(MX.werte.braun[MN - 1] + MX.werte.stein[MN - 1], 0)} GW.`,
+  einheit: 'Leistung in GW, Stundenmittel. Energieträger anklicken blendet sie aus.', so: 'Die Flächen sind übereinandergestapelt; ihre Oberkante ist die gesamte Erzeugung in Deutschland. Die schwarze Linie ist der Verbrauch: Liegt sie über den Flächen, wird importiert.', mehr: [11, 15, 59], quelle: 'SMARD (Bundesnetzagentur)',
+  draw(c, st) { const svg = c.panel(), x0 = st.x0 ?? mixT(0), x1 = st.x1 ?? mixT(MN - 1), an = MX.gruppen.filter(g => !st.aus.has(g)), ids = [...Array(MN).keys()].filter(i => mixT(i) >= x0 && mixT(i) <= x1), unten = ids.map(() => 0), oben = {};
+    an.forEach(g => { oben[g] = ids.map((i, k) => unten[k] += MX.werte[g][i]); });
+    const tt = ids.filter(i => new Date(mixT(i)).getHours() === 12).map(i => [mixT(i), tagFmt(mixT(i))]);
+    const sk = linien(svg, {W: 900, H: 340, x0, x1, serien: [{name: 'Verbrauch', farbe: 'var(--text)', pts: ids.map(i => [mixT(i), MX.last[i]]), fmt: v => fmt(v, 0) + ' GW'}], yMin: 0, yMax: Math.max(...ids.map(i => Math.max(MX.last[i], unten[ids.indexOf(i)]))), einheit: 'GW', xTicks: tt,
+      hover: xv => { const i = ids.reduce((b, j) => Math.abs(mixT(j) - xv) < Math.abs(mixT(b) - xv) ? j : b, ids[0]); return [mixT(i), `<b>${zeitFmt(mixT(i))}</b><br>${an.map(g => `${MIXF[g][0]}: ${fmt(MX.werte[g][i], 1)} GW`).join('<br>')}<br>Verbrauch: ${fmt(MX.last[i], 1)} GW`]; }});
+    let unter = ids.map(() => 0); const erste = svg.querySelector('path'); an.forEach(g => { const o_ = oben[g], p = el('path', {d: 'M' + ids.map((i, k) => `${sk.x(mixT(i))},${sk.y(o_[k])}`).join('L') + 'L' + ids.map((i, k) => `${sk.x(mixT(i))},${sk.y(unter[k])}`).reverse().join('L') + 'Z', fill: `var(${MIXF[g][1]})`, opacity: .9}); svg.insertBefore(p, erste); unter = o_; });
+    c.zeit(sk); },
+  daten: st => { const x0 = st.x0 ?? -Infinity, x1 = st.x1 ?? Infinity, an = MX.gruppen.filter(g => !st.aus.has(g)); return {spalten: ['Zeit (UTC)', ...an.map(g => MIXF[g][0] + ' (GW)'), 'Verbrauch (GW)'], zeilen: [...Array(MN).keys()].filter(i => mixT(i) >= x0 && mixT(i) <= x1).map(i => [new Date(mixT(i)).toISOString().slice(0, 16), ...an.map(g => MX.werte[g][i]), MX.last[i]])}; }});
+def({id: 'negativ', kat: ['strom', 'preise'], frage: 'Wie oft war Strom zu viel?', titel: 'Stunden mit negativem Börsenpreis', zeitraum: [['alle', 'Alle Jahre'], ['3', 'Letzte 3 Jahre']],
+  satz: () => { const js = Object.keys(V.neg_kum).sort(), j = js.at(-1), n = V.neg_kum[j].length; return `${j} gab es bisher ${fmt(V.neg_kum[j].at(-1), 0)} Stunden mit negativem Strompreis – im Vorjahr bis zum selben Tag ${fmt(V.neg_kum[j - 1][n - 1], 0)}, übers ganze Jahr ${fmt(V.neg_jahr[j - 1], 0)}.`; },
+  einheit: 'Stunden seit Jahresbeginn, aufsummiert.', so: 'Bei negativen Preisen bekommen Abnehmer Geld dafür, Strom zu verbrauchen – meist mittags an sonnigen Wochenenden, wenn Solaranlagen mehr liefern als gebraucht wird. Die Linien steigen vor allem von April bis August.', mehr: [16, 61, 21], quelle: 'Energy-Charts (Fraunhofer ISE), Tagessummen',
+  draw(c, st) { const js = Object.keys(V.neg_kum).sort(), akt = js.at(-1), zeig = st.zr === '3' ? js.slice(-3) : js;
+    linien(c.panel(), {W: 900, H: 330, x0: 0, x1: 365, yMin: 0, serien: zeig.map(j => ({name: j, farbe: j === akt ? 'var(--s1)' : j === String(akt - 1) ? 'var(--s2)' : 'var(--ref)', breite: j === akt ? 2.8 : j === String(akt - 1) ? 1.8 : 1, label: j === akt || j === String(akt - 1) || j === String(akt - 2), pts: V.neg_kum[j].map((v, i) => [i, v]), fmt: v => fmt(v, 0) + ' h'})),
+      einheit: 'Stunden', xTicks: tagTicks, hover: xv => { const t = Math.round(xv); return [t, `<b>bis ${new Date(Date.UTC(2025, 0, t + 1)).toLocaleDateString('de-DE', {day: 'numeric', month: 'long'})}</b><br>${zeig.slice(-4).reverse().map(j => `${j}: ${fmt(V.neg_kum[j][t], 0)} h`).join('<br>')}`]; }}); },
+  daten: () => ({spalten: ['Jahr', 'Stunden mit negativem Preis'], zeilen: Object.keys(V.neg_jahr).sort().map(j => [j, V.neg_jahr[j]])})});
+def({id: 'handel', kat: ['strom', 'europa'], frage: 'Mit wem handelt Deutschland Strom?', titel: 'Stromaustausch mit den Nachbarn, letzte 24 Stunden',
+  satz: () => { const R = HL.map(l => [l, mittel(HD.laender[l].slice(-24).filter(v => v != null))]).sort((a, b) => b[1] - a[1]); return `Am meisten Strom kam aus ${LDE[R[0][0]]} (${fmt(R[0][1], 1)} GW im Mittel), am meisten floss nach ${LDE[R.at(-1)[0]]} (${fmt(-R.at(-1)[1], 1)} GW).`; },
+  einheit: 'Mittlere Leistung in GW. Rechts: Import nach Deutschland, links: Export.', so: 'Jeder Balken zeigt, wie viel Strom im Schnitt der letzten 24 Stunden über die Grenze zu einem Nachbarland geflossen ist. Wohin der Strom fließt, hängt vor allem an den Preisunterschieden.', mehr: [104, 101, 103], quelle: 'Energy-Charts (Fraunhofer ISE), physikalische Flüsse',
+  draw(c) { const R = HL.map(l => [l, mittel(HD.laender[l].slice(-24).filter(v => v != null))]).sort((a, b) => b[1] - a[1]); balkenListe(c.panel(), R.map(([l, v]) => ({name: LDE[l], wert: v, farbe: v > 0 ? 'var(--s2)' : 'var(--s1)', label: (v > 0 ? '+' : '') + fmt(v, 2) + ' GW'})), {fuss: '← Export · Import →'}); },
+  daten: () => ({spalten: ['Land', 'Mittel 24 h (GW, + = Import)'], zeilen: HL.map(l => [LDE[l], mittel(HD.laender[l].slice(-24).filter(v => v != null))])})});
+def({id: 'nordsued', kat: ['strom', 'vorort'], frage: 'Warum kommt der Windstrom nicht in den Süden?', titel: 'Windkraft und Einwohner im Norden und Süden',
+  satz: () => `Nördlich der Linie Kassel–Leipzig stehen ${fmt(windNord, 0)} % der Windleistung, dort leben aber nur ${fmt(Z.nord_ew, 0)} % der Menschen. Die ${SN.n} Höchstspannungsleitungen über diese Linie können zusammen ${fmt(SN.kap / 1000, 0)} GW übertragen.`,
+  einheit: 'Anteile in %, Trennlinie 51° Nord.', legende: [['n', 'Norden', 'var(--s1)'], ['s', 'Süden', 'var(--s2)']], legNurText: true, so: 'Der Strom muss vom windreichen Norden zu den Verbrauchern im Süden. Weil die Leitungen dafür nicht reichen, drosseln Netzbetreiber Windräder im Norden und fahren Kraftwerke im Süden hoch. Diskutiert werden schnellerer Netzausbau und mehrere Preiszonen.', mehr: [105, 101, 107], quelle: 'Marktstammdatenregister, Gemeindeverzeichnis, OpenStreetMap',
+  draw(c) { const svg = c.panel(); svg.classList.add('fest'); svg.setAttribute('viewBox', '0 0 900 140'); const x = v => 130 + v / 100 * 740;
+    [['Windleistung', windNord], ['Einwohner', Z.nord_ew]].forEach(([n, p], i) => { const y = 10 + i * 64; el('text', {x: 120, y: y + 24, 'text-anchor': 'end', style: 'font-size:14px;fill:var(--text)'}, svg).textContent = n;
+      el('rect', {x: x(0), y, width: x(p) - x(0) - 2, height: 36, fill: 'var(--s1)'}, svg); el('rect', {x: x(p), y, width: x(100) - x(p), height: 36, fill: 'var(--s2)'}, svg);
+      el('text', {x: x(0) + 10, y: y + 23, style: 'fill:#fff;font-size:14px;font-weight:700'}, svg).textContent = fmt(p, 0) + ' %'; el('text', {x: x(100) - 10, y: y + 23, 'text-anchor': 'end', style: 'fill:#fff;font-size:14px;font-weight:700'}, svg).textContent = fmt(100 - p, 0) + ' %'; }); },
+  daten: () => ({spalten: ['Größe', 'Norden (%)', 'Süden (%)'], zeilen: [['Windleistung', windNord, 100 - windNord], ['Einwohner', Z.nord_ew, 100 - Z.nord_ew]]})});
+def({id: 'strom-monat', kat: ['preise', 'versorgung'], frage: 'Wie hängt der Strompreis am Gaspreis?', titel: 'Strom und Gas im Großhandel seit 2019', zeitachse: true,
+  satz: () => `Strom kostete an der Börse zuletzt ${fmt(V.strom_monat.at(-1)[1], 0)} €/MWh im Monatsmittel, Erdgas ${fmt(V.ttf.at(-1)[1], 0)} €/MWh. Beide Kurven laufen weitgehend parallel – Gaskraftwerke setzen in vielen Stunden den Strompreis.`,
+  einheit: 'In €/MWh. Im Diagramm ziehen: Zeitraum wählen.', so: 'Zwei Felder mit derselben Zeitachse: links Strom (Monatsmittel der Börse), rechts Erdgas (Wochenwerte am Großhandelsplatz TTF). Die Spitze 2022 zeigt die Energiekrise nach dem russischen Angriff auf die Ukraine.', mehr: [58, 57, 39], quelle: 'Energy-Charts, ICE TTF über den Dashboard-Abruf',
+  draw(c, st) { c.raster(2); const sm = V.strom_monat.filter(r => r[0] >= '2019').map(([m, v]) => [Date.UTC(+m.slice(0, 4), +m.slice(5) - 1, 15), v]), tt = wochenPunkte(V.ttf), x0 = st.x0 ?? Date.UTC(2019, 0, 1), x1 = st.x1 ?? Math.max(sm.at(-1)[0], tt.at(-1)[0]), j0 = new Date(x0).getUTCFullYear(), j1 = new Date(x1).getUTCFullYear(), tk = jahrTicks(j0, j1).filter((_, i, a) => a.length < 6 || i % 2 === 0);
+    c.zeit(linien(c.panel('Strom an der Börse'), {W: 520, H: 260, x0, x1, yMin: 0, serien: [{name: 'Strom', farbe: 'var(--s1)', pts: sm, fmt: v => fmt(v, 0) + ' €'}], einheit: '€/MWh', xTicks: tk, rechts: 90, hover: xv => { const p = naechster(sm, xv); return p && [p[0], `<b>${new Date(p[0]).toLocaleDateString('de-DE', {month: 'long', year: 'numeric'})}</b><br>${fmt(p[1], 0)} €/MWh`]; }}));
+    c.zeit(linien(c.panel('Erdgas im Großhandel'), {W: 520, H: 260, x0, x1, yMin: 0, serien: [{name: 'Erdgas', farbe: 'var(--q-gas)', pts: tt, fmt: v => fmt(v, 0) + ' €'}], einheit: '€/MWh', xTicks: tk, rechts: 90, hover: xv => { const p = naechster(tt, xv); return p && [p[0], `<b>Woche ab ${new Date(p[0]).toLocaleDateString('de-DE')}</b><br>${fmt(p[1], 1)} €/MWh`]; }})); },
+  daten: st => ({spalten: ['Monat', 'Strom Börse (€/MWh)'], zeilen: V.strom_monat.filter(([m]) => { const t = Date.UTC(+m.slice(0, 4), +m.slice(5) - 1, 15); return t >= (st.x0 ?? 0) && t <= (st.x1 ?? Infinity); })})});
+def({id: 'bestandteile', kat: ['preise'], frage: 'Warum ist Strom in Deutschland so teuer?', titel: 'Woraus der Haushaltsstrompreis besteht', legende: [['NRG_SUP', 'Energie und Vertrieb', 'var(--s1)'], ['NETC', 'Netzentgelte', 'var(--s3)'], ['TAX_FEE_LEV_CHRG', 'Steuern, Abgaben, Umlagen', 'var(--s2)'], ['VAT', 'Mehrwertsteuer', 'var(--s4)']],
+  satz: () => `Haushalte zahlen ${fmt(Z.summe_de, 1)} ct/kWh – Platz ${Z.rang_de} von ${Z.n_rang} in der EU. Seit 2019 stieg vor allem der Energieanteil (+${fmt(K25.NRG_SUP - K19.NRG_SUP, 1)} ct) und das Netz (+${fmt(K25.NETC - K19.NETC, 1)} ct); die EEG-Umlage fiel weg.`,
+  einheit: 'Cent je kWh, Haushalte mit 2.500–5.000 kWh im Jahr.', so: 'Jeder Balken ist ein Jahr, zerlegt in die Bestandteile des Preises. Direkt beeinflussen kann der Staat Steuern, Abgaben und Netzentgelte; der Energieanteil folgt den Großhandelspreisen.', mehr: [86, 57, 108], quelle: 'Eurostat (nrg_pc_204_c)',
+  draw(c, st) { const svg = c.panel(), T = this.legende.filter(t => !st.aus.has(t[0])); svg.classList.add('fest'); svg.setAttribute('viewBox', '0 0 900 150'); const mx = Math.max(...['2019', '2025'].map(j => this.legende.reduce((s, [k]) => s + Z.komp[j][k], 0))), x = v => 70 + v / mx * 760;
+    ['2019', '2025'].forEach((j, i) => { const y = 10 + i * 64; let x0 = 0; el('text', {x: 60, y: y + 24, 'text-anchor': 'end', style: 'font-size:14px;font-weight:700;fill:var(--text)'}, svg).textContent = j;
+      T.forEach(([k, n, f]) => { const v = Z.komp[j][k], r = el('rect', {x: x(x0), y, width: Math.max(1, x(x0 + v) - x(x0) - 2), height: 36, fill: f}, svg); hover(r, () => `<b>${n} ${j}</b><br>${fmt(v, 1)} ct/kWh`); if (v > 2.5) el('text', {x: x(x0) + 7, y: y + 23, style: 'fill:#fff;font-size:13px;font-weight:700'}, svg).textContent = fmt(v, 1); x0 += v; });
+      el('text', {x: x(x0) + 8, y: y + 23, style: 'font-size:14px;font-weight:700;fill:var(--text)'}, svg).textContent = fmt(x0, 1) + ' ct'; }); },
+  daten: st => ({spalten: ['Bestandteil', '2019 (ct/kWh)', '2025 (ct/kWh)'], zeilen: S.bestandteile.legende.filter(t => !st.aus.has(t[0])).map(([k, n]) => [n, Z.komp['2019'][k], Z.komp['2025'][k]])})});
+const euRang = v => Object.keys(EUN).map(g => [g, letztesJahr(v, g)]).filter(r => r[1][1] != null).sort((a, b) => b[1][1] - a[1][1]);
+def({id: 'eu-strompreis', kat: ['preise', 'europa'], frage: 'Wo in Europa ist Strom am teuersten?', titel: 'Strompreis für Haushalte in der EU',
+  satz: () => { const R = euRang('strom_hh'), de = R.findIndex(r => r[0] === 'DE'); return `Am teuersten ist Strom in ${EUN[R[0][0]]} (${fmt(R[0][1][1], 1)} ct/kWh), am günstigsten in ${EUN[R.at(-1)[0]]} (${fmt(R.at(-1)[1][1], 1)} ct). Deutschland liegt auf Platz ${de + 1} von ${R.length}.`; },
+  einheit: 'Cent je kWh inklusive Steuern und Abgaben, jüngstes Halbjahr.', so: 'Jeder Punkt ist ein EU-Land, sortiert nach dem Preis für Haushalte. Unterschiede entstehen vor allem durch Steuern, Abgaben und Netzentgelte; der reine Energiepreis liegt näher beieinander.', mehr: [86, 84, 99], quelle: 'Eurostat (nrg_pc_204)',
+  draw(c, st) { const R = euRang('strom_hh'); balkenListe(c.panel(), R.map(([g, [j, v]]) => ({name: EUN[g], wert: v, farbe: g === 'DE' || g === st.sel ? 'var(--s2)' : 'var(--s1)', fett: g === 'DE' || g === st.sel, label: fmt(v, 1), tip: () => `<b>${EUN[g]}</b><br>${fmt(v, 1)} ct/kWh (${j})`})), {punkt: true, rh: 21, links: 130}); },
+  daten: () => ({spalten: ['Land', 'Jahr', 'Strompreis Haushalte (ct/kWh)'], zeilen: euRang('strom_hh').map(([g, [j, v]]) => [EUN[g], j, v])})});
+def({id: 'gas-eu', kat: ['waerme', 'europa'], frage: 'Wie voll sind die Speicher bei den Nachbarn?', titel: 'Gasspeicher in Europa',
+  satz: () => { const L_ = V.gas_laender; return `Die EU-Speicher sind zu ${fmt(L_.eu[0], 0)} % gefüllt, vor 30 Tagen waren es ${fmt(L_.eu[1], 0)} %. Deutschland liegt mit ${fmt(L_.de[0], 0)} % ${L_.de[0] < L_.eu[0] ? 'unter' : 'über'} dem EU-Schnitt.`; },
+  einheit: 'Füllstand in %. Kreis: vor 30 Tagen, Punkt: heute.', so: 'Jede Zeile ist ein Land; der Strich zeigt, wie viel in den letzten 30 Tagen entnommen wurde. Länder mit eigener Förderung oder großen LNG-Terminals brauchen weniger Speicher.', mehr: [24, 36, 89], quelle: 'GIE AGSI über den Dashboard-Abruf',
+  draw(c) { const N = {eu: 'EU gesamt', de: 'Deutschland', at: 'Österreich', fr: 'Frankreich', it: 'Italien', nl: 'Niederlande', pl: 'Polen'}, R = Object.entries(V.gas_laender).sort((a, b) => b[1][0] - a[1][0]);
+    balkenListe(c.panel(), R.map(([k, [a, b]]) => ({name: N[k] || k, wert: a, vorher: b, farbe: k === 'de' ? 'var(--s2)' : k === 'eu' ? 'var(--text)' : 'var(--s1)', fett: k === 'de' || k === 'eu', label: fmt(a, 0) + ' %', tip: () => `<b>${N[k]}</b><br>heute ${fmt(a, 1)} %<br>vor 30 Tagen ${fmt(b, 1)} %`})), {pfeil: true, links: 120}); },
+  daten: () => ({spalten: ['Land', `Füllstand ${V.gas_laender_datum[0]} (%)`, `Füllstand ${V.gas_laender_datum[1]} (%)`], zeilen: Object.entries(V.gas_laender).map(([k, [a, b]]) => [k.toUpperCase(), a, b])})});
+def({id: 'heizoel', kat: ['waerme', 'preise'], frage: 'Was kostet Heizöl?', titel: 'Heizöl für Haushalte seit 2019', zeitachse: true,
+  satz: () => { const h = AK.heizoel.monat; return `Zuletzt (${h.at(-1)[0]}) kosteten 100 Liter Heizöl ${fmt(h.at(-1)[1], 0)} €, ein Jahr zuvor ${fmt(h.at(-13)[1], 0)} €. Der Höchststand lag im Herbst 2022.`; },
+  einheit: 'Euro je 100 Liter, Monatswerte.', so: 'Heizöl folgt dem Rohölpreis und dem Dollarkurs, dazu kommen CO₂-Preis und Energiesteuer. Wer im Sommer kauft, zahlt meist weniger.', mehr: [39, 30, 94], quelle: 'Statistisches Bundesamt (Verbraucherpreise)',
+  draw(c, st) { const P = AK.heizoel.monat.map(([m, v]) => [Date.UTC(+m.slice(0, 4), +m.slice(5) - 1, 15), v]), x0 = st.x0 ?? P[0][0], x1 = st.x1 ?? P.at(-1)[0];
+    c.zeit(linien(c.panel(), {W: 900, H: 300, x0, x1, yMin: 0, serien: [{name: 'Heizöl', farbe: 'var(--q-oel)', labelFarbe: 'var(--text2)', breite: 2.4, pts: P, fmt: v => fmt(v, 0) + ' €'}], einheit: '€/100 l', xTicks: jahrTicks(new Date(x0).getUTCFullYear(), new Date(x1).getUTCFullYear()), hover: xv => { const p = naechster(P, xv); return p && [p[0], `<b>${new Date(p[0]).toLocaleDateString('de-DE', {month: 'long', year: 'numeric'})}</b><br>${fmt(p[1], 1)} € je 100 Liter`]; }})); },
+  daten: () => ({spalten: ['Monat', 'Heizöl (€/100 l)'], zeilen: AK.heizoel.monat})});
+const kreisKarte = (v, titel) => ({kat: ['vorort'], ausschnitt: 'land', zeitachse: false,
+  draw(c, st) { const svg = c.panel(); karte(svg, {wert: k => KR[k] ? KR[k][v] : null, sel: st.sel, drin: st.land ? k => (X.de.ags[k] || '').slice(0, 2) === st.land : null, tip: (k, w) => `<b>${KR[k].n}${KR[k].stadt ? ', Stadt' : ''}</b><br>${DV[v][0]}: ${fW(w)} ${DV[v][1]}`, klick: k => { st.sel = st.sel === k ? null : k; c.neu(); }}); svg.style.maxWidth = '620px';
+    if (st.sel && KR[st.sel]) c.notiz(`<b>${KR[st.sel].n}</b>: ${fW(KR[st.sel][v])} ${DV[v][1]} – Platz ${Object.values(KR).map(x => x[v]).filter(x => x != null).sort((a, b) => b - a).indexOf(KR[st.sel][v]) + 1} von 400 Kreisen.`); },
+  daten: st => ({spalten: ['Kreis', 'Bundesland', `${DV[v][0]} (${DV[v][1]})`], zeilen: Object.entries(KR).filter(([k]) => !st.land || (X.de.ags[k] || '').slice(0, 2) === st.land).map(([k, x]) => [x.n, x.l, x[v]])})});
+const spitze = (v, n = 1) => Object.values(KR).filter(x => x[v] != null).sort((a, b) => b[v] - a[v]).slice(0, n);
+def({id: 'waermepumpen', ...kreisKarte('wp'), kat: ['waerme', 'vorort'], frage: 'Wo heizt man schon mit Wärmepumpe?', titel: 'Wärmepumpen je Kreis', einheit: 'Anteil der Wohnungen mit Wärmepumpe, in %. Kreis anklicken.',
+  satz: () => `Am weitesten verbreitet sind Wärmepumpen in ${spitze('wp')[0].n} (${fmt(spitze('wp')[0].wp, 1)} % der Wohnungen). In Großstädten mit Fernwärme sind sie selten.`,
+  so: 'Je dunkler, desto mehr Wohnungen werden mit Wärmepumpe beheizt. Neubaugebiete und ländliche Regionen mit vielen Einfamilienhäusern liegen vorn. Über „Ausschnitt“ lässt sich ein Bundesland wählen – Bild und Daten enthalten dann nur dieses.', mehr: [59, 25, 30], quelle: 'Zensus 2022 (Statistisches Bundesamt); Kreisgrenzen © GeoBasis-DE/BKG'});
+def({id: 'wind-kreis', ...kreisKarte('wind'), kat: ['vorort', 'strom'], frage: 'Wo stehen die Windräder?', titel: 'Windleistung je Kreis', einheit: 'Megawatt je 100 km². Kreis anklicken.',
+  satz: () => `Die meiste Windleistung je Fläche hat ${spitze('wind')[0].n} (${fmt(spitze('wind')[0].wind, 0)} MW je 100 km²). Im Süden und in den Großstädten stehen kaum Windräder.`,
+  so: 'Je dunkler, desto mehr Windleistung steht auf einem Quadratkilometer. Für einzelne Gemeinden: oben im Suchfeld einen Ort eingeben.', mehr: [76, 82, 77], quelle: 'Marktstammdatenregister (Bundesnetzagentur); Kreisgrenzen © GeoBasis-DE/BKG'});
+def({id: 'eauto-kreis', ...kreisKarte('bev'), kat: ['verkehr', 'vorort'], frage: 'Wo fahren die meisten E-Autos?', titel: 'E-Autos je Kreis', einheit: 'Anteil der Pkw mit Elektroantrieb, in %. Kreis anklicken.',
+  satz: () => `Den höchsten Anteil an E-Autos hat ${spitze('bev')[0].n} (${fmt(spitze('bev')[0].bev, 1)} % der Pkw) – oft Sitze von Unternehmen mit großen Dienstwagenflotten.`,
+  so: 'Je dunkler, desto höher der Anteil elektrischer Pkw am Bestand. Firmenzulassungen verzerren das Bild: Dienstwagen werden am Sitz des Unternehmens gemeldet.', mehr: [63, 80, 91], quelle: 'Kraftfahrt-Bundesamt; Kreisgrenzen © GeoBasis-DE/BKG'});
+def({id: 'sprit', kat: ['verkehr', 'preise'], frage: 'Was kostet Tanken gerade?', titel: 'Kraftstoffpreise', zeitachse: true,
+  satz: () => { const l = SPT.at(-1); const D_ = STAEDTE.map(k => [k, SP.staedte[k][2]]).sort((a, b) => a[1] - b[1]); return `Ein Liter Super E10 kostet im Schnitt ${fmt(l[2], 2)} €, Diesel ${fmt(l[3], 2)} €. Beim Diesel liegen zwischen ${D_[0][0]} und ${D_.at(-1)[0]} ${fmt((D_.at(-1)[1] - D_[0][1]) * 100, 0)} Cent.`; },
+  einheit: 'Euro je Liter.', legende: [['e5', 'Super E5', 'var(--s1)'], ['e10', 'Super E10', 'var(--s3)'], ['diesel', 'Diesel', 'var(--s2)']], so: 'Links der Verlauf seit Beginn der Aufzeichnung, rechts der aktuelle Stand in 19 Städten. Etwa die Hälfte des Preises sind Steuern und Abgaben.', mehr: [39, 94], quelle: 'Markttransparenzstelle für Kraftstoffe über Tankerkönig',
+  draw(c, st) { c.raster(2); const I = {e5: 1, e10: 2, diesel: 3}, an = this.legende.filter(l => !st.aus.has(l[0])), x0 = st.x0 ?? SPT[0][0], x1 = st.x1 ?? SPT.at(-1)[0], tk = []; for (let d = new Date(x0); d <= new Date(x1); d.setUTCMonth(d.getUTCMonth() + 1)) tk.push([Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1), MON[d.getUTCMonth()]]);
+    c.zeit(linien(c.panel('Tagesmittel'), {W: 520, H: 280, x0, x1, serien: an.map(([k, n, f]) => ({name: n, farbe: f, pts: SPT.map(r => [r[0], r[I[k]]]), fmt: v => fmt(v, 2) + ' €'})), einheit: '€', yFmt: v => fmt(v, 2), xTicks: tk.filter(t => t[0] >= x0), rechts: 108, hover: xv => { const r = SPT.reduce((b, q) => Math.abs(q[0] - xv) < Math.abs(b[0] - xv) ? q : b); return [r[0], `<b>${new Date(r[0]).toLocaleDateString('de-DE')}</b><br>${an.map(([k, n]) => `${n}: ${fmt(r[I[k]], 3)} €`).join('<br>')}`]; }}));
+    const svg = c.panel('Städte, aktuell'), R = STAEDTE.slice().sort((a, b) => SP.staedte[a][2] - SP.staedte[b][2]), J = {e5: 0, e10: 1, diesel: 2}, vals = R.flatMap(k => an.map(([kk]) => SP.staedte[k][J[kk]])), lo = Math.min(...vals) - .02, hi = Math.max(...vals) + .02, W = 520, l = 100, x = v => l + (v - lo) / (hi - lo) * (W - l - 20), rh = 13.5;
+    svg.setAttribute('viewBox', `0 0 ${W} ${R.length * rh + 30}`); nice(lo, hi, 4).filter(v => v >= lo && v <= hi).forEach(v => { el('line', {x1: x(v), x2: x(v), y1: 0, y2: R.length * rh + 4, stroke: 'var(--grid)'}, svg); el('text', {x: x(v), y: R.length * rh + 20, 'text-anchor': 'middle'}, svg).textContent = fmt(v, 2) + ' €'; });
+    R.forEach((k, i) => { const y = 8 + i * rh, g = el('g', {}, svg); el('text', {x: l - 8, y: y + 4, 'text-anchor': 'end', style: 'font-size:11.5px;fill:var(--text2)'}, g).textContent = k; an.forEach(([kk, , f]) => el('circle', {cx: x(SP.staedte[k][J[kk]]), cy: y, r: 4, fill: f}, g)); el('rect', {x: 0, y: y - rh / 2, width: W, height: rh, fill: 'transparent'}, g); hover(g, () => `<b>${k}</b><br>${this.legende.map(([kk, n]) => `${n}: ${fmt(SP.staedte[k][J[kk]], 3)} €`).join('<br>')}`); }); },
+  daten: st => ({spalten: ['Datum', 'Super E5 (€/l)', 'Super E10 (€/l)', 'Diesel (€/l)'], zeilen: V.sprit_tag.filter(r => { const t = Date.parse(r[0]); return t >= (st.x0 ?? 0) && t <= (st.x1 ?? Infinity); })})});
+def({id: 'eauto-eu', kat: ['verkehr', 'europa'], frage: 'Wo in Europa werden die meisten E-Autos gekauft?', titel: 'Anteil von E-Autos an den Neuzulassungen',
+  satz: () => { const R = euRang('bev_neu'); return `${EUN[R[0][0]]} liegt vorn (${fmt(R[0][1][1], 0)} % der neuen Pkw), Deutschland bei ${fmt(letztesJahr('bev_neu', 'DE')[1], 0)} %.`; },
+  einheit: 'Anteil reiner Elektroautos an den neu zugelassenen Pkw, in %.', so: 'Jede Linie ist ein Land. Hervorgehoben sind Deutschland und die Länder mit den höchsten und niedrigsten Anteilen; die übrigen EU-Länder sind grau. Der Knick 2024 in Deutschland folgt dem Ende der Kaufprämie.', mehr: [91, 63], quelle: 'Eurostat (road_eqr_carpda)',
+  draw(c) { const R = euRang('bev_neu').map(r => r[0]), hl = ['DE', R[0], R[1], R[2], R.at(-1)], js = euJahre('bev_neu'), F_ = {DE: 'var(--s2)'}, pal = ['var(--s1)', 'var(--s3)', 'var(--s5)', 'var(--s7)']; let pi = 0; hl.forEach(g => { if (!F_[g]) F_[g] = pal[pi++]; });
+    linien(c.panel(), {W: 900, H: 340, x0: Date.UTC(js[0], 0, 1), x1: Date.UTC(js.at(-1), 0, 1), yMin: 0, serien: [...Object.keys(EUN).filter(g => !hl.includes(g)), ...hl].map(g => ({name: EUN[g], farbe: F_[g] || 'var(--grid)', breite: hl.includes(g) ? (g === 'DE' ? 2.8 : 1.8) : 1, label: hl.includes(g), pts: js.map(j => [Date.UTC(j, 0, 1), (EW_.bev_neu[g] || {})[j] ?? null]), fmt: v => fmt(v, 0) + ' %'})), einheit: '%', xTicks: jahrTicks(js[0], js.at(-1)).filter((_, i) => i % 2 === 0),
+      hover: xv => { const j = new Date(xv + 182 * 864e5).getUTCFullYear(); return [Date.UTC(j, 0, 1), `<b>${j}</b><br>${hl.map(g => `${EUN[g]}: ${fmt((EW_.bev_neu[g] || {})[j], 1)} %`).join('<br>')}`]; }}); },
+  daten: () => ({spalten: ['Land', ...euJahre('bev_neu')], zeilen: Object.keys(EUN).map(g => [EUN[g], ...euJahre('bev_neu').map(j => (EW_.bev_neu[g] || {})[j] ?? null)])})});
+def({id: 'solar-einkommen', kat: ['vorort'], frage: 'Hängen Solaranlagen am Einkommen?', titel: 'Solaranlagen und Einkommen je Kreis', legende: [['w', 'Westdeutschland', 'var(--s1)'], ['o', 'Ostdeutschland', 'var(--s2)']],
+  satz: () => { const P = Object.values(KR).filter(k => k.solar != null && k.eink != null), r = korrel(P.map(k => k.eink), P.map(k => k.solar)); return `Kreise mit höherem Einkommen haben im Schnitt mehr Solaranlagen je Einwohner (Korrelation r = ${fmt(r, 2)}). Der Zusammenhang ist ${Math.abs(r) < .3 ? 'schwach' : Math.abs(r) < .5 ? 'mittelstark' : 'stark'} – Dachflächen und ländliche Struktur zählen mindestens ebenso.`; },
+  einheit: 'Je Punkt ein Kreis. Solaranlagen je 1.000 Einwohner, Einkommen in € je Einwohner und Monat.', so: 'Jeder Punkt ist ein Kreis: rechts reichere, oben solarreichere Kreise. Die Linie zeigt den durchschnittlichen Zusammenhang. Großstädte liegen trotz hoher Einkommen unten – wenig eigene Dächer.', mehr: [64, 65, 71], quelle: 'Marktstammdatenregister, INKAR (BBSR)',
+  draw(c, st) { const svg = c.panel(), P = Object.values(KR).filter(k => k.solar != null && k.eink != null), W = 900, H = 380; svg.classList.add('fest'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const a = achsen(svg, {xT: nice(Math.min(...P.map(k => k.eink)), Math.max(...P.map(k => k.eink))), yT: nice(0, Math.max(...P.map(k => k.solar))), xLbl: 'Einkommen, € je Einwohner und Monat', yLbl: 'Solaranlagen je 1.000 Einw.', m: {l: 46, r: 20, t: 24, b: 36}});
+    const xs = P.map(k => k.eink), ys = P.map(k => k.solar), mx = mittel(xs), my = mittel(ys), b = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0) / xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+    P.forEach(k => { const o = k.ost ? 'o' : 'w'; if (st.aus.has(o)) return; const ci = el('circle', {cx: a.x(k.eink), cy: a.y(k.solar), r: 3.6, fill: o === 'o' ? 'var(--s2)' : 'var(--s1)', opacity: .75}, svg); hover(ci, () => `<b>${k.n}</b><br>Einkommen ${fmt(k.eink, 0)} €<br>Solaranlagen ${fmt(k.solar, 1)} je 1.000 Einw.`); });
+    const x0 = Math.min(...xs), x1 = Math.max(...xs); el('line', {x1: a.x(x0), x2: a.x(x1), y1: a.y(my + b * (x0 - mx)), y2: a.y(my + b * (x1 - mx)), stroke: 'var(--text2)', 'stroke-width': 1.6, 'stroke-dasharray': '5 4'}, svg); },
+  daten: () => ({spalten: ['Kreis', 'Bundesland', 'Einkommen (€/Einw./Monat)', 'Solaranlagen je 1.000 Einw.', 'Ost'], zeilen: Object.values(KR).map(k => [k.n, k.l, k.eink, k.solar, k.ost])})});
+const korrel = (A, B) => { const ma = mittel(A), mb = mittel(B); let s = 0, a = 0, b = 0; A.forEach((x, i) => { s += (x - ma) * (B[i] - mb); a += (x - ma) ** 2; b += (B[i] - mb) ** 2; }); return s / Math.sqrt(a * b); };
+def({id: 'wahl-wind', kat: ['vorort'], frage: 'Hängt das Wahlverhalten mit Windkraft vor Ort zusammen?', titel: 'Windkraft-Gemeinden im Vergleich zu ihren Nachbargemeinden', legende: [['afd', 'AfD', 'var(--s1)'], ['gruene', 'Grüne', 'var(--s3)']],
+  satz: () => `Kaum. Im selben Kreis unterscheiden sich die Stimmenanteile in Gemeinden mit Windrädern nur um wenige Zehntel Prozentpunkte – mal nach oben, mal nach unten, nie um mehr als ${fmt(Math.max(...Z.wald.map(w => Math.abs(w.b))), 1)} Punkte.`,
+  einheit: 'Unterschied im Stimmenanteil in Prozentpunkten, mit 95-%-Unsicherheitsbereich. Ausgefüllt: statistisch nachweisbar.', so: 'Verglichen werden Gemeinden im selben Landkreis – mit und ohne Windräder. Jede Zeile ist eine Wahl. Berührt der Strich die Null, ist kein Unterschied nachweisbar. Die beiden Parteien stehen stellvertretend für gegensätzliche Haltungen zur Windkraft.', mehr: [69, 70, 79], quelle: 'Bundeswahlleiterin, Wahlleitungen der Länder, GERDA (German Election Database), Marktstammdatenregister',
+  draw(c, st) { const svg = c.panel(), an = ['afd', 'gruene'].filter(p => !st.aus.has(p)); svg.classList.add('fest'); const W_ = Z.wald.filter(w => an.includes(w.p)), wahlen = [...new Set(Z.wald.map(w => w.wahl))].sort((a, b) => a.localeCompare(b, 'de')), lo = Math.min(-1, ...W_.map(w => w.b - 1.96 * w.se)), hi = Math.max(1, ...W_.map(w => w.b + 1.96 * w.se)), H = 14 + wahlen.length * 26, l = 290, x = v => l + (v - lo) / (hi - lo) * (900 - l - 30);
+    svg.setAttribute('viewBox', `0 0 900 ${H + 26}`); nice(lo, hi, 6).filter(v => v >= lo && v <= hi).forEach(v => { el('line', {x1: x(v), x2: x(v), y1: 4, y2: H, stroke: v === 0 ? 'var(--text2)' : 'var(--grid)'}, svg); el('text', {x: x(v), y: H + 16, 'text-anchor': 'middle'}, svg).textContent = (v > 0 ? '+' : '') + fmt(v, 1); });
+    wahlen.forEach((wa, i) => { const y0 = 14 + i * 26; el('text', {x: l - 10, y: y0 + 4, 'text-anchor': 'end', style: 'font-size:12.5px;fill:var(--text2)'}, svg).textContent = wa;
+      an.forEach((p, j) => { const w = Z.wald.find(q => q.wahl === wa && q.p === p); if (!w) return; const y = y0 + (an.length > 1 ? (j ? 4 : -4) : 0), f = p === 'afd' ? 'var(--s1)' : 'var(--s3)', sig = Math.abs(w.b) > 1.96 * w.se, g = el('g', {}, svg);
+        el('line', {x1: x(w.b - 1.96 * w.se), x2: x(w.b + 1.96 * w.se), y1: y, y2: y, stroke: f, 'stroke-width': 1.6, opacity: .7}, g); el('circle', {cx: x(w.b), cy: y, r: 4, fill: sig ? f : 'var(--surface)', stroke: f, 'stroke-width': 1.8}, g);
+        hover(g, () => `<b>${wa}</b><br>${p === 'afd' ? 'AfD' : 'Grüne'}: ${w.b > 0 ? '+' : ''}${fmt(w.b, 2)} Punkte (± ${fmt(1.96 * w.se, 2)})<br>${fmt(w.n, 0)} Gemeinden`); }); }); },
+  daten: st => ({spalten: ['Wahl', 'Partei', 'Unterschied (Prozentpunkte)', 'Standardfehler', 'Gemeinden'], zeilen: Z.wald.filter(w => !st.aus.has(w.p)).map(w => [w.wahl, w.p === 'afd' ? 'AfD' : 'Grüne', w.b, w.se, w.n])})});
+def({id: 'eu-oekostrom', kat: ['europa'], frage: 'Wie grün ist der Strom in Europa?', titel: 'Anteil erneuerbarer Energien am Strom', ausschnitt: 'eu',
+  satz: () => { const R = euRang('ee_strom'); return `Vorn liegen ${EUN[R[0][0]]} (${fmt(R[0][1][1], 0)} %) und ${EUN[R[1][0]]}, Schlusslicht ist ${EUN[R.at(-1)[0]]} (${fmt(R.at(-1)[1][1], 0)} %). Deutschland: ${fmt(letztesJahr('ee_strom', 'DE')[1], 0)} %, Platz ${R.findIndex(r => r[0] === 'DE') + 1} von ${R.length}.`; },
+  einheit: 'Anteil am Bruttostromverbrauch, in %. Alle Karten mit derselben Farbskala.', so: 'Vier Karten, vier Zeitpunkte, eine gemeinsame Farbskala – so wird sichtbar, wie Europa grüner geworden ist. Wasserkraft macht Österreich und Skandinavien seit Langem grün; Wind und Sonne haben seit 2010 vor allem im Westen und Süden aufgeholt.', mehr: [85, 84, 99], quelle: 'Eurostat (nrg_ind_ren); Grenzen © EuroGeographics',
+  draw(c, st) { c.raster(4); const js = euJahre('ee_strom'), w = [2010, 2015, 2020, js.at(-1)], gr = quantile(w.flatMap(j => Object.keys(EUN).map(g => (EW_.ee_strom[g] || {})[j])), 5), reg = st.land ? EUREG[st.land][1] : null;
+    w.forEach((j, i) => karte(c.panel(String(j)), {raum: 'eu', gr, legende: i === 0, wert: g => (EW_.ee_strom[g] || {})[j] ?? null, drin: reg ? g => reg.includes(g) : null, sel: st.sel, tip: (g, v) => `<b>${EUN[g] || g}</b><br>${j}: ${fW(v)} %`})); },
+  daten: st => ({spalten: ['Land', ...euJahre('ee_strom')], zeilen: Object.keys(EUN).filter(g => !st.land || EUREG[st.land][1].includes(g)).map(g => [EUN[g], ...euJahre('ee_strom').map(j => (EW_.ee_strom[g] || {})[j] ?? null)])})});
+const EUREG = {nord: ['Nordeuropa', ['DK', 'SE', 'FI', 'EE', 'LV', 'LT']], west: ['Westeuropa', ['BE', 'NL', 'LU', 'FR', 'IE']], mitte: ['Mitteleuropa', ['DE', 'AT', 'CZ', 'PL', 'SK', 'HU', 'SI']], sued: ['Südeuropa', ['ES', 'PT', 'IT', 'EL', 'MT', 'CY', 'HR']], suedost: ['Südosteuropa', ['RO', 'BG', 'HR', 'EL']]};
+def({id: 'anbindung', kat: ['europa', 'strom'], frage: 'Wie gut ist jedes Land ans europäische Netz angebunden?', titel: 'Leitungen zu den Nachbarn im Verhältnis zur Kraftwerksleistung',
+  satz: () => { const R = euRang('quote'); return `${EUN[R[0][0]]} könnte über seine Grenzleitungen rechnerisch ein Vielfaches seiner Kraftwerksleistung austauschen; Deutschland kommt auf ${fmt(letztesJahr('quote', 'DE')[1], 0)} %. Am schwächsten angebunden sind ${EUN[R.at(-1)[0]]} und ${EUN[R.at(-2)[0]]}.`; },
+  einheit: 'Thermische Kapazität der Grenzleitungen in % der installierten Kraftwerksleistung.', so: 'Kleine Länder in der Mitte Europas sind eng mit ihren Nachbarn verbunden, große und Randländer weniger. Die tatsächlich handelbare Kapazität ist kleiner als die thermische, weil Leitungen nie voll ausgelastet werden.', mehr: [102, 101, 103], quelle: 'OpenStreetMap/PyPSA-Eur (ODbL), Eurostat',
+  draw(c) { const R = euRang('quote'); balkenListe(c.panel(), R.map(([g, [, v]]) => ({name: EUN[g], wert: v, farbe: g === 'DE' ? 'var(--s2)' : 'var(--s1)', fett: g === 'DE', label: fmt(v, 0) + ' %'})), {rh: 21, links: 130}); },
+  daten: () => ({spalten: ['Land', 'Anbindung (%)'], zeilen: euRang('quote').map(([g, [, v]]) => [EUN[g], v])})});
+def({id: 'abhaengigkeit', kat: ['versorgung', 'europa'], frage: 'Wie abhängig ist Europa von Energieimporten?', titel: 'Importabhängigkeit bei Energie', ausschnitt: 'eu',
+  satz: () => { const R = euRang('abh'); return `Am stärksten auf Importe angewiesen ist ${EUN[R[0][0]]} (${fmt(R[0][1][1], 0)} %), am wenigsten ${EUN[R.at(-1)[0]]} (${fmt(R.at(-1)[1][1], 0)} %). Deutschland importiert ${fmt(letztesJahr('abh', 'DE')[1], 0)} % seiner Energie.`; },
+  einheit: 'Nettoimporte in % des Bruttoinlandsverbrauchs, jüngstes Jahr. Land anklicken.', so: 'Je dunkler, desto mehr Energie muss ein Land einführen. Wer eigene Kohle, Gas, Kernkraft oder viel Wasser- und Windkraft hat, ist unabhängiger. Werte über 100 % entstehen durch Lagerbildung oder Weiterverkauf.', mehr: [35, 89, 73], quelle: 'Eurostat (nrg_ind_id); Grenzen © EuroGeographics',
+  draw(c, st) { const svg = c.panel(), reg = st.land ? EUREG[st.land][1] : null; karte(svg, {raum: 'eu', wert: g => letztesJahr('abh', g)[1], drin: reg ? g => reg.includes(g) : null, sel: st.sel, tip: (g, v) => `<b>${EUN[g] || g}</b><br>${fW(v)} % importiert (${letztesJahr('abh', g)[0] || '–'})`, klick: g => { st.sel = st.sel === g ? null : g; c.neu(); }}); svg.style.maxWidth = '640px'; },
+  daten: st => ({spalten: ['Land', 'Jahr', 'Importabhängigkeit (%)'], zeilen: Object.keys(EUN).filter(g => !st.land || EUREG[st.land][1].includes(g)).map(g => [EUN[g], ...letztesJahr('abh', g)])})});
+def({id: 'rohstoffe', kat: ['versorgung', 'preise'], frage: 'Was kosten Öl, Gas und Kohle auf dem Weltmarkt?', titel: 'Rohstoffpreise seit 2019', zeitachse: true,
+  satz: () => `Rohöl (Brent) kostet ${fmt(V.brent.at(-1)[1], 0)} US-$ je Barrel, Erdgas am europäischen Großhandelsplatz ${fmt(V.ttf.at(-1)[1], 0)} €/MWh, Steinkohle ${fmt(V.kohle.at(-1)[1], 0)} US-$ je Tonne.`,
+  einheit: 'Wochenwerte, jede Grafik mit eigener Skala. Im Diagramm ziehen: Zeitraum wählen.', so: 'Drei Felder mit derselben Zeitachse. Erdgas reagierte 2022 am stärksten, weil Europa russische Lieferungen ersetzen musste. Öl und Kohle werden in Dollar gehandelt; der Wechselkurs wirkt mit.', mehr: [39, 36, 37], quelle: 'ICE, Yahoo Finance über den Dashboard-Abruf',
+  draw(c, st) { c.raster(3); const R = [['Rohöl (Brent)', V.brent, 'US-$', 'var(--q-oel)'], ['Erdgas (TTF)', V.ttf, '€/MWh', 'var(--q-gas)'], ['Steinkohle', V.kohle, 'US-$/t', 'var(--q-stein)']], x0 = st.x0 ?? Date.UTC(2019, 0, 1), x1 = st.x1 ?? Math.max(...R.map(r => Date.parse(r[1].at(-1)[0]))), tk = jahrTicks(new Date(x0).getUTCFullYear(), new Date(x1).getUTCFullYear()).filter((_, i, a) => a.length < 5 || i % 2 === 0);
+    R.forEach(([n, r, e, f]) => { const P = wochenPunkte(r); c.zeit(linien(c.panel(n), {W: 360, H: 230, x0, x1, yMin: 0, serien: [{name: n.split(' ')[0], farbe: f, labelFarbe: f === 'var(--q-oel)' ? 'var(--text2)' : f, pts: P, fmt: v => fmt(v, 0)}], einheit: e, xTicks: tk, rechts: 64, links: 40, hover: xv => { const p = naechster(P, xv); return p && [p[0], `<b>Woche ab ${new Date(p[0]).toLocaleDateString('de-DE')}</b><br>${fmt(p[1], 1)} ${e}`]; }})); }); },
+  daten: st => ({spalten: ['Woche', 'Brent (US-$/Barrel)', 'TTF (€/MWh)', 'Kohle (US-$/t)'], zeilen: V.ttf.filter(([d]) => Date.parse(d) >= (st.x0 ?? 0) && Date.parse(d) <= (st.x1 ?? Infinity)).map(([d, t]) => [d, (V.brent.find(r => r[0] === d) || [])[1] ?? null, t, (V.kohle.find(r => r[0] === d) || [])[1] ?? null])})});
+
+
+// ═════════ Netz, live ═════════
+const NZ = X.netz, ZO = X.zonen, zT = i => (ZO.t0 + i * 3600) * 1000;
+const L2ISO = {Austria: 'AT', Belgium: 'BE', 'Czech Republic': 'CZ', Denmark: 'DK', France: 'FR', Luxembourg: 'LU', Netherlands: 'NL', Norway: 'NO', Poland: 'PL', Sweden: 'SE', Switzerland: 'CH'};
+const ISO2N = {AT: 'Österreich', BE: 'Belgien', CZ: 'Tschechien', DK: 'Dänemark', FR: 'Frankreich', LU: 'Luxemburg', NL: 'Niederlande', NO: 'Norwegen', PL: 'Polen', SE: 'Schweden', CH: 'Schweiz', DE: 'Deutschland', SI: 'Slowenien', HU: 'Ungarn', IT: 'Italien (Nord)'};
+const flussZu = ms => { const i = Math.round((ms / 1000 - HD.t0) / 3600); return i >= 0 && i < Hn ? HL.map(l => [L2ISO[l], HD.laender[l][i]]).filter(x => x[0] && x[1] != null) : []; };
+const zLetzt = (() => { for (let i = ZO.n - 1; i >= 0; i--) if (ZO.preise.DE[i] != null && flussZu(zT(i)).length) return i; return ZO.n - 1; })();
+const GRENZE = (() => { const ctx = document.createElement('canvas').getContext('2d'), p = new Path2D(X.eu.geo.d.DE), de = NZ.mitte.DE, o = {};
+  Object.entries(NZ.mitte).forEach(([n, m]) => { if (n === 'DE') return; let t = .25; for (; t < 1; t += .01) if (!ctx.isPointInPath(p, de[0] + (m[0] - de[0]) * t, de[1] + (m[1] - de[1]) * t)) break; o[n] = [de[0] + (m[0] - de[0]) * t, de[1] + (m[1] - de[1]) * t]; }); return o; })();
+const alleZP = Object.values(ZO.preise).flat().filter(v => v != null), grZP = quantile(alleZP, 5);
+def({id: 'netz-live', kat: ['start', 'netz', 'europa', 'strom'], frage: 'Wo fließt der Strom gerade hin?', titel: 'Strompreise und Stromflüsse in Europa',
+  satz: st => { const i = st.h ?? zLetzt, P = Object.entries(ZO.preise).filter(([l, v]) => v[i] != null && l !== 'LU').sort((a, b) => b[1][i] - a[1][i]), F = flussZu(zT(i)), n = F.reduce((s, f) => s + f[1], 0), gr = F.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+    return `${zeitFmt(zT(i))} Uhr: Am teuersten war Strom in ${ISO2N[P[0][0]]} (${fmt(P[0][1][i], 0)} €/MWh), am günstigsten in ${ISO2N[P.at(-1)[0]]} (${fmt(P.at(-1)[1][i], 0)} €/MWh). Deutschland ${n > 0 ? 'importierte' : 'exportierte'} netto ${fmt(Math.abs(n), 1)} GW${gr ? `, am meisten ${gr[1] > 0 ? 'aus' : 'nach'} ${ISO2N[gr[0]]} (${fmt(Math.abs(gr[1]), 1)} GW)` : ''}.`; },
+  einheit: 'Börsenpreis je Land in €/MWh (Stundenmittel), Pfeile: gemessene Stromflüsse an den deutschen Grenzen in GW. Linien: Höchstspannungsnetz.', legende: [['imp', 'Import nach Deutschland', 'var(--s2)'], ['exp', 'Export', 'var(--s1)']], legNurText: true,
+  so: 'Je dunkler ein Land, desto teurer war Strom dort in dieser Stunde. Strom fließt meist vom günstigen ins teure Land – solange die Leitungen reichen. Mit dem Regler lassen sich die letzten Tage Stunde für Stunde durchgehen. Im Dashboard aktualisiert sich die Karte mit jedem Datenabruf.', mehr: [101, 104, 102], quelle: 'Energy-Charts (Fraunhofer ISE): Day-Ahead-Preise und physikalische Flüsse; Netz: OpenStreetMap/PyPSA-Eur (ODbL); Grenzen © EuroGeographics',
+  steuer(box, st, neu) { st.h ??= zLetzt; box.innerHTML = `<span>Zeitpunkt</span><input type="range" min="0" max="${ZO.n - 1}" value="${st.h}"><b class="zp"></b><button class="lk">jetzt</button>`;
+    const r = box.querySelector('input'), z = box.querySelector('.zp'), setz = () => { z.textContent = zeitFmt(zT(st.h)) + ' Uhr'; }; setz();
+    r.oninput = () => { st.h = +r.value; setz(); neu(); }; box.querySelector('button').onclick = () => { st.h = zLetzt; r.value = zLetzt; setz(); neu(); }; },
+  draw(c, st) { const i = st.h ?? zLetzt, svg = c.panel(), S5 = SEQ5(), preis = g => (ZO.preise[g] || [])[i] ?? null;
+    karte(svg, {raum: 'eu', gr: grZP, wert: g => preis(g), sel: st.sel, legende: true, tip: (g, v) => `<b>${EUN[g] || ISO2N[g] || g}</b><br>${v == null ? 'kein Börsenpreis in den Daten' : fmt(v, 0) + ' €/MWh'}`, klick: g => { st.sel = st.sel === g ? null : g; c.neu(); }});
+    const vb = svg.getAttribute('viewBox').split(' ').map(Number), g = el('g', {'pointer-events': 'none'}, svg);
+    [['220', .35, .55], ['380', .6, .6], ['DC', .6, .8]].forEach(([k, w, op]) => { if (NZ.eu[k]) el('path', {d: NZ.eu[k], fill: 'none', stroke: k === 'DC' ? 'var(--s4)' : 'var(--text2)', 'stroke-width': w, opacity: op, 'stroke-dasharray': k === 'DC' ? '2 1.5' : null}, g); });
+    const defs = el('defs', {}, svg); [['imp', 'var(--s2)'], ['exp', 'var(--s1)']].forEach(([id, f]) => { const mk = el('marker', {id: 'pf-' + id, viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 3.2, markerHeight: 3.2, orient: 'auto-start-reverse'}, defs); el('path', {d: 'M0,0L10,5L0,10z', fill: f}, mk); });
+    flussZu(zT(i)).forEach(([n, gw]) => { const b = GRENZE[n], m = NZ.mitte[n], de = NZ.mitte.DE; if (!b || !m || Math.abs(gw) < .05) return; const L_ = Math.hypot(m[0] - de[0], m[1] - de[1]), ux = (m[0] - de[0]) / L_, uy = (m[1] - de[1]) / L_, h = 13, imp = gw > 0, a = [b[0] - ux * h, b[1] - uy * h], e = [b[0] + ux * h, b[1] + uy * h], [p0, p1] = imp ? [e, a] : [a, e], f = imp ? 'var(--s2)' : 'var(--s1)';
+      el('line', {x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: 'var(--surface)', 'stroke-width': 3.6 + Math.sqrt(Math.abs(gw)) * 2, 'stroke-linecap': 'round'}, g);
+      el('line', {x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: f, 'stroke-width': 1.6 + Math.sqrt(Math.abs(gw)) * 1.6, 'marker-end': `url(#pf-${imp ? 'imp' : 'exp'})`}, g);
+      const t = el('text', {x: e[0] + ux * 4, y: e[1] + uy * 4 + 3, 'text-anchor': ux < -.3 ? 'end' : ux > .3 ? 'start' : 'middle', style: `font-size:8.5px;font-weight:700;fill:${f};paint-order:stroke;stroke:var(--surface);stroke-width:2.4px`}, g); t.textContent = fmt(Math.abs(gw), 1); });
+    Object.entries(ZO.preise).forEach(([l, v]) => { const m = NZ.mitte[l]; if (!m || v[i] == null || l === 'LU') return; el('text', {x: m[0], y: m[1] + 3, 'text-anchor': 'middle', style: `font-size:8.5px;font-weight:600;fill:var(--text);paint-order:stroke;stroke:var(--surface);stroke-width:2.6px`}, g).textContent = fmt(v[i], 0); });
+    svg.style.maxWidth = '640px'; },
+  daten: st => ({spalten: ['Zeit (UTC)', ...Object.keys(ZO.preise).map(l => `Preis ${l} (€/MWh)`), ...HL.map(l => `Fluss ${L2ISO[l]} (GW, + = Import)`)], zeilen: [...Array(ZO.n).keys()].map(i => { const F = Object.fromEntries(flussZu(zT(i))); return [new Date(zT(i)).toISOString().slice(0, 16), ...Object.keys(ZO.preise).map(l => ZO.preise[l][i]), ...HL.map(l => F[L2ISO[l]] ?? null)]; })})});
+delete S.nordsued;
+def({id: 'netz-de', kat: ['netz', 'strom', 'vorort'], frage: 'Warum kommt der Windstrom nicht in den Süden?', titel: 'Höchstspannungsnetz und Windparks in Deutschland', legende: [['wind', 'Windparks', 'var(--q-wind)'], ['380', 'Leitungen 380 kV', 'var(--text)'], ['220', '220 kV', 'var(--text3)'], ['DC', 'Gleichstrom', 'var(--s4)']],
+  satz: () => `Nördlich der Linie Kassel–Leipzig stehen ${fmt(windNord, 0)} % der Windleistung, dort leben aber nur ${fmt(Z.nord_ew, 0)} % der Menschen. Über diese Linie führen ${SN.n} Höchstspannungsleitungen mit zusammen ${fmt(SN.kap / 1000, 0)} GW thermischer Kapazität – sicher nutzbar ist davon nur ein Teil.`,
+  einheit: 'Kreise: Windparks, Fläche nach Leistung. Gestrichelte Linie: 51° Nord. Legende anklicken blendet Ebenen aus.', so: 'Der Strom muss vom windreichen Norden zu den Verbrauchern im Süden. Wo die Leitungen nicht reichen, drosseln Netzbetreiber Windparks im Norden und fahren Kraftwerke im Süden hoch. Diskutiert werden schnellerer Netzausbau (etwa die Gleichstromtrasse SuedLink) und mehrere Preiszonen.', mehr: [105, 101, 107], quelle: 'Marktstammdatenregister, OpenStreetMap/PyPSA-Eur (ODbL), Gemeindeverzeichnis; Grenzen © GeoBasis-DE/BKG',
+  draw(c, st) { const svg = c.panel(); svg.setAttribute('viewBox', '0 0 420 557'); svg.style.maxWidth = '540px'; svg.classList.add('zu');
+    el('path', {d: NZ.laender, fill: 'var(--bg)', stroke: 'var(--border)', 'stroke-width': .7}, svg);
+    if (!st.aus.has('wind')) NZ.parks.forEach(([x, y, mw]) => { const ci = el('circle', {cx: x, cy: y, r: Math.max(.7, Math.sqrt(mw) * .26), fill: 'var(--q-wind)', opacity: .42}, svg); if (mw > 150) hover(ci, () => `Windpark-Gebiet: ${fmt(mw, 0)} MW`); });
+    [['220', 'var(--text3)', .7], ['380', 'var(--text)', 1.1], ['DC', 'var(--s4)', 1.3]].forEach(([k, f, w]) => { if (!st.aus.has(k) && NZ.de[k]) el('path', {d: NZ.de[k], fill: 'none', stroke: f, 'stroke-width': w, 'stroke-dasharray': k === 'DC' ? '4 2.5' : null, opacity: k === '220' ? .8 : .9}, svg); });
+    const y = SN.y; el('line', {x1: 0, x2: 420, y1: y, y2: y, stroke: 'var(--s8)', 'stroke-width': 1.2, 'stroke-dasharray': '5 4'}, svg);
+    el('text', {x: 4, y: y - 6, style: 'font-size:11px;font-weight:700;fill:var(--text);paint-order:stroke;stroke:var(--surface);stroke-width:3px'}, svg).textContent = `Norden: ${fmt(windNord, 0)} % des Winds, ${fmt(Z.nord_ew, 0)} % der Menschen`;
+    el('text', {x: 4, y: y + 15, style: 'font-size:11px;font-weight:700;fill:var(--text);paint-order:stroke;stroke:var(--surface);stroke-width:3px'}, svg).textContent = `Süden: ${fmt(100 - windNord, 0)} % des Winds, ${fmt(100 - Z.nord_ew, 0)} % der Menschen`; },
+  daten: () => ({spalten: ['Größe', 'Norden (%)', 'Süden (%)'], zeilen: [['Windleistung', windNord, 100 - windNord], ['Einwohner', Z.nord_ew, 100 - Z.nord_ew], ['Leitungskapazität über 51° Nord (GW)', SN.kap / 1000, null]]})});
+const LANDN = {...EUN, CH: 'Schweiz', NO: 'Norwegen', GB: 'Großbritannien', GR: 'Griechenland', UA: 'Ukraine', RS: 'Serbien', BA: 'Bosnien-Herz.', MD: 'Moldau', AL: 'Albanien', MK: 'Nordmazedonien', ME: 'Montenegro', XK: 'Kosovo'};
+def({id: 'grenzen', kat: ['netz', 'europa'], frage: 'Wo sind die stärksten Leitungen zwischen den Ländern?', titel: 'Die stärksten Grenzverbindungen Europas',
+  satz: () => `Die stärkste Verbindung verläuft zwischen ${LANDN[NZ.grenz[0][0]]} und ${LANDN[NZ.grenz[0][1]]} (${fmt(NZ.grenz[0][2] / 1000, 0)} GW). ${NZ.grenz.slice(0, 15).filter(g => g.includes('DE')).length} der 15 stärksten Verbindungen führen nach Deutschland.`,
+  einheit: 'Summe der thermischen Übertragungsfähigkeit aller Leitungen zwischen zwei Ländern, GW.', so: 'Deutschland liegt in der Mitte des europäischen Netzes und hat mit elf Ländern direkte Leitungen. Die Verbindung zur Schweiz ist ein Erbe der Pumpspeicher in den Alpen.', mehr: [103, 101, 102], quelle: 'OpenStreetMap/PyPSA-Eur (ODbL)',
+  draw(c) { balkenListe(c.panel(), NZ.grenz.slice(0, 15).map(([a, b, v]) => ({name: `${LANDN[a] || a} – ${LANDN[b] || b}`, wert: v / 1000, farbe: a === 'DE' || b === 'DE' ? 'var(--s2)' : 'var(--s1)', fett: a === 'DE' || b === 'DE', label: fmt(v / 1000, 1) + ' GW'})), {links: 210, rh: 23}); },
+  daten: () => ({spalten: ['Land A', 'Land B', 'Kapazität (GW)'], zeilen: NZ.grenz.map(([a, b, v]) => [LANDN[a] || a, LANDN[b] || b, v / 1000])})});
+const HG = ['Enercon', 'Vestas', 'Nordex', 'Siemens Gamesa', 'Senvion (REpower)', 'GE', 'Vensys/Goldwind'];
+def({id: 'hersteller', kat: ['netz', 'versorgung'], frage: 'Wer baut Deutschlands Windräder?', titel: 'Neue Windleistung nach Hersteller', zeitraum: [['ant', 'Anteil'], ['gw', 'Gigawatt']], legende: [...HG.map((n, i) => [n, n.replace(' (REpower)', ''), `var(--s${i + 1})`]), ['übrige', 'übrige', 'var(--ref)']],
+  satz: () => { const g = NZ.hersteller.gesamt, s = Object.values(g).reduce((a, b) => a + b); return `Enercon aus Aurich hat ${fmt(g.Enercon / s * 100, 0)} % der heute laufenden Windleistung gebaut, Vestas aus Dänemark ${fmt(g.Vestas / s * 100, 0)} %. Chinesische Hersteller spielen bisher kaum eine Rolle (${fmt(g['Vensys/Goldwind'] / s * 100, 1)} %).`; },
+  einheit: 'Windräder in Betrieb nach Inbetriebnahmejahr. Frühe Jahre unvollständig, weil stillgelegte Anlagen fehlen.', so: 'Jeder Balken ist ein Baujahr, aufgeteilt nach Hersteller. Europa ist bei Windrädern weitgehend unabhängig – anders als bei Solarmodulen, die überwiegend aus China kommen.', mehr: [110, 111, 112], quelle: 'Marktstammdatenregister (Bundesnetzagentur)',
+  draw(c, st) { const H_ = NZ.hersteller, J = H_.jahre.filter(j => j <= 2025), ser = [...HG.map(n => [n, J.map(j => H_.mw[n][H_.jahre.indexOf(j)] || 0)]), ['übrige', J.map(j => H_.namen.filter(n => !HG.includes(n)).reduce((s, n) => s + (H_.mw[n][H_.jahre.indexOf(j)] || 0), 0))]].filter(([n]) => !st.aus.has(n)), F_ = Object.fromEntries(this.legende.map(l => [l[0], l[2]]));
+    const svg = c.panel(), cw = svg.parentElement.clientWidth, W = Math.max(320, Math.min(900, cw || 900)), H = 300; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); const tot = J.map((_, i) => ser.reduce((s, [, v]) => s + v[i], 0)), gw = st.zr === 'gw';
+    const a = achsen(svg, {xT: [J[0] - .5, J.at(-1) + .5], yT: gw ? nice(0, Math.max(...tot) / 1000) : [0, 25, 50, 75, 100], xTicks: J.filter(j => j % 5 === 0), xFmt: v => v, yLbl: gw ? 'GW' : '%', m: {l: 36, r: 8, t: 24, b: 26}}), bw = a.x(1) - a.x(0);
+    J.forEach((j, i) => { let y0 = 0; const g = el('g', {}, svg); ser.forEach(([n, v]) => { const w = gw ? v[i] / 1000 : v[i] / (tot[i] || 1) * 100; if (w <= 0) return; el('rect', {x: a.x(j) - bw * .4, y: a.y(y0 + w), width: bw * .8, height: Math.max(0, a.y(y0) - a.y(y0 + w) - .8), fill: F_[n]}, g); y0 += w; });
+      el('rect', {x: a.x(j) - bw / 2, y: 0, width: bw, height: H, fill: 'transparent'}, g); hover(g, () => `<b>${j}</b> · ${fmt(tot[i] / 1000, 1)} GW<br>${ser.filter(([, v]) => v[i] > 0).sort((p, q) => q[1][i] - p[1][i]).map(([n, v]) => `${n}: ${fmt(v[i] / tot[i] * 100, 0)} %`).join('<br>')}`); }); },
+  daten: st => { const H_ = NZ.hersteller; return {spalten: ['Jahr', ...H_.namen.map(n => n + ' (MW)')], zeilen: H_.jahre.map((j, i) => [j, ...H_.namen.map(n => H_.mw[n][i])])}; }});
+def({id: 'speicher', kat: ['netz', 'strom'], frage: 'Wie viele Batteriespeicher gibt es?', titel: 'Neue Großspeicher je Jahr',
+  satz: () => { const S_ = NZ.speicher, g = NZ.speicher_gross, js = Object.keys(g).sort(), l = js.at(-1); return `In Deutschland stehen ${fmt(S_[0][1] / 1e6, 1)} Millionen Heimspeicher, aber nur ${fmt(S_[3][1], 0)} Großspeicher über 10 MW. ${l} gingen bisher ${fmt(g[l], 0)} MW neue Großspeicher ans Netz – ${fmt(g[l] / g[js.at(-2)], 1)}-mal so viel wie im Vorjahr.`; },
+  einheit: 'Neu in Betrieb genommene Batteriespeicher ab 10 MW, Megawatt je Jahr; laufendes Jahr bis heute.', so: 'Heimspeicher machen Haushalte unabhängiger, entlasten das Netz aber kaum. Große Speicher am Netz können Spitzen glätten und Überschüsse aufnehmen – ihr Ausbau beschleunigt sich gerade stark.', mehr: [113, 21, 65], quelle: 'Marktstammdatenregister (Bundesnetzagentur)',
+  draw(c) { const g = NZ.speicher_gross, js = Object.keys(g).map(Number).sort(), alle = []; for (let j = js[0]; j <= js.at(-1); j++) alle.push(j);
+    balkenListe(c.panel(), alle.map(j => ({name: String(j) + (j === js.at(-1) ? ' (bis heute)' : ''), wert: g[j] || 0, farbe: j === js.at(-1) ? 'var(--s2)' : 'var(--s1)', fett: j === js.at(-1), label: fmt(g[j] || 0, 0) + ' MW'})), {links: 120, rh: 22}); },
+  daten: () => ({spalten: ['Jahr', 'Neue Großspeicher (MW)'], zeilen: Object.entries(NZ.speicher_gross)})});
+
+// ═════════ Vergleich ═════════
+const VGL_DE = Object.keys(DV).filter(k => DV[k][2] !== 'Wahl' && k !== 'ost'), VGL_EU = Object.keys(EV);
+const kreisSuche = n => { const q = norm(n); return Object.keys(KR).find(k => norm(KR[k].n) === q) || Object.keys(KR).find(k => norm(KR[k].n).startsWith(q)); };
+const landSuche = n => { const q = norm(n); return Object.keys(EUN).find(k => norm(EUN[k]) === q) || Object.keys(EUN).find(k => norm(EUN[k]).startsWith(q)); };
+const rName = (raum, k) => raum === 'de' ? (KR[k] ? KR[k].n + (KR[k].stadt ? ', Stadt' : '') : k) : EUN[k] || k;
+const rWert = (raum, k, v) => raum === 'de' ? (KR[k] ? KR[k][v] : null) : letztesJahr(v, k)[1];
+const VF = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s5)'];
+function raumSteuer(box, st, neu, extra) { box.innerHTML = `<span><button class="lk ${st.raum === 'de' ? 'an' : ''}" data-r="de">Kreise in Deutschland</button> · <button class="lk ${st.raum === 'eu' ? 'an' : ''}" data-r="eu">Länder der EU</button></span><span class="ex"></span>`;
+  box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { st.raum = b.dataset.r; st.wahl = null; raumSteuer(box, st, neu, extra); neu(); }); extra(box.querySelector('.ex')); }
+def({id: 'vgl-regionen', kat: ['vergleich'], frage: 'Wie steht meine Region im Vergleich da?', titel: 'Regionen im Vergleich',
+  satz: st => { const W_ = st.wahl || []; return W_.length ? `Verglichen werden ${W_.map(k => rName(st.raum, k)).join(', ')}. Jeder Punkt zeigt die Lage unter allen ${st.raum === 'de' ? '400 Kreisen' : '27 EU-Ländern'}: links wenig, rechts viel.` : 'Bis zu vier Regionen wählen.'; },
+  einheit: 'Je Zeile eine Kennzahl; graue Punkte: alle Regionen, farbig: Auswahl. Rechts die Werte.', so: 'Die Kennzahlen haben verschiedene Einheiten. Damit sie in eine Grafik passen, zeigt die Position den Rang: ganz rechts heißt „mehr als alle anderen“. Die tatsächlichen Werte stehen rechts daneben.', mehr: [28, 97, 98], quelle: 'Marktstammdatenregister, KBA, Zensus 2022, INKAR (BBSR) bzw. Eurostat',
+  steuer(box, st, neu) { st.raum ??= 'de'; const def_ = () => st.raum === 'de' ? ['Berlin', 'München', 'Nordfriesland'].map(kreisSuche).filter(Boolean) : ['DE', 'FR', 'PL'];
+    raumSteuer(box, st, neu, ex => { st.wahl ??= def_(); const dl = 'dl-vgl-' + st.raum; ex.innerHTML = `${st.wahl.map((k, i) => `<span class="chip" data-i="${i}" title="entfernen" style="border-color:${VF[i]}">${rName(st.raum, k)} ×</span>`).join(' ')} ${st.wahl.length < 4 ? `<input type="text" list="${dl}" placeholder="+ ${st.raum === 'de' ? 'Kreis' : 'Land'} hinzufügen"><datalist id="${dl}">${(st.raum === 'de' ? Object.values(KR).map(k => k.n) : Object.values(EUN)).map(n => `<option value="${n}">`).join('')}</datalist>` : ''}`;
+      ex.querySelectorAll('.chip').forEach(c => c.onclick = () => { st.wahl.splice(+c.dataset.i, 1); raumSteuer(box, st, neu, arguments.callee); neu(); });
+      const inp = ex.querySelector('input'); if (inp) inp.onchange = () => { const k = st.raum === 'de' ? kreisSuche(inp.value) : landSuche(inp.value); if (k && !st.wahl.includes(k)) { st.wahl.push(k); raumSteuer(box, st, neu, null); neu(); } }; }); },
+  draw(c, st) { const raum = st.raum || 'de', W_ = st.wahl || [], V_ = raum === 'de' ? VGL_DE : VGL_EU, VS = raum === 'de' ? DV : EV, R = raum === 'de' ? Object.keys(KR) : Object.keys(EUN), svg = c.panel();
+    const cw = svg.parentElement.clientWidth || 900, W = Math.max(560, Math.min(900, cw)), rh = 25, l = 210, sw = W - l - W_.length * 78 - 20, H = V_.length * rh + 30; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.classList.add('fest');
+    W_.forEach((k, i) => el('text', {x: l + sw + 20 + i * 78 + 70, y: 12, 'text-anchor': 'end', style: `font-size:11px;font-weight:700;fill:${VF[i]}`}, svg).textContent = rName(raum, k).replace(', Stadt', '').slice(0, 11));
+    V_.forEach((v, r) => { const y = 30 + r * rh, werte = R.map(k => rWert(raum, k, v)).filter(x => x != null).sort((a, b) => a - b); if (!werte.length) return; const pos = w => werte.filter(x => x < w).length / Math.max(1, werte.length - 1);
+      el('text', {x: l - 10, y: y + 4, 'text-anchor': 'end', style: 'font-size:12.5px;fill:var(--text)'}, svg).textContent = VS[v][0];
+      el('line', {x1: l, x2: l + sw, y1: y, y2: y, stroke: 'var(--grid)'}, svg); werte.forEach(w => el('circle', {cx: l + pos(w) * sw, cy: y, r: raum === 'de' ? 1.6 : 2.6, fill: 'var(--text3)', opacity: raum === 'de' ? .25 : .45}, svg));
+      W_.forEach((k, i) => { const w = rWert(raum, k, v); if (w == null) return; const ci = el('circle', {cx: l + pos(w) * sw, cy: y, r: 5.5, fill: VF[i], stroke: 'var(--surface)', 'stroke-width': 1.5}, svg); hover(ci, () => `<b>${rName(raum, k)}</b><br>${VS[v][0]}: ${fW(w)} ${VS[v][1]}<br>mehr als ${fmt(pos(w) * 100, 0)} % der Regionen`);
+        el('text', {x: l + sw + 20 + i * 78 + 70, y: y + 4, 'text-anchor': 'end', style: `font-size:12px;fill:var(--text2)`}, svg).textContent = fW(w); }); });
+    el('text', {x: l, y: 12, class: 'lbl'}, svg).textContent = '← weniger'; el('text', {x: l + sw, y: 12, class: 'lbl', 'text-anchor': 'end'}, svg).textContent = 'mehr →'; },
+  daten: st => { const raum = st.raum || 'de', W_ = st.wahl || [], V_ = raum === 'de' ? VGL_DE : VGL_EU, VS = raum === 'de' ? DV : EV, R = raum === 'de' ? Object.keys(KR) : Object.keys(EUN);
+    return {spalten: ['Kennzahl', 'Einheit', ...W_.map(k => rName(raum, k)), 'Median aller Regionen'], zeilen: V_.map(v => { const w = R.map(k => rWert(raum, k, v)).filter(x => x != null).sort((a, b) => a - b); return [VS[v][0], VS[v][1], ...W_.map(k => rWert(raum, k, v)), w[Math.floor(w.length / 2)]]; })}; }});
+def({id: 'vgl-kennzahlen', kat: ['vergleich'], frage: 'Hängt das eine mit dem anderen zusammen?', titel: 'Zwei Kennzahlen im Vergleich',
+  satz: st => { const raum = st.raum || 'de', a = st.a || (raum === 'de' ? 'wind' : 'ee_strom'), b = st.b || (raum === 'de' ? 'eink' : 'netc'), VS = raum === 'de' ? DV : EV, R = raum === 'de' ? Object.keys(KR) : Object.keys(EUN), P = R.map(k => [rWert(raum, k, a), rWert(raum, k, b)]).filter(p => p[0] != null && p[1] != null), r = korrel(P.map(p => p[0]), P.map(p => p[1]));
+    return `Zwischen ${VS[a][0]} und ${VS[b][0]} besteht ${Math.abs(r) < .1 ? 'praktisch kein' : Math.abs(r) < .3 ? 'ein schwacher' : Math.abs(r) < .5 ? 'ein mittlerer' : 'ein starker'} ${r > 0 ? 'positiver' : 'negativer'} Zusammenhang (r = ${fmt(r, 2)}, ${P.length} ${raum === 'de' ? 'Kreise' : 'Länder'}). Ein Zusammenhang ist keine Ursache.`; },
+  einheit: 'Zwei Karten mit je eigener Farbskala (fünf gleich große Gruppen). Region anklicken markiert sie in beiden Karten.', so: 'Links die eine, rechts die andere Kennzahl. Ähnliche Muster deuten auf einen Zusammenhang hin, die Korrelation r misst ihn: 0 heißt keiner, 1 oder −1 ein perfekter. Für Kontrollvariablen und Regression gibt es die Werkstatt.', mehr: [67, 97, 98], quelle: 'Marktstammdatenregister, KBA, Zensus 2022, INKAR (BBSR), Wahlergebnisse bzw. Eurostat',
+  steuer(box, st, neu) { st.raum ??= 'de'; raumSteuer(box, st, neu, ex => { const VS = st.raum === 'de' ? DV : EV; if (!VS[st.a]) st.a = st.raum === 'de' ? 'wind' : 'ee_strom'; if (!VS[st.b]) st.b = st.raum === 'de' ? 'eink' : 'netc';
+      const opt = (sel, ohneWahl) => [...new Set(Object.values(VS).map(v => v[2]))].filter(g => !(ohneWahl && g === 'Wahl')).map(g => `<optgroup label="${g}">${Object.keys(VS).filter(k => VS[k][2] === g && k !== 'ost').map(k => `<option value="${k}"${k === sel ? ' selected' : ''}>${VS[k][0]}</option>`).join('')}</optgroup>`).join('');
+      ex.innerHTML = `<select data-k="a">${opt(st.a, true)}</select> und <select data-k="b">${opt(st.b, false)}</select>`; ex.querySelectorAll('select').forEach(s => s.onchange = () => { st[s.dataset.k] = s.value; neu(); }); }); },
+  draw(c, st) { c.raster(2); const raum = st.raum || 'de', VS = raum === 'de' ? DV : EV; [st.a, st.b].forEach(v => { const svg = c.panel(VS[v][0] + ' (' + VS[v][1] + ')'); karte(svg, {raum, wert: k => rWert(raum, k, v), sel: st.sel, tip: (k, w) => `<b>${rName(raum, k)}</b><br>${VS[st.a][0]}: ${fW(rWert(raum, k, st.a))}<br>${VS[st.b][0]}: ${fW(rWert(raum, k, st.b))}`, klick: k => { st.sel = st.sel === k ? null : k; c.neu(); }}); }); },
+  daten: st => { const raum = st.raum || 'de', VS = raum === 'de' ? DV : EV, R = raum === 'de' ? Object.keys(KR) : Object.keys(EUN); return {spalten: [raum === 'de' ? 'Kreis' : 'Land', `${VS[st.a][0]} (${VS[st.a][1]})`, `${VS[st.b][0]} (${VS[st.b][1]})`], zeilen: R.map(k => [rName(raum, k), rWert(raum, k, st.a), rWert(raum, k, st.b)])}; }});
+const VGL_ZEIT = VGL_EU.filter(v => euJahre(v).length > 4);
+def({id: 'vgl-zeit', kat: ['vergleich', 'europa'], frage: 'Wie haben sich die Länder entwickelt?', titel: 'EU-Länder im Zeitverlauf',
+  satz: st => { const v = st.v || 'ee_strom', L_ = st.laender || ['DE', 'FR', 'PL', 'ES', 'SE'], js = euJahre(v), j = js.at(-1), R = L_.map(g => [g, (EW_[v][g] || {})[j]]).filter(r => r[1] != null).sort((a, b) => b[1] - a[1]); return R.length ? `${EV[v][0]} ${j}: ${R.map(([g, w]) => `${EUN[g]} ${fW(w)}`).join(', ')} ${EV[v][1]}.` : ''; },
+  einheit: 'Jahreswerte. Graue Linien: übrige EU-Länder.', so: 'Bis zu fünf Länder hervorheben, die übrigen bleiben als graue Linien im Hintergrund. So sieht man, ob ein Land vorn, in der Mitte oder hinten liegt – und wie schnell es sich bewegt.', mehr: [84, 85, 90], quelle: 'Eurostat',
+  steuer(box, st, neu) { st.v ??= 'ee_strom'; st.laender ??= ['DE', 'FR', 'PL', 'ES', 'SE']; const mal = () => { box.innerHTML = `<select>${VGL_ZEIT.map(v => `<option value="${v}"${v === st.v ? ' selected' : ''}>${EV[v][0]}</option>`).join('')}</select> ${st.laender.map((g, i) => `<span class="chip" data-i="${i}" title="entfernen">${EUN[g]} ×</span>`).join(' ')} ${st.laender.length < 5 ? `<input type="text" list="dl-vgl-zeit" placeholder="+ Land"><datalist id="dl-vgl-zeit">${Object.values(EUN).map(n => `<option value="${n}">`).join('')}</datalist>` : ''}`;
+      box.querySelector('select').onchange = e => { st.v = e.target.value; neu(); }; box.querySelectorAll('.chip').forEach(c => c.onclick = () => { st.laender.splice(+c.dataset.i, 1); mal(); neu(); });
+      const inp = box.querySelector('input'); if (inp) inp.onchange = () => { const k = landSuche(inp.value); if (k && !st.laender.includes(k)) { st.laender.push(k); mal(); neu(); } }; }; mal(); },
+  draw(c, st) { const v = st.v || 'ee_strom', L_ = st.laender || [], js = euJahre(v), pal = ['var(--s2)', 'var(--s1)', 'var(--s3)', 'var(--s5)', 'var(--s7)'];
+    linien(c.panel(), {W: 900, H: 340, x0: Date.UTC(js[0], 0, 1), x1: Date.UTC(js.at(-1), 0, 1), serien: [...Object.keys(EUN).filter(g => !L_.includes(g)).map(g => ({name: EUN[g], farbe: 'var(--grid)', breite: 1, label: false, pts: js.map(j => [Date.UTC(j, 0, 1), (EW_[v][g] || {})[j] ?? null])})), ...L_.map((g, i) => ({name: EUN[g], farbe: pal[i], breite: 2.4, pts: js.map(j => [Date.UTC(j, 0, 1), (EW_[v][g] || {})[j] ?? null]), fmt: w => fW(w)}))],
+      einheit: EV[v][1], xTicks: jahrTicks(js[0], js.at(-1)), hover: xv => { const j = new Date(xv + 182 * 864e5).getUTCFullYear(); return [Date.UTC(j, 0, 1), `<b>${j}</b><br>${L_.map(g => `${EUN[g]}: ${fW((EW_[v][g] || {})[j])}`).join('<br>')}`]; }}); },
+  daten: st => { const v = st.v || 'ee_strom', js = euJahre(v); return {spalten: ['Land', ...js], zeilen: Object.keys(EUN).map(g => [EUN[g], ...js.map(j => (EW_[v][g] || {})[j] ?? null)])}; }});
+
+// ═════════ Jetzt-Leiste ═════════
+function jetztLeiste() { const zp = ZO.preise.DE.reduce((a, v, i) => v != null ? i : a, 0), n = netto(Hn - 1);
+  $('jetzt').innerHTML = `<span class="k"><i></i>Jetzt</span><a href="#strom/strom-jetzt"><b>${fmt(eeAnt(MN - 1), 0)} %</b> Ökostrom</a><a href="#preise/boerse">Börse <b>${fmt(ZO.preise.DE[zp], 0)} €/MWh</b></a><a href="#netz/netz-live">${n > 0 ? 'Import' : 'Export'} <b>${fmt(Math.abs(n), 1)} GW</b></a><a href="#waerme/gasspeicher">Gasspeicher <b>${fmt(gasJetzt[1], 0)} %</b></a><a href="#verkehr/sprit">E10 <b>${fmt(SPT.at(-1)[2], 2)} €</b></a><span class="st">Stand ${new Date(MX.stand).toLocaleString('de-DE', {day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit'})} Uhr · aktualisiert sich mit dem Datenabruf</span>`; }
+
+// ═════════ Kategorien ═════════
+const KAT = [['start', 'Start'], ['strom', 'Strom'], ['netz', 'Netz'], ['preise', 'Preise'], ['waerme', 'Wärme und Gas'], ['verkehr', 'Verkehr'], ['vorort', 'Vor Ort'], ['europa', 'Europa'], ['versorgung', 'Versorgung'], ['vergleich', 'Vergleich']];
+const START = ['netz-live', 'teurer', 'strom-jetzt', 'gasspeicher', 'oekostrom-jahr'];
+const inKat = k => k === 'start' ? START : k === 'gemerkt' ? GEMERKT.filter(id => S[id]) : Object.values(S).filter(d => d.kat.includes(k) && d.id !== 'gemeinde').map(d => d.id);
+
+// ═════════ Abschnitt aufbauen ═════════
+const ZUSTAND = {};
+function abschnitt(ziel, d, imModal) { const st = ZUSTAND[d.id] ||= {aus: new Set(), zr: d.zeitraum ? d.zeitraum[0][0] : null, x0: null, x1: null, land: '', sel: null};
+  const s = document.createElement('section'); s.className = 'sek'; s.id = 's-' + d.id; ziel.appendChild(s);
+  const legHtml = d.legende ? `<div class="legw">${d.legende.map(([k, n, f], i) => `${i ? '<span class="tr">·</span>' : ''}${d.legNurText ? `<span style="color:${f};font-weight:600">${n}</span>` : `<button data-k="${k}" style="color:${f};font-weight:600" class="${st.aus.has(k) ? 'aus' : ''}">${n}</button>`}`).join('')}</div>` : '';
+  const ausHtml = d.ausschnitt === 'land' ? `<select data-aus><option value="">Ganz Deutschland</option>${Object.entries(X.laender).map(([c, n]) => `<option value="${c}"${c === st.land ? ' selected' : ''}>${n}</option>`).join('')}</select>` : d.ausschnitt === 'eu' ? `<select data-aus><option value="">Ganze EU</option>${Object.entries(EUREG).map(([c, [n]]) => `<option value="${c}"${c === st.land ? ' selected' : ''}>${n}</option>`).join('')}</select>` : '';
+  s.innerHTML = `<div class="schiene"><button class="stern ${GEMERKT.includes(d.id) ? 'an' : ''}" data-a="merken" title="Merken">${GEMERKT.includes(d.id) ? '★' : '☆'}</button><button data-a="tabelle">Tabelle</button><span class="dl"><button data-a="dl">Download</button><span class="dl-menu"><button data-a="png">Bild (PNG)</button><button data-a="svg">Vektorgrafik (SVG)</button><button data-a="csv">Daten (CSV)</button></span></span><button data-a="teilen">Teilen</button></div>
+    <div class="haupt"><p class="kicker">${d.frage}</p><h2>${d.titel}</h2><div class="nz">Neueste Zahl</div><p class="satz"></p>
+      <div class="zeile-oben"><div><div class="einh">${d.einheit}</div>${legHtml}</div><div class="zeitr">${(d.zeitraum || []).map(([k, l]) => `<button data-zr="${k}" class="${k === st.zr ? 'an' : ''}">${l}</button>`).join('')}${ausHtml ? 'Ausschnitt ' + ausHtml : ''}</div></div>
+      <div class="steuer"></div><div class="panels"></div><div class="aus-hinweis"></div><div class="tabelle"></div></div>
+    <div class="seite-sl"><span class="t">So lesen</span><div>${d.so}</div><div class="mehr" style="color:var(--text3)">Quelle: ${d.quelle}</div></div>`;
+  const P = s.querySelector('.panels'), hinweis = s.querySelector('.aus-hinweis');
+  const zeichne = () => { P.innerHTML = ''; P.className = 'panels'; hinweis.innerHTML = ''; s.querySelector('.satz').innerHTML = d.satz(st);
+    const ctx = {st, raster: n => P.classList.add('p' + n), panel: titel => { const w = document.createElement('div'); w.className = 'panel'; P.appendChild(w); if (titel) w.innerHTML = `<h3>${titel}</h3>`; const svg = el('svg', {class: 'haupt', role: 'img', 'aria-label': titel || d.titel}, w); svg._titel = titel; return svg; },
+      neu: zeichne, notiz: h => { hinweis.innerHTML = h; }, zeit: (sk, eigen) => { if (!d.zeitachse || !sk) return; const svg = P.querySelectorAll('svg.haupt')[P.querySelectorAll('svg.haupt').length - 1]; svg.classList.add('zug'); let a = null, r = null;
+        const px = ev => { const b = svg.getBoundingClientRect(); return (ev.clientX - b.left) / b.width * sk.W; };
+        svg.addEventListener('pointerdown', ev => { a = px(ev); svg._ziehen = true; svg.setPointerCapture(ev.pointerId); r = el('rect', {x: a, y: sk.m.t, width: 0, height: sk.H - sk.m.t - sk.m.b, fill: 'var(--s1)', opacity: .12}, svg); });
+        svg.addEventListener('pointermove', ev => { if (a == null) return; const b = px(ev); r.setAttribute('x', Math.min(a, b)); r.setAttribute('width', Math.abs(b - a)); });
+        svg.addEventListener('pointerup', ev => { if (a == null) return; const b = px(ev); svg._ziehen = false; if (Math.abs(b - a) > 12) { st.x0 = sk.inv(Math.min(a, b)); st.x1 = sk.inv(Math.max(a, b)); a = null; zeichne(); } else { a = null; r.remove(); } }); }};
+    d.draw.call(d, ctx, st);
+    if (st.x0 != null) hinweis.innerHTML = (hinweis.innerHTML ? hinweis.innerHTML + ' · ' : '') + `Ausschnitt: ${new Date(st.x0).toLocaleDateString('de-DE')} bis ${new Date(st.x1).toLocaleDateString('de-DE')} <button data-zurueck>zurücksetzen</button>`;
+    else if (st.land) hinweis.innerHTML = (hinweis.innerHTML ? hinweis.innerHTML + ' · ' : '') + `Ausschnitt: ${d.ausschnitt === 'eu' ? EUREG[st.land][0] : X.laender[st.land]} <button data-zurueck>zurücksetzen</button>`;
+    const z = hinweis.querySelector('[data-zurueck]'); if (z) z.onclick = () => { st.x0 = st.x1 = null; st.land = ''; const sel = s.querySelector('[data-aus]'); if (sel) sel.value = ''; zeichne(); };
+    if (s.querySelector('.tabelle').classList.contains('an')) tabelle(); };
+  const zusatz = () => [d.einheit.split('. ')[0], st.x0 != null ? `Ausschnitt: ${new Date(st.x0).toLocaleDateString('de-DE')} bis ${new Date(st.x1).toLocaleDateString('de-DE')}` : st.land ? `Ausschnitt: ${d.ausschnitt === 'eu' ? EUREG[st.land][0] : X.laender[st.land]}` : ''].filter(Boolean).join(' · ');
+  const name = () => slug(d.titel) + (st.x0 != null || st.land ? '-ausschnitt' : '');
+  const tabelle = () => { const t = d.daten(st), T = s.querySelector('.tabelle'); T.innerHTML = `<table><thead><tr>${t.spalten.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${t.zeilen.slice(0, 500).map(r => `<tr>${r.map(v => `<td>${typeof v === 'number' ? fmt(v, Math.abs(v) >= 100 ? 0 : 2) : v ?? '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>${t.zeilen.length > 500 ? `<p class="hinweis3d">${t.zeilen.length - 500} weitere Zeilen im Download.</p>` : ''}`; };
+  s.querySelectorAll('.legw button').forEach(b => b.onclick = () => { const k = b.dataset.k; st.aus.has(k) ? st.aus.delete(k) : st.aus.add(k); b.classList.toggle('aus', st.aus.has(k)); zeichne(); });
+  s.querySelectorAll('[data-zr]').forEach(b => b.onclick = () => { st.zr = b.dataset.zr; st.x0 = st.x1 = null; s.querySelectorAll('[data-zr]').forEach(x => x.classList.toggle('an', x === b)); zeichne(); });
+  const sel = s.querySelector('[data-aus]'); if (sel) sel.onchange = () => { st.land = sel.value; st.sel = null; zeichne(); };
+  s.querySelectorAll('.schiene [data-a]').forEach(b => b.onclick = ev => { const a = b.dataset.a, menu = s.querySelector('.dl-menu');
+    if (a === 'merken') { merken(d.id); b.classList.toggle('an', GEMERKT.includes(d.id)); b.textContent = GEMERKT.includes(d.id) ? '★' : '☆'; toast(GEMERKT.includes(d.id) ? 'Gemerkt – oben unter „Gemerkt“' : 'Nicht mehr gemerkt'); }
+    if (a === 'tabelle') { const T = s.querySelector('.tabelle'); T.classList.toggle('an'); if (T.classList.contains('an')) tabelle(); }
+    if (a === 'dl') { ev.stopPropagation(); menu.classList.toggle('an'); }
+    if (a === 'png' || a === 'svg') { menu.classList.remove('an'); const teile = [...s.querySelectorAll('.panels svg.haupt')].map(svg => ({svg, titel: svg._titel})), leg = (d.legende || []).filter(l => !st.aus.has(l[0])).map(l => [css(l[2].slice(4, -1)), l[1]]), e = exportSvg(teile, d.titel, 'Quelle: ' + d.quelle, zusatz(), leg);
+      if (a === 'png') alsBild(e, name()); else herunter(new Blob([e.text], {type: 'image/svg+xml'}), name() + '.svg'); }
+    if (a === 'csv') { menu.classList.remove('an'); alsCsv(d.daten(st), d.quelle, name()); }
+    if (a === 'teilen') { const u = location.href.split('#')[0] + '#' + (aktKat || 'start') + '/' + d.id; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link kopiert'), () => toast(u)); }
+  });
+  if (d.steuer) d.steuer(s.querySelector('.steuer'), st, () => zeichne()); zeichne(); return s; }
+document.addEventListener('click', () => document.querySelectorAll('.dl-menu.an').forEach(m => m.classList.remove('an')));
+
+
+// ═════════ Gemeinde ═════════
+function gemeindeDef(ags) { const g = GEMA[ags], kr = AGS2NUTS[ags.slice(0, 5)], K = KR[kr] || {}, lp = g.ew ? g.lp / g.ew * 1000 : 0, G3 = GEM.filter(x => x.ew >= 300), perz = (a, v) => a.filter(x => x < v).length / a.length * 100, pk = perz(G3.map(x => x.kwew), g.kwew);
+  return {id: 'gemeinde', kat: ['vorort'], frage: 'Was steht in meiner Gemeinde?', titel: g.n, satz: () => `${fmt(g.ew, 0)} Einwohner, ${fmt(g.km2, 1)} km². ${g.wn ? `${fmt(g.wn, 0)} ${g.wn === 1 ? 'Windrad' : 'Windräder'} mit ${fmt(g.mw, 1)} MW${pk >= 1 ? ` – ${fmt(g.kwew, 1)} kW je Einwohner, ${pk >= 99.5 ? 'mehr als fast jede andere Gemeinde' : 'mehr als in ' + fmt(pk, 0) + ' % der Gemeinden'}` : ''}.` : 'Keine Windräder auf dem Gemeindegebiet.'} Kreis: ${K.n || '–'}.`,
+    einheit: `${X.laender[ags.slice(0, 2)] || ''} · Gemeindeschlüssel ${ags}`, so: 'Zahlen für die Gemeinde aus dem Marktstammdatenregister und dem Ladesäulenregister; daneben die Lage des Kreises. Mehr zum Kreis in den Karten darunter.', mehr: [76, 82, 80], quelle: 'Marktstammdatenregister, Ladesäulenregister, Gemeindeverzeichnis',
+    draw(c) { const w = document.createElement('div'); w.className = 'ort-k'; w.innerHTML = [[fmt(g.wn, 0), 'Windräder'], [fmt(g.mw, 1) + ' MW', 'Windleistung'], [fmt(g.kwew, 1) + ' kW', 'Windleistung je Einwohner'], [fmt(lp, 1), 'Ladepunkte je 1.000 Einwohner']].map(([z, t]) => `<div><div class="z">${z}</div><div class="t">${t}</div></div>`).join('');
+      const p1 = document.createElement('div'); p1.className = 'panel';
+      const svg = c.panel('Lage des Kreises'); svg.parentElement.parentElement.insertBefore(w, svg.parentElement); karte(svg, {wert: k => k === kr ? 1 : 0, farbe: (k, v) => v ? 'var(--s2)' : 'var(--grid)', legende: false}); svg.style.maxWidth = '260px'; },
+    daten: () => ({spalten: ['Kennzahl', 'Wert'], zeilen: [['Einwohner', g.ew], ['Fläche (km²)', g.km2], ['Windräder', g.wn], ['Windleistung (MW)', g.mw], ['Windleistung je Einwohner (kW)', g.kwew], ['Mittleres Baujahr', g.bj], ['Ladepunkte', g.lp], ['Kreis', K.n]]})}; }
+
+// ═════════ Seite, Navigation ═════════
+let aktKat = 'start';
+function seite(kat, ziel, extra) { aktKat = kat; const ids = inKat(kat);
+  $('nav1').innerHTML = KAT.map(([k, n]) => `<a href="#${k}" class="${k === kat ? 'an' : ''}">${n}</a>`).join('') + (GEMERKT.length ? `<a href="#gemerkt" class="${kat === 'gemerkt' ? 'an' : ''}">☆ Gemerkt</a>` : '');
+  $('nav2').innerHTML = ids.map(id => `<a href="#${kat}/${id}">${S[id].frage}</a>`).join('');
+  const I = $('inhalt'); I.innerHTML = '';
+  if (extra) abschnitt(I, extra);
+  if (!ids.length) I.innerHTML += '<p class="leer">Noch nichts gemerkt. Bei jeder Grafik links auf ☆ klicken.</p>';
+  ids.forEach(id => abschnitt(I, S[id])); jetztLeiste();
+  if (ziel) { const e = $('s-' + ziel); if (e) setTimeout(() => e.scrollIntoView({block: 'start'}), 30); } else scrollTo(0, 0); }
+function route() { const h = decodeURIComponent((location.hash || '#start').slice(1)), [pfad, qs] = h.split('?'), [kat, id] = pfad.split('/'), P = new URLSearchParams(qs || '');
+  if (kat === 'ort' && GEMA[id]) { S.gemeinde = gemeindeDef(id); delete ZUSTAND.gemeinde; return seite('vorort', null, S.gemeinde); }
+  if (id && S[id] && (P.get('s') || P.get('l'))) { const st = ZUSTAND[id] ||= {aus: new Set(), zr: S[id].zeitraum ? S[id].zeitraum[0][0] : null, x0: null, x1: null, land: '', sel: null}; st.sel = P.get('s'); st.land = P.get('l') || ''; }
+  seite(KAT.some(k => k[0] === kat) || kat === 'gemerkt' ? kat : 'start', id); }
+addEventListener('hashchange', route);
+
+// ═════════ Suche ═════════
+const ORTE = []; GEM.forEach(g => ORTE.push({t: 'gem', key: g.ags, n: g.n, sub: `Gemeinde · ${X.laender[g.ags.slice(0, 2)] || ''}`, ew: g.ew}));
+Object.entries(KR).forEach(([k, v]) => ORTE.push({t: 'kreis', key: k, n: v.n + (v.stadt ? ', Stadt' : ''), sub: 'Kreis · ' + v.l, ew: v.ew * 2}));
+Object.entries(X.laender).forEach(([c, n]) => ORTE.push({t: 'land', key: c, n, sub: 'Bundesland', ew: 1e9})); Object.entries(EUN).forEach(([c, n]) => ORTE.push({t: 'eu', key: c, n, sub: 'EU-Land', ew: 2e9}));
+const SUCHW = {strom: ['strom', 'ökostrom', 'erneuerbar'], gas: ['gas', 'erdgas', 'speicher'], preis: ['preis', 'kosten', 'teuer', 'billig', 'günstig'], wind: ['wind', 'windrad', 'windräder', 'windkraft'], sonne: ['solar', 'sonne', 'photovoltaik', 'pv'], auto: ['auto', 'e-auto', 'elektroauto', 'tanken', 'benzin', 'diesel', 'sprit'], wärme: ['wärme', 'heizung', 'wärmepumpe', 'heizöl']};
+function sucheTreffer(q) { const n = norm(q), w = n.split(' ').filter(x => x.length > 2);
+  const sek = Object.values(S).filter(d => d.id !== 'gemeinde').map(d => { const t = norm(`${d.frage} ${d.titel} ${d.titel} ${d.so} ${d.einheit}`); let s = 0; w.forEach(x => { const v = [x, ...Object.values(SUCHW).filter(L_ => L_.includes(x)).flat()]; if (v.some(y => (' ' + t).includes(' ' + y))) s += (' ' + t).includes(' ' + x) ? 2 : 1; }); return [d, s]; }).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]);
+  const orte = n.length >= 3 ? ORTE.filter(o => norm(o.n).startsWith(n) || norm(o.n).split(' ').some(x => x.startsWith(n))).sort((a, b) => b.ew - a.ew).slice(0, 6) : [];
+  const zahlen = []; if (/gas|speicher/.test(n)) zahlen.push([`Gasspeicher: ${fmt(gasJetzt[1], 1)} % gefüllt`, '#waerme/gasspeicher']); if (/strom|ökostrom|erneuer/.test(n)) zahlen.push([`Ökostrom zuletzt: ${fmt(eeAnt(MN - 1), 0)} %`, '#strom/strom-jetzt']);
+  if (/diesel|benzin|e10|sprit|tank/.test(n)) zahlen.push([`E10: ${fmt(SPT.at(-1)[2], 2)} €, Diesel: ${fmt(SPT.at(-1)[3], 2)} €`, '#verkehr/sprit']); if (/börse|preis|günstig|billig/.test(n)) zahlen.push([`Börsenstrom heute: ${fmt(mittel(PR.v.filter((_, i) => PR.ts[i].startsWith(heuteTag))), 0)} €/MWh`, '#preise/boerse']);
+  const weitere = X.katalog.map(k => [k, w.filter(x => norm(k.titel).includes(x)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+  return {sek, orte, zahlen, weitere}; }
+const ortLink = o => o.t === 'gem' ? '#ort/' + o.key : o.t === 'kreis' ? `#vorort/wind-kreis?s=${o.key}` : o.t === 'land' ? `#vorort/wind-kreis?l=${o.key}` : `#europa/abhaengigkeit?s=${o.key}`;
+let tq, vsel = -1;
+$('q').addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(() => { const q = $('q').value.trim(), T = $('treffer'); if (q.length < 2) { T.classList.remove('an'); return; }
+  const R = sucheTreffer(q), gr = [['Zahlen', R.zahlen.map(([t, h]) => [h, t, ''])], ['Orte', R.orte.map(o => [ortLink(o), o.n, o.sub])], ['Grafiken', R.sek.map(d => [`#${d.kat[0] === 'start' ? d.kat[1] || 'start' : d.kat[0]}/${d.id}`, d.titel, d.frage])], ['Weitere Grafiken', R.weitere.map(k => [`${k.seite}#k${k.nr}`, k.titel, '↗'])]].filter(g => g[1].length);
+  T.innerHTML = gr.length ? gr.map(([t, L_]) => `<div class="gr">${t}</div>` + L_.map(([h, a, b]) => `<a href="${h}"${h.includes('.html') ? ' target="_blank" rel="noopener"' : ''}>${a}${b ? `<small>${b}</small>` : ''}</a>`).join('')).join('') : '<div class="gr">Nichts gefunden</div>'; T.classList.add('an'); vsel = -1; }, 80); });
+$('q').addEventListener('keydown', ev => { const L_ = [...$('treffer').querySelectorAll('a')]; if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); vsel = Math.max(0, Math.min(L_.length - 1, vsel + (ev.key === 'ArrowDown' ? 1 : -1))); L_.forEach((a, i) => a.classList.toggle('sel', i === vsel)); }
+  if (ev.key === 'Enter' && L_.length) { ev.preventDefault(); (L_[Math.max(0, vsel)]).click(); } if (ev.key === 'Escape') $('treffer').classList.remove('an'); });
+document.addEventListener('click', ev => { if (!ev.target.closest('.suche')) $('treffer').classList.remove('an'); else if (ev.target.closest('.treffer a')) { $('treffer').classList.remove('an'); $('q').value = ''; } });
+$('stand').textContent = new Date(MX.stand || X.stand).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'}) + ' Uhr';
+route();
+
+}).catch(e => { console.error(e); const l = document.getElementById('laedt'); if (l) l.textContent = 'Die Daten konnten gerade nicht geladen werden. Bitte später erneut versuchen.'; });
+</script>
+</body>
+</html>

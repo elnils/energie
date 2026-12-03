@@ -536,6 +536,26 @@ main{padding-top:22px}
 .consent-save{display:block;width:calc(100% - 28px);margin:4px 14px 14px;min-height:40px;border-radius:10px;
   border:1px solid var(--border-strong);background:var(--bg-alt);font:inherit;font-weight:600;cursor:pointer}
 body.consent-offen{overflow:hidden}
+/* Kopfzeile: Stand, Einstellungen */
+.hdr-stand{white-space:nowrap}
+.einst-wrap{position:relative}
+.btn-einst{font-size:13px}
+.einst-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:1300;width:300px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:12px;box-shadow:0 18px 40px -12px rgba(10,20,35,.35);padding:12px 14px;display:grid;gap:12px;font-size:13px}
+.einst-menu[hidden]{display:none}
+.einst-z{display:grid;gap:6px}
+.einst-l{font-weight:600}
+.einst-l small{display:block;font-weight:400;font-size:11.5px;color:var(--text3);margin-top:1px}
+.einst-menu select{font:inherit;font-size:13px;border:1px solid var(--border-strong);border-radius:8px;padding:5px 8px;background:var(--card);color:var(--text);width:100%}
+.einst-seg{display:flex;background:var(--bg-alt);border-radius:999px;padding:2px;gap:2px}
+.einst-seg button{flex:1;border:0;background:none;border-radius:999px;padding:4px 0;font:inherit;font-size:12.5px;color:var(--text2);cursor:pointer}
+.einst-seg button.an{background:var(--text);color:var(--card)}
+.hdr-land{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+@media (max-width:760px){.btn-einst span{display:none}.einst-menu{position:fixed;left:12px;right:12px;top:64px;width:auto}.hdr-land{max-width:130px;overflow:hidden;text-overflow:ellipsis}}
+/* Suche */
+.fs-z{display:flex;align-items:stretch}
+.fs-z .fs-i{flex:1;min-width:0}
+.fs-stern{border:0;background:none;color:#c9a227;font-size:15px;cursor:pointer;padding:0 4px 0 10px;flex:none}
+.fs-x{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 /* Was sich abzeichnet */
 .entw{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:9px 14px 7px;margin:12px 0}
 .entw-kopf{font-weight:700;font-size:13px;margin-bottom:3px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
@@ -581,6 +601,7 @@ body.consent-offen{overflow:hidden}
 /* Vergleichen */
 .chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);background:var(--card);color:var(--text2);border-radius:999px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer}
 .chip:hover{border-color:var(--border-strong);color:var(--text)}
+.chip-land{border-color:#d9770666;background:#d977060d}
 .vg-vorschlaege{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
 .vg-reihen{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
 .vg-reihe{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;padding:3px 6px 3px 10px;background:var(--card)}
@@ -619,7 +640,7 @@ body.karte-gross::after{content:'';position:fixed;inset:0;background:rgba(10,20,
   .card .tbl-scroll{max-height:var(--tab-max);overflow:auto}
   .tbl thead th{position:sticky;top:0;background:var(--card);z-index:1}
 }
-@media (max-width:760px){.groesse-wahl{display:none!important}}
+
 #map-eu text{font-size:14px;stroke-width:3.5px}
 .gs-betr{font-size:10.5px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
 .news-mehr{display:block;margin:14px auto 4px;min-width:220px}
@@ -643,7 +664,10 @@ body.karte-gross::after{content:'';position:fixed;inset:0;background:rgba(10,20,
 .jahr-gr-t{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);font-weight:650;margin:0 0 8px}
 .jahr-reihe{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .jahr-k{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px 6px;box-shadow:var(--shadow)}
-.jahr-k-t{font-size:12.5px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jahr-k-t{font-size:12.5px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.mini-star{border:0;background:none;padding:0 2px;font-size:14px;line-height:1;color:#b8c2cf;cursor:pointer;flex:none;margin-left:auto}
+.mini-star:hover{color:#c79100}.mini-star.an{color:#e0a100}
+.vg-reihe .mini-star{margin-left:0}
 .jahr-k-w b{font-size:22px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .jahr-k-w span{font-size:12px;color:var(--text3)}
 .jahr-k-w em{font-size:10px;font-style:normal;color:var(--text3);border:1px solid var(--border);border-radius:999px;padding:0 6px}
@@ -808,7 +832,7 @@ header{background:#eef4fb;border-bottom-color:#dbe5f2}
 .favbar-suche input{width:100%;border:0;border-bottom:1px solid #dedede;padding:5px 2px 6px 24px;font:inherit;font-size:14px;outline:none;background:
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8' cy='8' r='5.6' fill='none' stroke='%23999' stroke-width='1.3'/%3E%3Cpath d='M12.2 12.2L17.5 17.5' stroke='%23999' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 2px 50%/14px no-repeat}
 .favbar-suche input:focus{border-bottom-color:var(--text)}
-.favsuche-res{position:absolute;right:0;top:calc(100% + 6px);width:300px;background:#fff;border:1px solid var(--border);border-radius:10px;
+.favsuche-res{position:absolute;right:0;top:calc(100% + 6px);width:380px;max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--border);border-radius:10px;
   box-shadow:0 8px 24px rgba(0,0,0,.1);padding:6px;z-index:300}
 .fs-h{font-size:11px;color:var(--text3);padding:6px 8px 3px;text-transform:uppercase;letter-spacing:.05em}
 .fs-i{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:7px 8px;font:inherit;font-size:14px;cursor:pointer}
@@ -1002,7 +1026,7 @@ main [style*="font-size:11px"]{font-size:12px!important}
 .fav-info:hover{border-color:var(--text2);color:var(--text)}
 .fav .fav-why{display:none;border-top:0;padding:6px 0 0;margin:0}
 .fav.info .fav-why{display:block}
-.fav-mini{height:130px;margin-top:6px;position:relative}
+.fav-mini{height:calc(130px * var(--gf, 1));margin-top:6px;position:relative}
 .fav-leer{font-size:22px;font-weight:700;padding-top:30px}
 .fav-ico,.fav-val,.fav-spark{display:none}
 
@@ -1123,27 +1147,90 @@ main [style*="font-size:11px"]{font-size:12px!important}
 .ereig-chips.ec-zeile{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
 .ereig-chips.ec-zeile::-webkit-scrollbar{display:none}
 .ereig-chips.ec-zeile .ec{flex:none;font-size:11px;padding:1px 8px 1px 6px}
+
+/* ══ Schlanker: Kennzahl-Kacheln, Gas-Fortschreibung, Kartenränder, Favoriten-Leiste ══ */
+.kpis{gap:8px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-bottom:12px}
+.kpi{padding:8px 12px 7px;border-radius:10px}
+.kpi-bar{top:13px;left:12px}
+.kpi-lbl{font-size:12px;padding-left:14px;margin:0}
+.kpi-val{font-size:21px;margin-top:2px;line-height:1.15}
+.kpi-unit{font-size:11px;margin-top:1px}
+.kpi-delta{font-size:11px;margin-top:3px;padding:1px 7px}
+.gp-wert{font-size:26px}
+.gasprog p{font-size:13px;margin:4px 0}
+.gasprog-ziele{gap:8px;margin:8px 0 4px}
+.gp-ziel{padding:7px 10px}
+.gp-zw{font-size:18px}
+#map-gassites svg,#map-de svg,#map-eu svg,.favg .map-wrap svg{overflow:visible}
+#map-gassites,#map-de{padding:8px 4px}
+.range-bar[data-tab="fav"]{flex-wrap:wrap;gap:8px}
+.range-bar[data-tab="fav"] .fav-akt{margin-left:auto;gap:6px}
+.range-bar[data-tab="fav"] .fav-edit{padding:4px 10px;font-size:12px;font-weight:500}
+#panel-entw .entw{margin-top:0}
+@media (max-width:760px){
+  .kpi-val{font-size:18px}
+  .kpis{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+  .range-bar[data-tab="fav"] .fav-akt{margin-left:0;width:100%;justify-content:flex-end}
+  #panel-fav .jahr-sub{display:none}
+}
+.range-opt{white-space:nowrap}
+#panel-kraftstoff .card[data-region="LAND"] .kern{display:none}
+#gassites-tbl{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);padding-bottom:20px}
+@media (max-width:760px){
+  .range-bar .range-opts{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+  .range-bar .range-opts::-webkit-scrollbar{display:none}
+  .range-bar .range-opt{flex:none;padding-left:9px;padding-right:9px}
+  .range-bar-lbl{display:none}
+}
+@media (max-width:760px){
+  .kpis,.kpis[id]{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}
+  .kpi{padding:6px 8px 6px}
+  .kpi-bar{top:11px;left:8px;width:6px;height:6px}
+  .kpi-lbl{font-size:11px;padding-left:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi-val{font-size:16px}
+  .kpi-unit{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .range-bar[data-tab="fav"] .fav-edit{padding:3px 9px}
+}
+@media (max-width:760px){
+  .btn-refresh span{display:none}
+  .hdr-land{font-size:0;padding:3px 9px}
+  .hdr-land::after{content:attr(data-kurz);font-size:12px;font-weight:600}
+}
+
+/* Umschalter Dashboard / Analytics und Hinweise auf Analytics */
+.logo-wrap{display:flex;align-items:center;gap:2px;min-width:0}
+.app-chev{border:0;background:none;color:inherit;opacity:.75;cursor:pointer;padding:4px;border-radius:6px;display:inline-flex}.app-chev:hover{opacity:1;background:rgba(127,127,127,.15)}.app-chev svg{width:17px;height:17px}
+.app-wahl[hidden]{display:none}.app-wahl{position:fixed;inset:0;z-index:1200}.app-scrim{position:absolute;inset:0;background:rgba(0,0,0,.42)}
+.app-panel{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--card);border-radius:16px 16px 0 0;padding:4px 0 14px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media (min-width:760px){.app-panel{top:76px;bottom:auto;border-radius:14px}}
+.app-kopf{display:flex;justify-content:flex-end;padding:2px 8px;border-bottom:1px solid var(--border)}.app-zu{border:0;background:none;font-size:22px;cursor:pointer;color:var(--text2)}
+.app-w{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none}.app-w.an{background:var(--bg-alt)}
+.app-mark{width:42px;height:42px;border-radius:10px;background:#12345c;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}.app-mark.ana{background:#0f766e}
+.app-t{display:flex;flex-direction:column;flex:1}.app-t span{font-size:13px;color:var(--text2)}.app-ok{color:#0f766e;font-weight:700}
+.ana-hinweis{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius,10px);background:var(--card);color:var(--text);text-decoration:none;font-size:14px}
+.ana-hinweis:hover{border-color:#0f766e}.ana-hinweis .ana-m{width:26px;height:26px;border-radius:7px;background:#0f766e;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.ana-hinweis b{color:#0f766e;font-weight:650}.ana-hinweis .ana-p{margin-left:auto;color:#0f766e;font-weight:700}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo"><span class="logo-mark" aria-hidden="true">⚡</span>Energie<span class="logo-sub">Dashboard DE/EU</span></div>
+  <div class="logo-wrap"><div class="logo"><span class="logo-mark" aria-hidden="true">⚡</span>Energie<span class="logo-sub">Dashboard DE/EU</span></div><button class="app-chev" onclick="appWahlAuf()" aria-label="Zwischen Energie-Dashboard und Energie Analytics wechseln" title="Dashboard / Analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
   <div class="hdr-right">
-    <label class="land-global groesse-wahl" title="Größe von Grafiken, Karten und Tabellen auf großen Bildschirmen">
-      <span>Größe</span>
-      <select id="groesse-wahl" onchange="groesseSetzen(this.value)" aria-label="Darstellungsgröße">
-        <option value="kompakt">kompakt</option><option value="normal">normal</option><option value="gross">groß</option>
-      </select>
-    </label>
-    <label class="land-global" title="Gilt für alle Grafiken mit Länderwahl; fehlt das Land in einer Quelle, zeigt sie Deutschland">
-      <span>Land</span>
-      <select id="land-global" onchange="setLandGlobal(this.value)" aria-label="Land für alle Grafiken"></select>
-    </label>
-    <div class="live"><span class="pulse"></span>LIVE</div>
-    <span>Stand: <b id="last-update">—</b></span>
+    <button class="hdr-land" id="hdr-land" hidden onclick="einstOeffnen(event)" title="Land ändern"></button>
+    <span class="hdr-stand">Stand <b id="last-update">—</b></span>
+    <div class="einst-wrap">
+      <button class="btn btn-einst" id="einst-btn" onclick="einstOeffnen(event)" aria-haspopup="true" aria-expanded="false" title="Einstellungen">⚙<span> Einstellungen</span></button>
+      <div class="einst-menu" id="einst-menu" hidden role="dialog" aria-label="Einstellungen">
+        <div class="einst-z"><div class="einst-l">Land<small>für Grafiken mit Länderdaten; fehlt das Land in einer Quelle, gilt Deutschland</small></div>
+          <select id="land-global" onchange="setLandGlobal(this.value)" aria-label="Land für alle Grafiken"></select></div>
+        <div class="einst-z"><div class="einst-l">Größe der Grafiken<small>Höhe von Diagrammen, Karten, Tabellen und Kacheln</small></div>
+          <div class="einst-seg" id="groesse-seg" role="group" aria-label="Größe der Grafiken">
+            <button data-g="kompakt" onclick="groesseSetzen('kompakt')">kompakt</button><button data-g="normal" onclick="groesseSetzen('normal')">normal</button><button data-g="gross" onclick="groesseSetzen('gross')">groß</button></div></div>
+      </div>
+    </div>
     <button class="btn btn-ueber" onclick="ueberOeffnen()" aria-haspopup="dialog" title="Über diese Seite">ⓘ<span> Über</span></button>
-    <button class="btn" onclick="forceRefresh()">↺ Refresh</button>
+    <button class="btn btn-refresh" onclick="forceRefresh()" title="Neu laden">↺<span> Refresh</span></button>
   </div>
 </header>
 
@@ -1165,6 +1252,7 @@ main [style*="font-size:11px"]{font-size:12px!important}
   </div>
   <div class="tab-row" id="tab-row">
     <button class="tab active" data-tab="fav" data-kat="fav">★ Favoriten</button>
+    <button class="tab" data-tab="entw" data-kat="fav">Was sich abzeichnet</button>
     <button class="tab" data-tab="vergleich" data-kat="fav">Vergleichen</button>
     <button class="tab" data-tab="strom" data-kat="strom">Stromerzeugung</button>
     <button class="tab" data-tab="jahr" data-kat="strom">Jahreskennzahlen</button>
@@ -1262,6 +1350,7 @@ main [style*="font-size:11px"]{font-size:12px!important}
      a household or a company actually pays, nor on the physical import
      balance. Both come from Eurostat. -->
 <div class="panel" id="panel-strompreise">
+  <a class="ana-hinweis" href="analytics.html#netz/netz-live"><span class="ana-m">A</span><span><b>Energie Analytics:</b> Wo in Europa ist Strom gerade teuer – und wohin fließt er?</span><span class="ana-p">→</span></a>
   <div class="range-bar" data-tab="strompreise"></div>
   <div class="kpis" id="kpi-strompreise"></div>
   <div class="grid">
@@ -1402,6 +1491,7 @@ main [style*="font-size:11px"]{font-size:12px!important}
 
 <!-- KRAFTSTOFFE & HEIZÖL (merged) -->
 <div class="panel" id="panel-kraftstoff">
+  <a class="ana-hinweis" href="analytics.html#verkehr/sprit"><span class="ana-m">A</span><span><b>Energie Analytics:</b> Spritpreise im Verlauf und im Städtevergleich</span><span class="ana-p">→</span></a>
   <div class="range-bar" data-tab="kraftstoff"></div>
   <div class="fuel-tabs" id="fuel-tabs" style="margin-bottom:14px">
     <button class="fuel-tab active" data-fuel="e5">Super E5</button>
@@ -1586,6 +1676,7 @@ main [style*="font-size:11px"]{font-size:12px!important}
 
 <!-- ERNEUERBARE -->
 <div class="panel" id="panel-erneuerbare">
+  <a class="ana-hinweis" href="analytics.html#strom/oekostrom-jahr"><span class="ana-m">A</span><span><b>Energie Analytics:</b> Wird der Strom grüner? Jedes Jahr seit 2015 im Vergleich</span><span class="ana-p">→</span></a>
   <div class="range-bar" data-tab="erneuerbare"></div>
   <div class="kpis" id="kpi-ren"></div>
   <div class="grid">
@@ -1619,16 +1710,15 @@ main [style*="font-size:11px"]{font-size:12px!important}
       <div class="jahr-title">Meine Favoriten</div>
       <div class="jahr-sub">Die Zahlen, über die politisch gerade gestritten wird – Sprit, Heizen, Strom, Gas. Auswahl wird nur in diesem Browser gespeichert.</div>
     </div>
-    <div class="fav-akt">
+    <div class="fav-akt" id="fav-akt">
       <button class="fav-edit" onclick="favExport('csv')" title="Alle Favoriten-Kennzahlen mit Verlauf als CSV">⤓ CSV</button>
       <button class="fav-edit" onclick="favExport('xlsx')" title="Alle Favoriten-Kennzahlen mit Verlauf als Excel">⤓ Excel</button>
-      <button class="fav-edit" id="fav-edit-btn" onclick="favBearbeiten()">✎ Auswahl ändern</button>
+      <button class="fav-edit" id="fav-edit-btn" onclick="favBearbeiten()" title="Kacheln auswählen">✎ Auswahl</button>
     </div>
   </div>
   <div class="fav-picker" id="fav-picker" hidden></div>
   <div class="range-bar" data-tab="fav"></div>
   <div class="fav-grid" id="fav-grid"><div class="loading"><span class="spin"></span>Lädt…</div></div>
-  <div class="entw" id="fav-entw" hidden></div>
   <div class="fav-foot" id="fav-foot"></div>
   <div class="fav-abschnitt">Angeheftete Grafiken</div>
   <div class="grid" id="fav-grafiken"></div>
@@ -1636,6 +1726,7 @@ main [style*="font-size:11px"]{font-size:12px!important}
 
 <!-- KARTE DE/EU -->
 <div class="panel" id="panel-karte">
+  <a class="ana-hinweis" href="analytics.html#netz/netz-live"><span class="ana-m">A</span><span><b>Energie Analytics:</b> Netzkarte mit Strompreisen und Stromflüssen in Europa, Stunde für Stunde</span><span class="ana-p">→</span></a>
   <div class="grid">
     <div class="card g7" data-src="energy_charts gas_storage eurostat_prices">
       <div class="card-hdr">
@@ -1754,8 +1845,16 @@ main [style*="font-size:11px"]{font-size:12px!important}
   </div>
 </div>
 
+<!-- WAS SICH ABZEICHNET -->
+<div class="panel" id="panel-entw">
+  <div class="jahr-head"><div><div class="jahr-title">Was sich abzeichnet</div>
+    <div class="jahr-sub">Kurz gerechnet aus den Daten dieser Seite: wohin sich Preise, Versorgung und Erzeugung gerade bewegen</div></div></div>
+  <div class="entw" id="fav-entw"><div class="loading"><span class="spin"></span>Lädt…</div></div>
+</div>
+
 <!-- VERGLEICHEN -->
 <div class="panel" id="panel-vergleich">
+  <a class="ana-hinweis" href="analytics.html#vergleich"><span class="ana-m">A</span><span><b>Energie Analytics:</b> Kreise und EU-Länder vergleichen, zwei Kennzahlen gegenüberstellen</span><span class="ana-p">→</span></a>
   <div class="jahr-head">
     <div><div class="jahr-title">Vergleichen</div>
       <div class="jahr-sub">Bis zu vier Reihen aus allen Bereichen übereinanderlegen – Strom, Gas, Sprit, Rohstoffe, Wechselkurse, Makro</div></div>
@@ -1941,6 +2040,7 @@ main [style*="font-size:11px"]{font-size:12px!important}
 
 <!-- GAS -->
 <div class="panel" id="panel-gas">
+  <a class="ana-hinweis" href="analytics.html#waerme/gasspeicher"><span class="ana-m">A</span><span><b>Energie Analytics:</b> Gasspeicher im Vergleich der Jahre und der Nachbarländer</span><span class="ana-p">→</span></a>
   <div class="range-bar" data-tab="gas"></div>
   <div class="kpis" id="kpi-gas"></div>
   <div class="grid">
@@ -1956,13 +2056,13 @@ main [style*="font-size:11px"]{font-size:12px!important}
       <div id="gasprog-text" class="gasprog"></div>
       <div class="chart-wrap" style="height:260px" data-canvas-for="chart-gasprog"><canvas id="chart-gasprog"></canvas></div>
     </div>
-    <div class="card g7" data-src="gas_sites">
+    <div class="card g5" data-src="gas_sites">
       <div class="card-hdr"><div><div class="card-title">Gasspeicher-Standorte</div>
         <div class="card-sub" id="gassites-sub">GIE AGSI+ je Anlage · Kreisgröße = Arbeitsgasvolumen · Farbe = Füllstand</div></div></div>
       <div class="map-wrap" id="map-gassites"><div class="loading"><span class="spin"></span>Lädt…</div></div>
       <div class="map-legend" id="map-gassites-legend"></div>
     </div>
-    <div class="card g5" data-src="gas_sites">
+    <div class="card g7" data-src="gas_sites">
       <div class="card-hdr"><div><div class="card-title">Speicher nach Größe</div><div class="card-sub">Füllstand, Gas im Speicher und Netto-Ein-/Ausspeisung des letzten Gastags</div></div></div>
       <div id="gassites-tbl" style="max-height:470px;overflow:auto"><div class="loading"><span class="spin"></span></div></div>
     </div>
@@ -2101,7 +2201,7 @@ main [style*="font-size:11px"]{font-size:12px!important}
 
 <!-- LAGE (Marktlage & Versorgung) -->
 <div class="panel" id="panel-lage">
-  <div class="lage-hero">
+  <div class="lage-hero" hidden>
     <div id="lage-hero-content">
       <div class="lage-hero-title">Marktlage & Versorgung</div>
       <div class="lage-hero-sub">Wird geladen…</div>
@@ -2325,6 +2425,7 @@ main [style*="font-size:11px"]{font-size:12px!important}
   <div class="st" id="st-vo"><span class="dot"></span>Vor Ort</div>
   <div class="st" id="st-news"><span class="dot"></span>News</div>
   <div style="margin-left:auto;white-space:nowrap">
+    <a href="analytics.html" style="color:var(--text3)">Energie Analytics</a> ·
     <a href="#" onclick="ueberOeffnen();return false" style="color:var(--text3)">Über diese Seite</a> ·
     <a href="#" onclick="openConsent();return false" style="color:var(--text3)">Datenschutz</a>
     · Alle Preise ohne Gewähr
@@ -2451,6 +2552,8 @@ function renderRangeBar(tab) {
   // Weather is the one tab whose data lies in the future, so its selector
   // reads forward rather than back.
   const label = tab === 'wetter' ? 'Vorschau' : 'Zeitraum';
+  const zusatz = tab === 'fav' ? document.getElementById('fav-akt') : null;   // Favoriten: Export und Auswahl rechts in der Leiste
+  if (zusatz) zusatz.remove();
   bar.innerHTML = `
     <span class="range-bar-lbl">${label}</span>
     <div class="range-opts">
@@ -2461,6 +2564,7 @@ function renderRangeBar(tab) {
       }).join('')}
     </div>
   `;
+  if (zusatz) bar.appendChild(zusatz);
   bar.querySelectorAll('.range-opt').forEach(btn => {
     btn.addEventListener('click', () => {
       if (btn.disabled) return;
@@ -2493,6 +2597,7 @@ const TAB_FILES = {
   jahr:        ['kennzahlen','kennzahlen_tage'],
   fav:         ['fuel','heating_oil','energy_charts','gas_storage','commodities','makro','eurostat_prices','kennzahlen','bnetza_gas','gas_storage_history','smard','strom_live'],
   vergleich:   [],   // lädt nur, was die gewählten Reihen brauchen
+  entw:        ['fuel','energy_charts','gas_storage','commodities','makro','kennzahlen','bnetza_gas','gas_storage_history','strom_live'],
   // (die Kacheln nutzen die langen Reihen aus energy_charts, commodities, gas_storage_history und makro)
   karte:       ['energy_charts','gas_storage','eurostat_prices','fuel','expansion','gas_sites','vor_ort','kreise_struktur'],
   makro:       ['makro'],
@@ -2887,6 +2992,7 @@ const SOURCE_CADENCE_H = {
 };
 
 const SOURCE_LABEL = {
+  laender:'Länderdaten (Energy-Charts, Eurostat u. a.)', laender_jahre:'Energy-Charts (Jahreswerte je Land)',
   smard:'SMARD / Bundesnetzagentur', energy_charts:'Energy-Charts / Fraunhofer ISE',
   gas_storage:'GIE AGSI+', entsog:'ENTSOG', weather:'Open-Meteo',
   commodities:'Yahoo Finance', fx:'EZB', fuel:'Tankerkönig',
@@ -3223,6 +3329,7 @@ async function loadFile(name) {
 }
 
 async function loadForTab(tab) {
+  try { await landLaden(tab); } catch (e) { console.error('landLaden', e); }
   const needed = (TAB_FILES[tab]||[]).filter(f=>!D[f]);
   if(!needed.length) return;
   const res = await Promise.allSettled(needed.map(f=>loadFile(f)));
@@ -3339,7 +3446,7 @@ function renderStromLive() {
     const lbl = pts.map(([t]) => (t.endsWith('T00:00') ? liveTag(t) + ' ' : '') + liveUhr(t));
     const m = PM?.v?.filter(v => v != null) || [], i0 = m.length ? PM.v.indexOf(Math.min(...m)) : -1, i1 = m.length ? PM.v.indexOf(Math.max(...m)) : -1;
     document.getElementById('live-preis-satz').textContent = m.length ? `· morgen Ø ${fmtN(m.reduce((a, b) => a + b, 0) / m.length, 0)} €/MWh, am günstigsten ${liveUhr(PM.ts[i0])} (${fmtN(PM.v[i0], 0)}), am teuersten ${liveUhr(PM.ts[i1])} (${fmtN(PM.v[i1], 0)})` : '· Preise für morgen ab etwa 13 Uhr';
-    mkChart('chart-live-preis', 'line', lbl, [{label: 'Day-Ahead DE-LU', data: pts.map(p => p[1]), borderColor: '#2563eb', backgroundColor: '#2563eb18', fill: true, borderWidth: 1.6, pointRadius: 0, stepped: 'before'}], {
+    mkChart('chart-live-preis', 'line', lbl, [{label: `Day-Ahead ${L.bzn || 'DE-LU'}`, data: pts.map(p => p[1]), borderColor: '#2563eb', backgroundColor: '#2563eb18', fill: true, borderWidth: 1.6, pointRadius: 0, stepped: 'before'}], {
       scales: {x: {ticks: {autoSkip: false, maxRotation: 0, color: '#8c98a8', font: {size: 10}, callback: (v, k) => /^(heute|morgen)|T(06|12|18):00/.test(pts[k][0]) || pts[k][0].endsWith('T00:00') ? (pts[k][0].endsWith('T00:00') ? liveTag(pts[k][0]) : liveUhr(pts[k][0])) : ''}, grid: {display: false}},
                y: {ticks: {color: '#8c98a8', font: {size: 10}}, grid: {color: '#eef2f6'}, title: {display: true, text: '€/MWh', color: '#8c98a8', font: {size: 10}}}},
       plugins: {legend: {display: false}, endLabels: {on: false}}});
@@ -4202,7 +4309,7 @@ function renderGas() {
   const colors=['#39d353','#58a6ff','#3fb950','#f85149','#bc8cff','#d29922','#f0883e'];
   document.getElementById('kpi-gas').innerHTML=kpis(list.map((k,i)=>{
     const d=gasNode(gs,k); const last=d?.data?.filter(x=>x.fill_pct!=null).at(-1);
-    return {label:d?.name||k.toUpperCase(),val:last?.fill_pct!=null?fmtN(last.fill_pct,1):'—',unit:'% Füllstand',color:colors[i]};
+    return {label:(d?.name||k.toUpperCase()).replace(' (computed)',''),val:last?.fill_pct!=null?fmtN(last.fill_pct,1):'—',unit:'% Füllstand',color:colors[i]};
   }));
   // Same day one year earlier, from the multi-year archive where it exists.
   const vorjahr = (k, date) => {
@@ -7694,6 +7801,7 @@ function initLand() {
 // ══════════════════════════════════════════════
 const RENDERS={
   vergleich:renderVergleich,
+  entw:renderEntwicklungen,
   strom:renderStrom, strompreise:renderStrompreise, markt:renderMarkt,
   gas:() => { renderGas(); try { kernGas(); } catch(e) { console.error('kernGas', e); }
     try { renderGasPrognose(); } catch(e) { console.error('renderGasPrognose', e); }
@@ -7784,19 +7892,334 @@ const GROESSE_KEY = 'energydash:groesse', GROESSE_F = {kompakt: .82, normal: 1, 
 let GROESSE = (() => { try { return localStorage.getItem(GROESSE_KEY) || 'normal'; } catch (e) { return 'normal'; } })();
 function groesseAnwenden(wurzel) {
   document.documentElement.dataset.groesse = GROESSE;
-  const f = innerWidth > 760 ? (GROESSE_F[GROESSE] || 1) : 1;
+  const f = GROESSE_F[GROESSE] || 1;
+  document.documentElement.style.setProperty('--gf', f);
+  document.querySelectorAll('#groesse-seg button').forEach(b => b.classList.toggle('an', b.dataset.g === GROESSE));
   (wurzel || document).querySelectorAll('.chart-wrap').forEach(w => {
     const h0 = w.dataset.h0 || (w.style.height.endsWith('px') ? parseFloat(w.style.height) : null);
     if (!h0) return; w.dataset.h0 = h0;
     const soll = Math.round(h0 * f) + 'px'; if (w.style.height !== soll) w.style.height = soll;
   });
 }
-(() => { const los = () => { const w = document.getElementById('groesse-wahl'); if (w) w.value = GROESSE; groesseAnwenden(); };
+(() => { const los = () => groesseAnwenden();
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', los) : setTimeout(los, 0); })();
 function groesseSetzen(g) {
   GROESSE = GROESSE_F[g] ? g : 'normal'; try { localStorage.setItem(GROESSE_KEY, GROESSE); } catch (e) {}
   groesseAnwenden(); Object.values(CH).forEach(c => { try { c.resize(); } catch (e) {} });
 }
+
+// ══════════════════════════════════════════════
+// LÄNDERDATEN: dieselben Grafiken für andere Länder
+// ══════════════════════════════════════════════
+// Ist oben ein anderes Land gewählt, lädt die Seite data/laender/<iso>.json (Strom, Preise, Reihen,
+// Wetter) und für Jahreswerte <iso>_jahre.json. Die Zeichenfunktionen der Reiter bleiben unverändert:
+// Sie bekommen die Länderdaten im Format der deutschen Daten untergeschoben (landTausch) und zeichnen
+// wie gewohnt. Karten, die so ein Land zeigen, bekommen den Ländernamen in Titel und Quellenzeile.
+const LAND_TABS = new Set(['strom', 'jahr', 'erneuerbare', 'markt', 'kraftstoff', 'makro', 'lage', 'wetter', 'vergleich', 'fav']);
+const LANDJ_TABS = new Set(['jahr', 'makro', 'lage', 'vergleich', 'fav']);
+const LANDR_TABS = new Set(['makro', 'lage', 'kraftstoff', 'vergleich', 'fav']);
+const LAND_PARTNER = {Germany: 'Deutschland', Austria: 'Österreich', Belgium: 'Belgien', 'Czech Republic': 'Tschechien', Denmark: 'Dänemark',
+  France: 'Frankreich', Luxembourg: 'Luxemburg', Netherlands: 'Niederlande', Norway: 'Norwegen', Poland: 'Polen', Sweden: 'Schweden',
+  Switzerland: 'Schweiz', Italy: 'Italien', Spain: 'Spanien', Portugal: 'Portugal', 'United Kingdom': 'Großbritannien', Slovenia: 'Slowenien',
+  Hungary: 'Ungarn', Slovakia: 'Slowakei', Lithuania: 'Litauen', Finland: 'Finnland', Estonia: 'Estland', Latvia: 'Lettland', Greece: 'Griechenland',
+  Croatia: 'Kroatien', Romania: 'Rumänien', Bulgaria: 'Bulgarien', Ireland: 'Irland', Malta: 'Malta', Montenegro: 'Montenegro', Serbia: 'Serbien'};
+async function landLaden(tab) {
+  const iso = landGlobal(); if (iso === 'DE' || !LAND_TABS.has(tab)) return;
+  const datei = iso.toLowerCase(), jobs = [];
+  if (!D['land_' + iso]) jobs.push(loadFile('laender/' + datei).then(r => { if (r) { if (D['land_' + iso]?.reihen) r.reihen = D['land_' + iso].reihen; D['land_' + iso] = r; } }));
+  // Eurostat- und Oil-Bulletin-Reihen liegen in einer eigenen Datei (ändert sich nur einmal am Tag)
+  if (LANDR_TABS.has(tab) && !D['landr_' + iso]) jobs.push(loadFile('laender/' + datei + '_reihen').then(r => { D['landr_' + iso] = r || {}; }));
+  if (LANDJ_TABS.has(tab) && !D['landj_' + iso]) jobs.push(loadFile('laender/' + datei + '_jahre').then(r => { D['landj_' + iso] = r || {fehlt: true}; }));
+  await Promise.allSettled(jobs);
+  if (D['land_' + iso] && D['landr_' + iso]?.reihen) D['land_' + iso].reihen = D['landr_' + iso].reihen;
+}
+function landKontext() {
+  const iso = landGlobal(); if (iso === 'DE') return null;
+  const L = D['land_' + iso]; if (!L) return null;
+  const J = D['landj_' + iso];
+  return {iso, L, J: J && !J.fehlt ? J : null, name: landName(iso)};
+}
+// Daten tauschen, Funktion ausführen, zurücktauschen
+function landTausch(ersatz, fn) {
+  const alt = {}; for (const k in ersatz) { alt[k] = D[k]; D[k] = ersatz[k]; }
+  try { return fn(); } finally { for (const k in alt) D[k] = alt[k]; }
+}
+// Karte als Länderkarte kennzeichnen: Titel/Untertitel anpassen (Original merken), Quelle setzen
+function landKarte(anker, K, opt = {}) {
+  const el = document.getElementById(anker);
+  // „Keine Daten“ ersetzt manchmal die Leinwand – dann die Karte über ihren Titel finden
+  const card = el?.closest('.card') || (opt.finde && [...document.querySelectorAll('.panel .card')].find(c => opt.finde.test(c.dataset.t0 || c.querySelector('.card-title')?.textContent || '')));
+  if (!card) return null;
+  const t = card.querySelector('.card-title'), s = card.querySelector('.card-sub');
+  if (!card.dataset.t0) { card.dataset.t0 = t?.textContent || ''; card.dataset.s0 = s?.textContent || ''; card.dataset.src0 = card.dataset.src || ''; }
+  const ersetze = x => x.replace(/\bDeutschland\b/g, K.name).replace(/\bDE\b(?!-)/g, K.name);
+  if (t) t.textContent = opt.titel ?? ersetze(card.dataset.t0);
+  if (s) s.textContent = opt.sub ?? ersetze(card.dataset.s0);
+  card.dataset.region = 'LAND'; card.dataset.src = 'laender';
+  setTimeout(() => { try { landTausch({laender: D['land_' + K.iso]}, () => stamp(anker, 'laender', opt.stamp || K.name)); } catch (e) {} }, 0);
+  return card;
+}
+function landKartenZurueck(tab) {
+  document.querySelectorAll(`#panel-${tab} .card[data-t0]`).forEach(card => {
+    const t = card.querySelector('.card-title'), s = card.querySelector('.card-sub');
+    if (t) t.textContent = card.dataset.t0; if (s) s.textContent = card.dataset.s0;
+    card.dataset.src = card.dataset.src0; if (card.dataset.region === 'LAND') delete card.dataset.region;
+    delete card.dataset.t0; delete card.dataset.s0; delete card.dataset.src0;
+    card.querySelectorAll('.card-stamp').forEach(x => x.remove());
+  });
+}
+// Ortszeit Berlin als „JJJJ-MM-TTTHH:MM“ (Format der deutschen Live-Daten)
+const _berlinIso = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+const landIso = t => _berlinIso.format(new Date(t * 1000)).replace(' ', 'T');
+
+// ── Adapter ins Format der deutschen Dateien ──
+const EC_SMARD = {wind_onshore: ['Wind onshore'], wind_offshore: ['Wind offshore'], solar: ['Solar'], biomass: ['Biomass'],
+  hydro: ['Hydro Run-of-River', 'Hydro water reservoir'], other_renewables: ['Geothermal', 'Marine', 'Other renewables', 'Renewable'],
+  nuclear: ['Nuclear'], lignite: ['Fossil brown coal / lignite', 'Fossil peat', 'Fossil oil shale'], hard_coal: ['Fossil hard coal', 'Fossil coal-derived gas'],
+  natural_gas: ['Fossil gas'], pumped_storage: ['Hydro pumped storage'], other_conventional: ['Fossil oil', 'Waste', 'Others', 'Other'], load: ['Load']};
+function landSmard(L) {
+  const E = L?.erzeugung; if (!E?.ts?.length) return null;
+  const series = {};
+  for (const [k, namen] of Object.entries(EC_SMARD)) {
+    const cols = namen.map(n => E.typen[n]).filter(Boolean); if (!cols.length) continue;
+    series[k] = E.ts.map((t, i) => ({ts: t * 1000, v: cols.reduce((a, c) => a + (c[i] || 0), 0)}));
+  }
+  return {series};
+}
+const landPreisEC = L => L?.preis?.ts?.length ? {unix_seconds: L.preis.ts, price: L.preis.v} : null;
+function landLive(L) {
+  const out = {abgerufen: L?.geladen?.strom, bzn: L?.preis?.bzn};
+  if (L?.ampel?.ts?.length) out.ampel = {ts: L.ampel.ts.map(landIso), anteil: L.ampel.anteil, stufe: L.ampel.stufe};
+  if (L?.preis?.ts?.length) {
+    const heute = landIso(Date.now() / 1000).slice(0, 10), morgen = landIso(Date.now() / 1000 + 86400).slice(0, 10);
+    for (const [k, tag] of [['preis_heute', heute], ['preis_morgen', morgen]]) {
+      const idx = L.preis.ts.map((t, i) => [landIso(t), i]).filter(([s]) => s.startsWith(tag));
+      if (idx.length) out[k] = {ts: idx.map(x => x[0]), v: idx.map(x => L.preis.v[x[1]]), datum: tag};
+    }
+  }
+  if (L?.prognose) { out.prognose = {}; for (const [k, r] of Object.entries(L.prognose)) out.prognose[k] = {ts: r.ts.map(landIso), v: r.v}; }
+  return out;
+}
+function landInst(L) {
+  const Lg = L?.leistung; if (!Lg?.jahre) return null;
+  return {time: Lg.jahre.map(String), production_types: Object.entries(Lg.typen).map(([name, data]) => ({name, data}))};
+}
+function landEE(L) {
+  const E = L?.ee_tag; if (!E?.daten?.length) return null;
+  return {unix_seconds: E.daten.map(d => Date.parse(d + 'T12:00:00Z') / 1000), ren_share: E.anteil};
+}
+// Monatsmittel Spotpreis und Verbrauch zum Vorjahresmonat aus den Tagessummen der Jahreskennzahlen
+function landMonate(J) {
+  const T = J?.tage?.jahre || {}, preis = {}, last = {};
+  for (const [j, t] of Object.entries(T)) {
+    (t.h || []).forEach((h, i) => { const d = new Date(Date.UTC(+j, 0, 1 + i)).toISOString().slice(0, 7);
+      const p = preis[d] ||= [0, 0]; p[0] += t.preis_h[i] || 0; p[1] += h || 0;
+      const l = last[d] ||= [0, 0]; l[0] += t.last[i] || 0; l[1]++; });
+  }
+  const monate = Object.keys(preis).sort(), jetzt = new Date().toISOString().slice(0, 7);
+  return {preis: monate.filter(m => m < jetzt && preis[m][1] > 400).map(m => ({date: m + '-01', v: +(preis[m][0] / preis[m][1]).toFixed(2)})),
+    lastYoy: monate.filter(m => m < jetzt).map(m => { const vj = last[`${+m.slice(0, 4) - 1}${m.slice(4)}`]; return vj && vj[0] && last[m][1] >= 27 ? {date: m + '-01', v: +((last[m][0] / vj[0] - 1) * 100).toFixed(2)} : null; }).filter(Boolean)};
+}
+function landMakro(K) {
+  const series = {};
+  for (const [id, r] of Object.entries(K.L.reihen || {})) series['de_' + id] = r;
+  if (K.J) { const M = landMonate(K.J);
+    if (M.preis.length) series.de_power_price = {label: 'Großhandelspreis Strom (Monatsmittel)', unit: '€/MWh', group: 'strom', quelle: 'Energy-Charts (Fraunhofer ISE)', series: M.preis};
+    if (M.lastYoy.length) series.de_power_load_yoy = {label: 'Stromverbrauch', unit: '% zum Vorjahresmonat', group: 'strom', quelle: 'Energy-Charts (Fraunhofer ISE)', series: M.lastYoy}; }
+  const Lg = K.L.leistung;
+  if (Lg?.jahre) {
+    const summe = (namen, i) => { const w = namen.map(n => Lg.typen[n]?.[i]).filter(x => x != null); return w.length ? w.reduce((a, b) => a + b, 0) : null; };
+    const solar = Lg.typen['Solar DC'] ? ['Solar DC'] : ['Solar AC'];
+    for (const [sid, namen, label] of [['de_cap_ra420', solar, 'Photovoltaik'], ['de_cap_ra300', ['Wind onshore', 'Wind offshore'], 'Wind'],
+        ['de_cap_cf', ['Fossil brown coal / lignite', 'Fossil hard coal', 'Fossil gas', 'Fossil oil', 'Other, non-renewable', 'Biomass'], 'Kohle, Gas, Öl, Biomasse'], ['de_cap_n9000', ['Nuclear'], 'Kernkraft']]) {
+      const s = Lg.jahre.map((j, i) => ({date: `${j}-01-01`, v: summe(namen, i)})).filter(p => p.v != null && +p.date.slice(0, 4) <= new Date().getFullYear());
+      if (s.length) series[sid] = {label, unit: 'GW', group: 'leistung', quelle: 'Energy-Charts (Fraunhofer ISE)', series: s};
+    }
+  }
+  return {series};
+}
+// Verbraucherpreisindex: HICP-Indizes auf 2020 = 100 umgerechnet, Namen wie bei Destatis
+function landVpi(L) {
+  const R = L?.reihen || {}, es = {};
+  for (const [name, id] of [['Strom', 'hicp_strom'], ['Gas', 'hicp_gas'], ['Kraftstoffe', 'hicp_kraftstoff']]) {
+    const s = R[id]?.series || []; const b = s.filter(p => p.date.startsWith('2020')); if (!b.length) continue;
+    const basis = b.reduce((a, p) => a + p.v, 0) / b.length;
+    es[name] = s.map(p => ({period: p.date.slice(0, 7), v: +(p.v / basis * 100).toFixed(1)}));
+  }
+  return Object.keys(es).length ? {energy_series: es} : null;
+}
+
+function landKZ(K) {
+  const Lg = K.L.leistung, cap = {};
+  if (Lg?.jahre) for (const [key, namen] of [['solar', ['Solar DC', 'Solar AC']], ['wind_on', ['Wind onshore']], ['wind_off', ['Wind offshore']]]) {
+    const n = namen.find(x => Lg.typen[x]); if (!n) continue;
+    cap[key] = Object.fromEntries(Lg.jahre.map((j, i) => [j, Lg.typen[n][i]]).filter(x => x[1] != null)); }
+  return {years: K.J.years.filter(y => !y._leer), capacity_gw: cap};
+}
+// ── Je Reiter: Länderdaten unterschieben ──
+const LAND_RENDER = {
+  strom(K, fn) {
+    const ec = D.energy_charts || {}, sm = landSmard(K.L), pr = landPreisEC(K.L);
+    if (pr) { const key = {ES: 'price_es', SE: 'price_se3'}[K.iso]; if (key && !ec[key]) ec[key] = pr; }   // für die Preisauswahl
+    landTausch({smard: sm, energy_charts: {...ec, price_de: pr || {unix_seconds: [], price: []}, frequency: ['NO', 'SE'].includes(K.iso) ? null : ec.frequency}, strom_live: landLive(K.L)}, fn);
+    try { renderPriceChart(); } catch (e) {} try { renderEuDayAhead(); } catch (e) {}
+    if (['NO', 'SE'].includes(K.iso)) { const f = document.getElementById('live-freq'); if (f) f.innerHTML = ''; }   // Nordisches Netz: eigene Frequenz
+    const bis = K.L.erzeugung?.bis, alt = bis && Date.now() - Date.parse(bis) > 2 * 864e5;
+    const hinweis = alt ? ` · Erzeugungsdaten liegen erst bis ${new Date(bis).toLocaleDateString('de-DE')} vor` : '';
+    // Erzeugung älter als der gewählte Zeitraum (z. B. Dänemark): die letzten gemeldeten Tage trotzdem zeigen
+    if (alt && sm && !document.getElementById('chart-gen')) {     // „keine Daten“ hat die Leinwand ersetzt
+      const card = [...document.querySelectorAll('#panel-strom .card')].find(c => /Stromerzeugung nach Quelle/.test(c.dataset.t0 || c.querySelector('.card-title')?.textContent || ''));
+      const w = card?.querySelector('.chart-wrap') || card?.querySelector('.nodata')?.parentElement; if (w) w.innerHTML = '<canvas id="chart-gen"></canvas>'; }
+    if (alt && sm) { try { const s0 = sm.series, keys = ['wind_onshore', 'wind_offshore', 'solar', 'biomass', 'hydro', 'nuclear', 'lignite', 'hard_coal', 'natural_gas'];
+      const ts = (s0.load || s0.wind_onshore || []).map(p => p.ts), lk = {}; keys.forEach(k => (s0[k] || []).forEach(p => { (lk[p.ts] ||= {})[k] = p.v; }));
+      mkChart('chart-gen', 'line', ts.map(fmtTs), keys.filter(k => s0[k]).map(k => ({label: LN[k] || k, data: ts.map(t => lk[t]?.[k] != null ? lk[t][k] / 1000 : null), borderColor: C[k] || '#0e6cb6', backgroundColor: (C[k] || '#0e6cb6') + '25', fill: true, borderWidth: 1.5})),
+        {plugins: {legend: {display: true, labels: {color: '#56657a', boxWidth: 8, font: {size: 10}, padding: 8}}}});
+      document.querySelectorAll('#kpi-strom .kpi').forEach((k, i) => { if (i > 0) { const u = k.querySelector('.kpi-unit'); if (u && !/Stand/.test(u.textContent)) u.textContent += ` · Stand ${new Date(bis).toLocaleDateString('de-DE')}`; } });
+    } catch (e) { console.error(e); } }
+    const keinePreise = !K.L.preis;
+    if (keinePreise || alt) {
+      landKarte('chart-residual', K, {finde: /Spotpreis gegen Residuallast/, sub: keinePreise ? `Für ${K.name} gibt es keine einheitliche Gebotszone und damit keinen gemeinsamen Preis` : `Erzeugungsdaten liegen nur bis ${new Date(bis).toLocaleDateString('de-DE')} vor, die Preise sind aktuell – keine gemeinsame Zeit`});
+      if (keinePreise) landKarte('chart-spikes', K, {finde: /Preisspitzen/, sub: `Für ${K.name} gibt es keine einheitliche Gebotszone`});
+    }
+    landKarte('chart-live-preis', K, {titel: `Heute und morgen · ${K.name}`, sub: `Stromampel, Day-Ahead-Preise (${K.L.preis?.bzn || '–'}) und Prognose · Energy-Charts (Fraunhofer ISE)`});
+    landKarte('chart-gen', K, {titel: `Stromerzeugung nach Quelle · ${K.name}`, sub: `Energy-Charts (Fraunhofer ISE) · stündlich · öffentliche Nettoerzeugung${hinweis}`});
+    landKarte('mix-donut', K, {titel: `Erzeugungsmix · ${K.name}`, sub: `letzte gemeldete Stunde${hinweis}`});
+    if (!keinePreise && !alt) landKarte('chart-residual', K, {sub: `${K.name} · Last minus Wind und Sonne gegen den Day-Ahead-Preis (${K.L.preis?.bzn || '–'})`});
+    if (!keinePreise) landKarte('chart-spikes', K, {sub: `${K.name} · Gebotszone ${K.L.preis?.bzn || '–'} · Stunden je Tag`});
+  },
+  jahr(K, fn) {
+    if (!K.J?.years?.some(y => !y._leer)) {
+      document.getElementById('kpi-jahr').innerHTML = '';
+      document.getElementById('jahr-grid').innerHTML = `<div class="card"><div class="nodata">Die Jahreskennzahlen für ${K.name} werden gerade aus Energy-Charts berechnet und erscheinen mit den nächsten Datenläufen.</div></div>`;
+      const tb = document.getElementById('jahr-tabelle'); if (tb) tb.innerHTML = '';
+      return;
+    }
+    landTausch({kennzahlen: landKZ(K), kennzahlen_tage: K.J.tage}, fn);
+    const sub = document.getElementById('jahr-tab-sub'); if (sub) sub.textContent = sub.textContent.replace(/Deutschland/g, K.name);
+    document.querySelectorAll('#panel-jahr .card').forEach(c => { c.dataset.region = 'LAND'; });
+  },
+  erneuerbare(K, fn) {
+    const ec = D.energy_charts || {};
+    landTausch({smard: landSmard(K.L), energy_charts: {...ec, installed_de: landInst(K.L), ren_share_de: landEE(K.L)}}, fn);
+    landKarte('chart-installed', K, {titel: `Installierte Leistung · ${K.name}`, sub: 'Energy-Charts (Fraunhofer ISE) · GW · jährlich'});
+    landKarte('chart-ren-share', K, {sub: `${K.name} · Anteil Erneuerbarer an der Last, Tagesmittel · Energy-Charts`});
+  },
+  markt(K, fn) {
+    fn();
+    // Day-Ahead: gewähltes Land gegen Deutschland
+    try { const ec = D.energy_charts || {}, co = rangeCutoffSec('markt');
+      const key = {AT: 'price_at', FR: 'price_fr', PL: 'price_pl', CH: 'price_ch', NL: 'price_nl', BE: 'price_be', CZ: 'price_cz', DK: 'price_dk1', NO: 'price_no2', IT: 'price_it_north'}[K.iso];
+      const land = (key && ec[key]?.unix_seconds?.length) ? ec[key] : landPreisEC(K.L), de = ec.price_de;
+      if (land && de?.unix_seconds) {
+        const ts = [...new Set([...land.unix_seconds, ...de.unix_seconds])].filter(t => t >= co).sort((a, b) => a - b);
+        const m = z => Object.fromEntries(z.unix_seconds.map((t, i) => [t, z.price[i]]));
+        const ml = m(land), md = m(de);
+        mkChart('chart-da-multi', 'line', ts.map(t => fmtTs(t * 1000)), [
+          {label: K.name, data: ts.map(t => ml[t] ?? null), borderColor: '#d97706', backgroundColor: 'transparent', borderWidth: 2, spanGaps: true},
+          {label: 'Deutschland (DE-LU)', data: ts.map(t => md[t] ?? null), borderColor: C.de, backgroundColor: 'transparent', borderWidth: 1.6, spanGaps: true}],
+          {plugins: {legend: {display: true, labels: {color: '#56657a', boxWidth: 8, font: {size: 10}}}}});
+        landKarte('chart-da-multi', K, {titel: `Day-Ahead · ${K.name} und Deutschland`, sub: `Gebotszone ${K.L.preis?.bzn || key || '–'} gegen DE-LU · Energy-Charts`});
+      } else landKarte('chart-da-multi', K, {sub: `Für ${K.name} gibt es keine einheitliche Gebotszone · gezeigt werden einzelne Zonen`});
+      } catch (e) { console.error('markt land', e); }
+    const H = K.L.handel; if (!H?.partner) return;
+    const flows = {};
+    for (const [p, werte] of Object.entries(H.partner)) { if (p === 'sum') continue; const n = LAND_PARTNER[p] || p;
+      const mw = werte.map(v => (v || 0) * 1000 / 24);
+      flows[n + '->DE_LU'] = mw.map(v => ({v: Math.max(0, v)})); flows['DE_LU->' + n] = mw.map(v => ({v: Math.max(0, -v)})); }
+    landTausch({entsoe: {crossborder_flows: flows}}, () => { try { renderCrossBorder(); } catch (e) { console.error(e); } });
+    landKarte('chart-cross', K, {titel: `Stromhandel mit den Nachbarn · ${K.name}`, sub: `Mittel der letzten ${H.tage.length} Tage in MW · grün = Import, rot = Export · Energy-Charts`});
+  },
+  makro(K, fn) {
+    landTausch({makro: landMakro(K)}, fn);
+    landKarte('chart-mw-power', K, {finde: /Großhandelspreis Strom und Verbrauch/, sub: K.L.preis ? 'Monatsmittel €/MWh (links) · Stromverbrauch % zum Vorjahresmonat (rechts) · Energy-Charts'
+      : (K.J ? `Für ${K.name} gibt es keinen einheitlichen Großhandelspreis` : `Monatswerte für ${K.name} werden noch aus Energy-Charts berechnet`)});
+    landKarte('chart-mw-preise', K, {sub: '% zum Vorjahr · Eurostat (harmonisierter Verbraucherpreisindex, Erzeugerpreise)'});
+    landKarte('chart-mw-fec-q', K, {}); landKarte('chart-mw-fec-s', K, {}); landKarte('chart-mw-cap', K, {});
+    if (K.L.reihen?.fuel_e95) landKarte('chart-mw-fuel', K, {});
+    if (K.L.reihen?.pexp_ind) landKarte('chart-mw-stimmung', K, {});
+  },
+  lage(K, fn) {
+    landTausch({destatis_vpi: landVpi(K.L) || D.destatis_vpi, smard: landSmard(K.L)}, fn);
+    if (landVpi(K.L)) landKarte('chart-lage-vpi', K, {sub: `${K.name} · Eurostat, harmonisierter Verbraucherpreisindex · 2020 = 100`});
+    if (K.L.erzeugung) landKarte('chart-lage-co2', K, {titel: `CO₂-Intensität Strommix · ${K.name}`, sub: 'Schätzung aus der Erzeugung je Träger (Energy-Charts) · gCO₂/kWh'});
+  },
+  wetter(K, fn) {
+    if (!K.L.wetter) return fn();
+    const ort = K.L.wetter_ort || K.name;
+    ['solar-city', 'wind-city'].forEach(id => { const s = document.getElementById(id); if (!s) return; if (!s.dataset.o0) s.dataset.o0 = s.innerHTML; s.innerHTML = `<option>${ort}</option>`; });
+    landTausch({weather: {cities: {[ort]: K.L.wetter}}}, fn);
+    landKarte('chart-solar', K, {}); landKarte('chart-wind', K, {});
+  },
+};
+// Zurück auf Deutschland: Ortsauswahl beim Wetter wiederherstellen
+function landWetterZurueck() { ['solar-city', 'wind-city'].forEach(id => { const s = document.getElementById(id); if (s?.dataset.o0) { s.innerHTML = s.dataset.o0; delete s.dataset.o0; } }); }
+// Reiter-Renderer einhüllen
+for (const tab of Object.keys(LAND_RENDER)) {
+  const orig = RENDERS[tab]; if (!orig) continue;
+  RENDERS[tab] = () => { landKartenZurueck(tab); if (tab === 'wetter') landWetterZurueck();
+    const K = landKontext(); return K ? LAND_RENDER[tab](K, orig) : orig(); };
+}
+// Funktionen, die auch außerhalb des Reiter-Renderns laufen (Auswahl, Nachladen)
+const _jahrVerlaufDE = jahrVerlauf;
+jahrVerlauf = function (...a) { const K = landKontext(); if (!K?.J) return _jahrVerlaufDE(...a);
+  return landTausch({kennzahlen: landKZ(K), kennzahlen_tage: K.J.tage}, () => _jahrVerlaufDE(...a)); };
+const _wetterChartsDE = renderWetterCharts;
+renderWetterCharts = function () { const K = landKontext(); if (!K?.L.wetter) return _wetterChartsDE();
+  return landTausch({weather: {cities: {[K.L.wetter_ort || K.name]: K.L.wetter}}}, _wetterChartsDE); };
+const _archivDE = renderArchiv;
+renderArchiv = async function () { const K = landKontext(); if (!K) return _archivDE(); return renderArchivLand(K); };
+// Langzeit-Archiv eines Landes aus den Tagessummen der Jahreskennzahlen (seit 2015)
+function renderArchivLand(K) {
+  const T = K.J?.tage?.jahre;
+  if (!T) { noData('chart-archiv-spot', `Tageswerte für ${K.name} werden noch berechnet`); noData('chart-archiv-mix', `Tageswerte für ${K.name} werden noch berechnet`); return; }
+  const co = rangeCutoffMs('lage'), tage = [];
+  for (const [j, t] of Object.entries(T)) (t.last || []).forEach((l, i) => { const d = new Date(Date.UTC(+j, 0, 1 + i)); if (d.getTime() < co || !l) return;
+    tage.push({date: d.toISOString().slice(0, 10), preis: t.h?.[i] ? t.preis_h[i] / t.h[i] : null, ee: l ? t.ee[i] / l * 100 : null, neg: t.neg_h?.[i] || 0}); });
+  tage.sort((a, b) => a.date < b.date ? -1 : 1);
+  if (tage.some(x => x.preis != null)) {
+    mkChart('chart-archiv-spot', 'line', tage.map(x => x.date), [{label: `Tagesmittel ${K.name}`, data: tage.map(x => x.preis != null ? +x.preis.toFixed(2) : null), borderColor: '#0e6cb6', backgroundColor: 'rgba(14,108,182,0.10)', fill: true, borderWidth: 1.6, spanGaps: true}],
+      {plugins: {legend: {display: true, labels: {color: '#56657a', boxWidth: 8, font: {size: 10}}}}, scales: {x: {ticks: {maxTicksLimit: 10}}, y: {title: {display: true, text: 'EUR/MWh', color: '#8c98a8', font: {size: 10}}}}});
+    landKarte('chart-archiv-spot', K, {titel: `Langzeit-Archiv · Strompreis ${K.name}`, sub: `Tagesmittel Day-Ahead (${K.L.preis?.bzn || '–'}) aus Energy-Charts · ${tage.length} Tage`});
+  } else { noData('chart-archiv-spot', `Für ${K.name} gibt es keine einheitliche Gebotszone`); landKarte('chart-archiv-spot', K, {finde: /Langzeit-Archiv · Strompreis/, titel: `Langzeit-Archiv · Strompreis ${K.name}`, sub: 'kein einheitlicher Großhandelspreis'}); }
+  mkChart('chart-archiv-mix', 'line', tage.map(x => x.date), [{label: 'EE-Anteil an der Last %', data: tage.map(x => x.ee != null ? +x.ee.toFixed(1) : null), borderColor: '#1f9d55', backgroundColor: 'rgba(31,157,85,0.10)', fill: true, borderWidth: 1.6, spanGaps: true}],
+    {plugins: {legend: {display: true, labels: {color: '#56657a', boxWidth: 8, font: {size: 10}}}}, scales: {x: {ticks: {maxTicksLimit: 8}}, y: {min: 0, title: {display: true, text: 'EE-Anteil %', color: '#8c98a8', font: {size: 10}}}}});
+  landKarte('chart-archiv-mix', K, {titel: `Langzeit-Archiv · Erneuerbare ${K.name}`, sub: 'Anteil Erneuerbarer an der Last, Tageswerte aus Energy-Charts'});
+}
+// Kraftstoffe: Wochenwerte des Weekly Oil Bulletin statt Tankstellen- und TECSON-Daten
+function kraftstoffLand(K) {
+  const R = K.L.reihen || {}, e95 = R.fuel_e95?.series || [], die = R.fuel_diesel?.series || [], hz = R.fuel_heating?.series || [];
+  if (!e95.length && !die.length) return;
+  const vor = (s, tage) => { const z = new Date(Date.parse(s.at(-1).date) - tage * 864e5).toISOString().slice(0, 10); return [...s].reverse().find(p => p.date <= z); };
+  const kachel = (label, s, farbe) => { if (!s.length) return null; const a = s.at(-1), v = vor(s, 28);
+    return {label, val: fmtN(a.v, 3), unit: `€/l · ${K.name} · Woche vom ${fmtDatum(a.date)}`, color: farbe,
+      delta: v ? `${a.v >= v.v ? '▲' : '▼'} ${fmtN(Math.abs((a.v / v.v - 1) * 100), 1)} % in 4 Wochen` : null}; };
+  const k = document.getElementById('kpi-kraftstoff');
+  if (k) k.innerHTML = kpis([kachel('Super 95', e95, '#0e6cb6'), kachel('Diesel', die, '#7e57c2'), kachel('Heizöl', hz, '#f0883e')].filter(Boolean));
+  ['fuel-zus', 'heizoel-zus'].forEach(id => { const x = document.getElementById(id); if (x) x.innerHTML = ''; });
+  const co = rangeCutoffMs('kraftstoff'), ab = new Date(co).toISOString().slice(0, 10);
+  let t = [...new Set([...e95, ...die].map(p => p.date))].sort().filter(d => d >= ab); if (t.length < 6) t = [...new Set([...e95, ...die].map(p => p.date))].sort().slice(-6);
+  const m1 = new Map(e95.map(p => [p.date, p.v])), m2 = new Map(die.map(p => [p.date, p.v]));
+  if (document.getElementById('chart-fuel-history')) {
+    mkChart('chart-fuel-history', 'line', t.map(d => fmtDatum(d)), [
+      {label: 'Super 95', data: t.map(d => m1.get(d) ?? null), borderColor: '#0e6cb6', backgroundColor: 'transparent', borderWidth: 2, spanGaps: true},
+      {label: 'Diesel', data: t.map(d => m2.get(d) ?? null), borderColor: '#7e57c2', backgroundColor: 'transparent', borderWidth: 2, spanGaps: true}],
+      {plugins: {legend: {display: true, labels: {color: '#56657a', boxWidth: 8, font: {size: 10}}}}});
+    const c = landKarte('chart-fuel-history', K, {titel: `Landesschnitt ${K.name} — Trend`, sub: 'EU-Kommission, Weekly Oil Bulletin · Wochenwerte mit Steuern · €/l'});
+    c?.querySelectorAll('.kern').forEach(x => x.remove());
+  }
+  if (hz.length && document.getElementById('chart-heatoil-hist')) {
+    const jahre = {}; hz.forEach(p => { (jahre[p.date.slice(0, 4)] ||= []).push(p.v); });
+    const J = Object.keys(jahre).sort().slice(-12);
+    mkChart('chart-heatoil-hist', 'bar', J, [{label: '€/l', data: J.map(j => +(jahre[j].reduce((a, b) => a + b, 0) / jahre[j].length).toFixed(3)), backgroundColor: '#f0883e', borderRadius: 3}],
+      {plugins: {legend: {display: false}}});
+    landKarte('chart-heatoil-hist', K, {titel: `Heizöl · jährliche Mittel · ${K.name}`, sub: 'EU-Kommission, Weekly Oil Bulletin · €/l mit Steuern'});
+    const kh = document.getElementById('kpi-heizoel'); const kk = kachel('Heizöl', hz, '#f0883e'); if (kh && kk) kh.innerHTML = kpis([kk]);
+  }
+}
+const _kraftstoffDE = renderKraftstoff;
+renderKraftstoff = async function (...a) { const r = await _kraftstoffDE(...a); const K = landKontext(); if (K) { landKartenZurueck('kraftstoff'); kraftstoffLand(K); } else landKartenZurueck('kraftstoff'); return r; };
+const _heizoelDE = renderHeizoel;
+renderHeizoel = function (...a) { const r = _heizoelDE(...a); const K = landKontext(); if (K) kraftstoffLand(K); return r; };
 
 function renderTab(tab){
   _tabStand[tab] = tabSignatur(tab);
@@ -8038,7 +8461,7 @@ function vgTage(feld) {
   return aus;
 }
 function vgKatalog() {
-  if (window._vgKat) return window._vgKat;
+  if (window._vgKat && (typeof landGlobal !== 'function' || landGlobal() === 'DE')) return window._vgKat;
   const K = [];
   for (const k of FAV_KATALOG) { if (k.art || !k.reihe) continue;
     K.push({id: k.id, name: k.lbl, einheit: k.unit, gruppe: k.g === 'Verbraucher' ? 'Preise für Verbraucher' : k.g === 'Großhandel' ? 'Großhandel' : 'Versorgung', quelle: FAV_QUELLE[k.id] || '', dateien: TAB_FILES.fav, lade: () => k.reihe()}); }
@@ -8087,8 +8510,20 @@ function vgKatalog() {
     lade: async () => { const L = D.fx?.lang; if (L?.kurse?.[c]) return L.daten.map((d, i) => [d, L.kurse[c][i]]).filter(p => p[1] != null); return (D.fx?.series_90d?.[c] || []).map(p => [p.date, p.v]); }});
   for (const [id, r] of Object.entries(D.makro?.series || {})) { if (K.some(k => k.name === r.label)) continue;
     K.push({id: 'm:' + id, name: r.label + (/fec_/.test(id) ? ' (Endenergie)' : ''), einheit: r.unit || '', gruppe: 'Makro', quelle: r.quelle || 'Makroreihen', dateien: ['makro'], lade: async () => (r.series || []).map(p => [p.date, p.v])}); }
+  // Gewähltes Land: seine Reihen (Eurostat, Oil Bulletin) und Tageswerte Strom aus den Jahreskennzahlen
+  const LK = typeof landKontext === 'function' ? landKontext() : null;
+  if (LK) {
+    for (const [id, r] of Object.entries(LK.L.reihen || {})) K.push({id: `L:${LK.iso}:${id}`, name: `${r.label} · ${LK.name}`, einheit: r.unit || '', gruppe: `Land: ${LK.name}`,
+      quelle: r.quelle || 'Eurostat', dateien: [], lade: async () => (r.series || []).map(p => [p.date, p.v])});
+    const T = LK.J?.tage?.jahre;
+    if (T) { const tage = f => Object.keys(T).sort().flatMap(j => (T[j].last || []).map((l, i) => { const S = Object.fromEntries((LK.J.tage.felder || []).map(x => [x, (T[j][x] || [])[i] || 0])); const v = f(S);
+        return l && v != null && isFinite(v) ? [new Date(Date.UTC(+j, 0, 1 + i)).toISOString().slice(0, 10), +v.toFixed(3)] : null; }).filter(Boolean));
+      for (const [id, name, einheit, f] of [['t_spot', 'Strom Day-Ahead (Tagesmittel)', '€/MWh', S => S.h ? S.preis_h / S.h : null], ['t_ee', 'Erneuerbare an der Last', '%', S => S.last ? S.ee / S.last * 100 : null],
+          ['t_wind', 'Windstrom', 'GWh je Tag', S => (S.wind_an + S.wind_see) / 1000], ['t_solar', 'Solarstrom', 'GWh je Tag', S => S.solar / 1000], ['t_neg', 'Stunden mit negativen Preisen', 'h je Tag', S => S.neg_h]])
+        K.push({id: `L:${LK.iso}:${id}`, name: `${name} · ${LK.name}`, einheit, gruppe: `Land: ${LK.name}`, quelle: 'Energy-Charts (Fraunhofer ISE)', dateien: [], lade: async () => tage(f)}); }
+  }
   // Gibt es Daten, die erst nach dem Laden bekannt sind (Rohstoffe, Makro), wird der Katalog danach neu gebaut
-  if (D.commodities && D.makro && D.fx && D.bnetza_gas && D.energy_futures && D.eurostat_oil) window._vgKat = K;
+  if (D.commodities && D.makro && D.fx && D.bnetza_gas && D.energy_futures && D.eurostat_oil && !LK) window._vgKat = K;
   return K;
 }
 async function vgDatenLaden(ids) {
@@ -8110,7 +8545,13 @@ function vgKorr(a, b) { const n = a.length; if (n < 8) return null; const ma = a
 
 async function renderVergleich() {
   const K0 = vgKatalog();
-  document.getElementById('vg-vorschlaege').innerHTML = '<span class="note">Vorschläge:</span>' + VG_VORSCHLAEGE.map(([n], i) => `<button class="chip" onclick="vgVorschlag(${i})">${n}</button>`).join('');
+  const LKv = landKontext();
+  const landVor = LKv ? [[`Strompreis ${LKv.name} und Deutschland`, [`L:${LKv.iso}:t_spot`, 't:spot'], 'werte', '1y'],
+    [`Energiepreise ${LKv.name} und Deutschland`, [`L:${LKv.iso}:vpi_energy_yoy`, 'vpi_energie', `L:${LKv.iso}:cpi_yoy`, 'inflation'], 'werte', '5y'],
+    [`Sprit ${LKv.name} und Deutschland`, [`L:${LKv.iso}:fuel_diesel`, 'm:de_fuel_diesel'], 'werte', '2y'],
+    [`Erneuerbare ${LKv.name} und Deutschland`, [`L:${LKv.iso}:t_ee`, 't:ee'], 'werte', '2y']] : [];
+  window._vgLandVor = landVor;
+  document.getElementById('vg-vorschlaege').innerHTML = '<span class="note">Vorschläge:</span>' + landVor.map(([n], i) => `<button class="chip chip-land" onclick="vgLandVorschlag(${i})">${n}</button>`).join('') + VG_VORSCHLAEGE.map(([n], i) => `<button class="chip" onclick="vgVorschlag(${i})">${n}</button>`).join('');
   const knopf = (id, L, akt, fn) => { document.getElementById(id).innerHTML = L.map(([k, l]) => `<button class="range-opt${k === akt ? ' active' : ''}" onclick="${fn}('${k}')">${l}</button>`).join(''); };
   knopf('vg-zeitraum', VG_ZEIT, VG.zeit, 'vgZeit'); knopf('vg-modus', VG_MODUS, VG.modus, 'vgModus'); knopf('vg-takt', VG_TAKT, VG.takt, 'vgTakt');
   vgGemerktZeigen();
@@ -8118,7 +8559,8 @@ async function renderVergleich() {
   const K = vgKatalog(), gruppen = [...new Set(K.map(k => k.gruppe))];
   const opts = sel => gruppen.map(g => `<optgroup label="${g}">${K.filter(k => k.gruppe === g).map(k => `<option value="${k.id}"${k.id === sel ? ' selected' : ''}>${k.name}${k.einheit ? ' (' + k.einheit + ')' : ''}</option>`).join('')}</optgroup>`).join('');
   VG.ids = VG.ids.filter(id => K.some(k => k.id === id)).slice(0, 4);
-  document.getElementById('vg-reihen').innerHTML = VG.ids.map((id, i) => `<div class="vg-reihe"><i style="background:${VG_FARBEN[i]}"></i><select onchange="vgSetze(${i},this.value)" aria-label="Reihe ${i + 1}">${opts(id)}</select>${VG.ids.length > 1 ? `<button class="vg-x" onclick="vgWeg(${i})" aria-label="Reihe entfernen">×</button>` : ''}</div>`).join('')
+  document.getElementById('vg-reihen').innerHTML = VG.ids.map((id, i) => `<div class="vg-reihe"><i style="background:${VG_FARBEN[i]}"></i><select onchange="vgSetze(${i},this.value)" aria-label="Reihe ${i + 1}">${opts(id)}</select>${(() => { const fid = favKatalog().some(f => f.id === id && !f.vg) ? id : 'v:' + id, an = favLesen().includes(fid);
+      return `<button class="mini-star${an ? ' an' : ''}" onclick="favUmschalten('${fid}', event);renderVergleich()" title="${an ? 'Aus den Favoriten entfernen' : 'Als Kachel in die Favoriten'}">${an ? '★' : '☆'}</button>`; })()}${VG.ids.length > 1 ? `<button class="vg-x" onclick="vgWeg(${i})" aria-label="Reihe entfernen">×</button>` : ''}</div>`).join('')
     + (VG.ids.length < 4 ? `<div class="vg-reihe vg-neu"><i></i><select onchange="vgSetze(${VG.ids.length},this.value)" aria-label="Reihe hinzufügen"><option value="">+ Reihe hinzufügen</option>${opts('')}</select></div>` : '');
   // Daten laden, rastern, auf den Zeitraum schneiden
   if (!VG_ZEIT.some(z => z[0] === VG.zeit)) VG.zeit = '1y';
@@ -8161,6 +8603,7 @@ function vgWeg(i) { VG.ids.splice(i, 1); renderVergleich(); }
 function vgZeit(z) { VG.zeit = z; renderVergleich(); }
 function vgModus(m) { VG.modus = m; renderVergleich(); }
 function vgTakt(t) { VG.takt = t; renderVergleich(); }
+function vgLandVorschlag(i) { const [, ids, modus, zeit] = (window._vgLandVor || [])[i] || []; if (!ids) return; Object.assign(VG, {ids: [...ids], modus, zeit, takt: 'auto'}); renderVergleich(); }
 function vgVorschlag(i) { const [, ids, modus, zeit] = VG_VORSCHLAEGE[i]; Object.assign(VG, {ids: [...ids], modus, zeit, takt: 'auto'}); renderVergleich(); }
 function vgGemerktLesen() { try { return JSON.parse(localStorage.getItem(VG_MERK) || '[]'); } catch (e) { return []; } }
 function vgGemerktZeigen() { const L = vgGemerktLesen(), K = vgKatalog();
@@ -8259,7 +8702,7 @@ function renderJahr() {
   const {stichtag, liste} = jahrWerte(), akt = liste.at(-1), vor = liste.at(-2);
   const stTxt = stichtag ? `${+stichtag.slice(3)}.${+stichtag.slice(0, 2)}.` : '';
   const sub = document.getElementById('jahr-sub');
-  if (sub) sub.textContent = `Deutschland · Energy-Charts (Fraunhofer ISE) · ${jahrSicht === 'voll' ? 'volle Kalenderjahre' + (akt.partial ? `, ${akt.jahr} bisher` : '') : `jeweils 1. Januar bis ${stTxt}`}`;
+  if (sub) sub.textContent = `${landKontext()?.name || 'Deutschland'} · Energy-Charts (Fraunhofer ISE) · ${jahrSicht === 'voll' ? 'volle Kalenderjahre' + (akt.partial ? `, ${akt.jahr} bisher` : '') : `jeweils 1. Januar bis ${stTxt}`}`;
   document.getElementById('jahr-erkl').innerHTML = jahrSicht === 'ytd'
     ? `<b>Jahr bis heute:</b> jedes Jahr vom 1. Januar bis zum ${stTxt} – so lässt sich ${akt.jahr} fair mit den Vorjahren vergleichen.`
     : jahrSicht === 'voll' ? `<b>Gesamtjahr:</b> volle Kalenderjahre. ${akt.partial ? `${akt.jahr} läuft noch und ist deshalb nicht mit den Vorjahren vergleichbar – dafür „Jahr bis heute“.` : ''}`
@@ -8281,7 +8724,8 @@ function renderJahr() {
       return `<div class="jahr-gruppe"><h3 class="jahr-gr-t">${gr}</h3><div class="jahr-reihe">${L.map(([k, lbl, unit, dec, , note]) => {
         const w = akt.werte[k], v = vor?.werte[k], diff = w != null && v != null ? w - v : null;
         return `<div class="jahr-k" data-src="kennzahlen">
-          <div class="jahr-k-t" title="${note.replace(/"/g, '&quot;')}">${lbl}</div>
+          <div class="jahr-k-t" title="${note.replace(/"/g, '&quot;')}">${lbl}${(() => { const fid = k === 'neg_hours' ? 'neg_stunden' : 'jz:' + k, an = favLesen().includes(fid);
+            return `<button class="mini-star${an ? ' an' : ''}" onclick="favUmschalten('${fid}', event);renderJahr()" title="${an ? 'Aus den Favoriten entfernen' : 'Als Kachel in die Favoriten'}" aria-label="${lbl} als Favorit">${an ? '★' : '☆'}</button>`; })()}</div>
           <div class="jahr-k-w"><b>${fmtN(w, dec)}</b> <span>${unit}</span>${akt.partial && jahrSicht === 'voll' ? ' <em>bisher</em>' : ''}</div>
           <div class="jahr-k-d">${diff != null ? `${diff >= 0 ? '+' : '−'}${fmtN(Math.abs(diff), dec)} ${unit} ggü. ${vor.jahr}` : '&nbsp;'}</div>
           <div class="jahr-k-c" data-canvas-for="jk-${k}"><canvas id="jk-${k}"></canvas></div></div>`; }).join('')}</div></div>`; }).join('');
@@ -8582,12 +9026,28 @@ async function gotoKarte(tab, anker, vor) {
 function favOeffnen(id) {
   const k = favKatalog().find(x => x.id === id); if (!k) return;
   zurueckMerken('Favoriten');
+  if (id.startsWith('v:')) { entwVergleich([id.slice(2)]); return; }
   const z = FAV_ZIEL[id] || (id.startsWith('idx:') ? ['rohstoffe','chart-idx'] : null);
   if (z) gotoKarte(z[0], z[1], z[2]); else gotoTab(k.tab);
 }
 
 const kurzDatum = d => { const x = new Date(String(d).slice(0, 10) + 'T12:00:00Z'); return `${x.getUTCDate()}.${x.getUTCMonth() + 1}.${String(x.getUTCFullYear()).slice(2)}`; };
-function favKatalog() { return FAV_KATALOG.concat(idxFavs()); }
+// Alles, was sich als Kachel anheften lässt: feste Kennzahlen, eigene Indizes, Jahreskennzahlen (jz:…) und jede Reihe
+// aus Vergleichen (v:…). Reihen aus Vergleichen laden ihre Dateien erst, wenn die Kachel gezeichnet wird.
+function jahrFavs() {
+  return JAHR_KZ.filter(([key]) => key !== 'neg_hours').map(([key, name, unit, dec, gruppe, note]) => ({id: 'jz:' + key, g: 'Jahreskennzahlen', lbl: name + ' (Jahr)', ico: '', col: '#2563eb',
+    unit: unit || 'Faktor', _einheit: unit ? `${unit}, Jahreswert` : 'Jahreswert', dec, tab: 'jahr', gut: null, jahr: true, why: `${name}: ${note}. Jahreswerte; das laufende Jahr bis heute.`,
+    reihe: async () => (D.kennzahlen?.years || []).filter(y => y[key] != null).map(y => [`${y.year}-12-31`, +y[key]])}));
+}
+const VG_DEC = {'%': 1, '€/l': 3, '°C': 1, 'GWh je Tag': 0, 'Mio. m³': 0, '1.000 t': 0, 'h je Tag': 1, 'GWh je Tag ': 0};
+function vgFavs(basis) {
+  let K = []; try { K = vgKatalog(); } catch (e) {}
+  return K.filter(k => !basis.some(b => b.id === k.id)).map(k => ({id: 'v:' + k.id, g: 'Reihen: ' + k.gruppe, lbl: k.name, ico: '', col: '#2563eb', unit: k.einheit || '',
+    dec: VG_DEC[k.einheit] ?? 2, tab: 'vergleich', gut: null, vg: true, why: `${k.name} · Quelle: ${k.quelle}. Antippen öffnet die Reihe in Vergleichen.`,
+    reihe: async () => { await vgDatenLaden([k.id]); const x = vgKatalog().find(y => y.id === k.id) || k; return (await x.lade()) || []; }}));
+}
+function favKatalog() { const b = FAV_KATALOG.concat(idxFavs(), jahrFavs()); return b.concat(vgFavs(b)); }
+function favName(id) { return favKatalog().find(k => k.id === id)?.lbl || id; }
 
 // Bundesnetzagentur: Kalenderwochen je Jahr -> Datumsreihe (Montag der Woche)
 function kwMontag(jahr, kw) {
@@ -8684,7 +9144,7 @@ function favLesen() {
     if (Array.isArray(v)) {
       if (!localStorage.getItem('energydash:fav_spot') && !v.includes('spot_heute')) { v.unshift('spot_heute'); localStorage.setItem(FAV_KEY, JSON.stringify(v)); }
       localStorage.setItem('energydash:fav_spot', '1');
-      return v.filter(id => favKatalog().some(k => k.id === id)); } } catch(e) {}
+      const K = favKatalog(); return v.filter(id => id.startsWith('v:') || K.some(k => k.id === id)); } } catch(e) {}
   return FAV_DEFAULT.slice();
 }
 function favSchreiben(ids) { try { localStorage.setItem(FAV_KEY, JSON.stringify(ids)); } catch(e) {} }
@@ -8711,11 +9171,12 @@ function renderFavPicker() {
   const el = document.getElementById('fav-picker');
   if (!el || el.hidden) return;
   const ids = favLesen();
-  const gruppen = [...new Set(favKatalog().map(k => k.g))];
+  const KP = favKatalog().filter(k => !k.vg || ids.includes(k.id));
+  const gruppen = [...new Set(KP.map(k => k.g))];
   el.innerHTML = gruppen.map(g => `<h4>${g}</h4><div class="chips">` +
-    favKatalog().filter(k => k.g === g).map(k =>
+    KP.filter(k => k.g === g).map(k =>
       `<button class="mod-chip${ids.includes(k.id) ? ' on' : ''}" onclick="favUmschalten('${k.id}')">${ids.includes(k.id) ? '★' : '☆'} ${k.lbl}</button>`).join('') +
-    '</div>').join('') +
+    '</div>').join('') + '<p class="note" style="margin:10px 0 0">Weitere Reihen: über die Suche oben oder im Reiter Vergleichen mit ☆ anheften.</p>' +
     `<div style="margin-top:10px"><button class="mod-reset" style="margin:0" onclick="favSchreiben(FAV_DEFAULT.slice());renderFav();renderFavBar()">Standardauswahl wiederherstellen</button></div>`;
 }
 
@@ -8784,7 +9245,7 @@ function entwSpark(r, farbe, opt = {}) {
 }
 function entwVergleich(ids, modus = 'werte', zeit = '1y', takt = 'auto') {
   Object.assign(VG, {ids: ids.slice(0, 4), modus, zeit, takt}); vgMerken();
-  zurueckMerken('Favoriten'); gotoTab('vergleich');
+  zurueckMerken(activeTab === 'entw' ? 'Was sich abzeichnet' : 'Favoriten'); gotoTab('vergleich');
   setTimeout(() => { if (activeTab === 'vergleich') renderVergleich(); }, 60);   // auch wenn der Reiter schon gezeichnet war
 }
 const entwVz = (x, d = 1) => `${x >= 0 ? '+' : '−'}${fmtN(Math.abs(x), d)}`;
@@ -8890,7 +9351,7 @@ async function renderEntwicklungen() {
       <button class="entw-alle entw-alle2" onclick="entwVergleich(['strom_da', 'g:the_da', 'diesel', 'brent'], 'index', ${JSON.stringify(F.id === 'ytd' ? 'ytd' : F.id === '12m' ? '1y' : F.id === '7t' ? '7t' : '1m').replace(/"/g, "'")}, ${JSON.stringify(F.tage > 120 ? 'woche' : 'tag').replace(/"/g, "'")})" title="Strom, Gas, Diesel und Rohöl in einer Grafik, Start = 100">Preise in einer Grafik ↗</button>
       <span class="note">rot = ungünstig, grün = günstig für Verbraucher · Verlauf antippen = in einer Grafik vergleichen</span></div>
     <div class="entw-wahl" id="entw-wahl"${offen ? '' : ' hidden'}>${alle.map(b => `<label><input type="checkbox"${ENTW.aus.includes(b.id) ? '' : ' checked'} onchange="entwUmschalten('${b.id}', this.checked)"> ${NAMEN[b.id] || b.id}</label>`).join('')}</div>
-    <ul>${B.map((b, i) => `<li class="r${b.r}"><span class="entw-p" aria-hidden="true">${pf[b.r][0]}</span><span class="entw-t" role="link" tabindex="0" title="Zum Reiter" onclick="zurueckMerken('Favoriten');gotoTab('${b.tab}')">${b.t}</span>${b.sp ? `<button class="entw-spb" title="${b.vg ? 'In einer Grafik vergleichen' : ''}" onclick="${b.vg ? `entwVergleich(window._entwB[${i}].vg)` : `gotoTab('${b.tab}')`}">${entwSpark(b.sp, farbe[b.r], {nl: b.nl, ab: b.ab})}</button>` : ''}</li>`).join('')}</ul>`;
+    <ul>${B.map((b, i) => `<li class="r${b.r}"><span class="entw-p" aria-hidden="true">${pf[b.r][0]}</span><span class="entw-t" role="link" tabindex="0" title="Zum Reiter" onclick="zurueckMerken('Was sich abzeichnet');gotoTab('${b.tab}')">${b.t}</span>${b.sp ? `<button class="entw-spb" title="${b.vg ? 'In einer Grafik vergleichen' : ''}" onclick="${b.vg ? `entwVergleich(window._entwB[${i}].vg)` : `gotoTab('${b.tab}')`}">${entwSpark(b.sp, farbe[b.r], {nl: b.nl, ab: b.ab})}</button>` : ''}</li>`).join('')}</ul>`;
 }
 
 // Installierte Leistung: Ist (Energy-Charts), gesetzliche Ziele (EEG 2023, WindSeeG) und auf Wunsch ein Ausbaupfad der
@@ -8902,10 +9363,12 @@ const ZIELE_WIND = {2030: 145, 2035: 197, 2045: 230};    // an Land + auf See; 2
 async function renderInstalliert() {
   const inst = D.energy_charts?.installed_de; if (!inst?.time) return;
   let sz = ''; try { sz = localStorage.getItem(INST_KEY) || ''; } catch (e) {}
-  const sel = document.getElementById('inst-szenario'); if (sel) sel.value = sz;
+  const LK = landKontext(); if (LK) sz = '';                     // Szenarien und gesetzliche Ziele gibt es hier nur für Deutschland
+  const sel = document.getElementById('inst-szenario'); if (sel) { sel.value = sz; sel.hidden = !!LK; }
   if (sz && !D.szenarien) { const r = await loadFile('szenarien'); if (r) D.szenarien = r; }
   const S = sz ? D.szenarien?.szenarien?.[sz] : null;
-  const reihe = n => (inst.production_types || []).find(p => p.name === n)?.data || [];
+  const reihe = n => (inst.production_types || []).find(p => p.name === n)?.data
+    || (n === 'Solar DC' ? (inst.production_types || []).find(p => p.name === 'Solar AC' || p.name === 'Solar')?.data : null) || [];
   const istJ = inst.time.map(Number), letzt = istJ.reduce((a, j, i) => [reihe('Solar DC')[i], reihe('Wind onshore')[i]].some(v => v != null) ? j : a, 0);
   const jahre = S ? [...new Set([...istJ, ...D.szenarien.jahre])].filter(j => j <= 2045).sort((a, b) => a - b) : istJ;
   const auf = n => { const r = reihe(n); return jahre.map(j => { const i = istJ.indexOf(j); return i >= 0 && j <= letzt ? r[i] ?? null : null; }); };
@@ -8932,14 +9395,14 @@ async function renderInstalliert() {
   ds = ds.filter(d => d.data.some(v => v != null));
   mkChart('chart-installed', 'line', jahre.map(String), ds, {plugins: {legend: {display: true, labels: {color: '#56657a', boxWidth: 8, font: {size: 10}}}, endLabels: {on: false}, tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmtN(c.raw, 0)} GW`}}}, scales: {y: {title: {display: true, text: 'GW', color: '#8c98a8', font: {size: 10}}}}});
   const sub = document.getElementById('inst-sub'), card = sub?.closest('.card');
-  if (sub) sub.textContent = S ? `Ist bis ${letzt} (Energy-Charts) · gestrichelt: Szenario „${S.name}“ der Fraunhofer-ISE-Studie 2024 · Rauten: gesetzliche Ziele 2030–2045`
+  if (sub && !LK) sub.textContent = S ? `Ist bis ${letzt} (Energy-Charts) · gestrichelt: Szenario „${S.name}“ der Fraunhofer-ISE-Studie 2024 · Rauten: gesetzliche Ziele 2030–2045`
                                : 'Energy-Charts · GW · jährlich · gestrichelt: gesetzliche Ausbauziele';
   if (card) card.dataset.quelle = S ? `Energy-Charts; ${D.szenarien.quelle}` : 'Energy-Charts (Fraunhofer ISE)';
   const erkl = document.getElementById('inst-erkl');
   // Stand gegen die gesetzlichen Ziele (auch ohne Szenario)
   const li0 = istJ.indexOf(letzt), wert = n => reihe(n)[li0] || 0;
   const zielZeile = `<b>Ziele nach Gesetz:</b> Solar ${fmtN(wert('Solar DC'), 0)} von ${ZIELE_GW.solar[2030]} GW für 2030 (${fmtN(wert('Solar DC') / ZIELE_GW.solar[2030] * 100, 0)} %), danach ${ZIELE_GW.solar[2035]} GW 2035 und ${ZIELE_GW.solar[2040]} GW 2040 · Wind an Land ${fmtN(wert('Wind onshore'), 0)} von ${ZIELE_GW.wind_an[2030]} GW (${fmtN(wert('Wind onshore') / ZIELE_GW.wind_an[2030] * 100, 0)} %) · Wind auf See ${fmtN(wert('Wind offshore'), 1)} von ${ZIELE_GW.wind_see[2030]} GW (${fmtN(wert('Wind offshore') / ZIELE_GW.wind_see[2030] * 100, 0)} %), ${ZIELE_GW.wind_see[2045]} GW bis 2045. Quelle der Ziele: EEG 2023 § 4, WindSeeG § 1.`;
-  if (erkl) { if (!S) erkl.innerHTML = zielZeile; else {
+  if (erkl) { if (LK) erkl.innerHTML = ''; else if (!S) erkl.innerHTML = zielZeile; else {
     const i30 = D.szenarien.jahre.indexOf(2030), li = istJ.indexOf(letzt);
     const so = reihe('Solar DC'), wa = reihe('Wind onshore'), ws = reihe('Wind offshore'), wi = i => (wa[i] || 0) + (ws[i] || 0);
     const teil = (name, ziel, jetzt, vorher) => { const noetig = (ziel - jetzt) / Math.max(1, 2030 - letzt), zuletzt = jetzt - vorher;
@@ -8957,6 +9420,7 @@ async function renderFav() {
     grid.innerHTML = `<div class="nodata" style="grid-column:1/-1">Noch keine Favoriten. Über „Auswahl ändern“ hinzufügen.</div>`;
     return;
   }
+  if (ids.some(id => id.startsWith('v:'))) await vgDatenLaden(ids.filter(id => id.startsWith('v:')).map(id => id.slice(2)));
   const items = ids.map(id => favKatalog().find(k => k.id === id)).filter(Boolean);
   const reihen = await Promise.all(items.map(k => k.reihe().catch(() => [])));
   const reihenSauber = items.map((k, i) => (reihen[i] || []).filter(p => p[0] && p[1] != null && !isNaN(p[1])).sort((a, b) => a[0].localeCompare(b[0])));
@@ -9022,7 +9486,6 @@ async function renderFav() {
                   callback:v => v === 0 ? '0' : fmtN(v, Math.abs(v) < 10 ? 2 : 0)}}}}});
   });
   renderFavGrafiken();
-  renderEntwicklungen();
   document.getElementById('fav-foot').innerHTML =
     'Rot = für Verbraucher ungünstige Richtung, Grün = günstige. Quellen: Tankerkönig, TECSON, Eurostat, Energy-Charts, GIE AGSI+, Yahoo Finance, SMARD, Destatis. Ein Klick auf eine Kachel öffnet den passenden Reiter.';
 }
@@ -9648,18 +10111,38 @@ async function renderFavBar() {
   } finally { _favBarLaeuft = false; }
 }
 
+// Suche über alles: Kennzahlen und Reihen (★ anheften), Grafiken in allen Reitern, Ebenen der Kreiskarte, Reiter.
+// Alle Suchwörter müssen vorkommen; Umlaute und ein paar gängige Begriffe werden angeglichen.
+const SUCH_SYN = {spot: 'day-ahead börse', spotpreis: 'day-ahead börsenstrom', börsenstrompreis: 'day-ahead', strompreis: 'strom preis', gaspreis: 'gas preis ttf the',
+  sprit: 'diesel benzin super e10 e5 kraftstoff', benzin: 'super e10 e5', wärmepumpe: 'wärmepumpe heizen', pv: 'solar', photovoltaik: 'solar', windkraft: 'wind',
+  lng: 'lng flüssiggas', import: 'import importe', export: 'export exporte', co2: 'co₂ co2 emission', inflation: 'inflation verbraucherpreise'};
+const suchNorm = t => String(t || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/₂/g, '2');
+function suchTreffer(text, woerter) { const h = suchNorm(text); return woerter.every(w => w.some(v => h.includes(v))); }
+function suchKarte(tab, nr) { const card = document.querySelectorAll(`#panel-${tab} .card`)[nr]; if (!card) return;
+  if (!card.id) card.id = `such-${tab}-${nr}`;
+  zurueckMerken(document.querySelector(`.tab[data-tab="${activeTab}"]`)?.textContent.trim() || 'Suche');
+  (async () => { if (activeTab !== tab) { gotoTab(tab); await new Promise(r => setTimeout(r, 700)); }
+    card.scrollIntoView({behavior: 'smooth', block: 'start'}); card.classList.remove('ziel'); void card.offsetWidth; card.classList.add('ziel'); })(); }
+function suchEbene(thema, ebene) { VO.thema = thema; VO.ebene = ebene; voSpeichern(); gotoKarte('karte', 'map-vo'); setTimeout(() => { try { renderVorOrt(); } catch (e) {} }, 800); }
 function favSuche(q) {
   const res = document.getElementById('favsuche-res'); if (!res) return;
-  q = (q || '').trim().toLowerCase();
+  q = (q || '').trim();
   if (!q) { res.hidden = true; return; }
-  const fav = favLesen();
-  const kz = favKatalog().filter(k => (k.lbl + ' ' + k.g + ' ' + k.unit).toLowerCase().includes(q)).slice(0, 7);
-  const tabs = [...document.querySelectorAll('.tab')].map(b => [b.dataset.tab, b.textContent.trim()])
-    .filter(([, t]) => t.toLowerCase().includes(q)).slice(0, 4);
-  res.innerHTML = (kz.length ? '<div class="fs-h">Kennzahlen – ★ anheften</div>' + kz.map(k =>
-      `<button class="fs-i" onmousedown="event.preventDefault();favUmschalten('${k.id}')"><span class="fs-s">${fav.includes(k.id) ? '★' : '☆'}</span>${k.lbl}<span class="fs-g">${k.g}</span></button>`).join('') : '') +
-    (tabs.length ? '<div class="fs-h">Reiter</div>' + tabs.map(([id, t]) =>
-      `<button class="fs-i" onmousedown="event.preventDefault();gotoTab('${id}');document.getElementById('favsuche').blur()"><span class="fs-s">→</span>${t}</button>`).join('') : '') ||
+  const woerter = suchNorm(q).split(/\s+/).filter(Boolean).map(w => [w, ...suchNorm(SUCH_SYN[w] || '').split(' ').filter(Boolean)]);
+  const fav = favLesen(), tabName = t => document.querySelector(`.tab[data-tab="${t}"]`)?.textContent.trim() || t;
+  const kz = favKatalog().filter(k => suchTreffer(`${k.lbl} ${k.g} ${k.unit} ${k.why || ''}`, woerter)).sort((a, b) => (a.vg ? 1 : 0) - (b.vg ? 1 : 0)).slice(0, 8);
+  const karten = []; document.querySelectorAll('main .panel').forEach(P => { const tab = P.id.replace('panel-', ''); if (tab === 'fav') return;
+    P.querySelectorAll('.card').forEach((c, nr) => { const t = c.querySelector('.card-title')?.textContent.trim(); if (!t) return;
+      if (suchTreffer(`${t} ${c.querySelector('.card-sub')?.textContent || ''} ${tabName(tab)}`, woerter)) karten.push([tab, nr, t]); }); });
+  const ebenen = []; try { VO_THEMEN.forEach(th => th.ebenen.forEach(id => { const e = VO_EBENEN[id]; if (suchTreffer(`${e.titel} ${e.lbl} ${th.lbl} kreis karte`, woerter)) ebenen.push([th.id, id, e.titel, th.lbl]); })); } catch (e) {}
+  const tabs = [...document.querySelectorAll('.tab')].map(b => [b.dataset.tab, b.textContent.trim()]).filter(([, t]) => suchTreffer(t, woerter)).slice(0, 4);
+  const knopf = (aktion, sym, text, gruppe) => `<button class="fs-i" onmousedown="event.preventDefault();${aktion}"><span class="fs-s">${sym}</span><span class="fs-x">${text}</span>${gruppe ? `<span class="fs-g">${gruppe}</span>` : ''}</button>`;
+  const zu = "document.getElementById('favsuche').blur();document.getElementById('favsuche-res').hidden=true;";
+  res.innerHTML = (kz.length ? '<div class="fs-h">Kennzahlen und Reihen – ★ anheften, Name öffnet</div>' + kz.map(k =>
+      `<div class="fs-z"><button class="fs-stern" onmousedown="event.preventDefault();favUmschalten('${k.id}')" title="${fav.includes(k.id) ? 'Aus den Favoriten entfernen' : 'Als Kachel anheften'}">${fav.includes(k.id) ? '★' : '☆'}</button>${knopf(`${zu}favOeffnen('${k.id}')`, '', k.lbl, k.g.replace('Reihen: ', ''))}</div>`).join('') : '') +
+    (karten.length ? '<div class="fs-h">Grafiken</div>' + karten.slice(0, 7).map(([tab, nr, t]) => knopf(`${zu}suchKarte('${tab}',${nr})`, '→', t, tabName(tab))).join('') : '') +
+    (ebenen.length ? '<div class="fs-h">Kreiskarte</div>' + ebenen.slice(0, 4).map(([th, id, t, tl]) => knopf(`${zu}suchEbene('${th}','${id}')`, '◩', t, tl)).join('') : '') +
+    (tabs.length ? '<div class="fs-h">Reiter</div>' + tabs.map(([id, t]) => knopf(`${zu}gotoTab('${id}')`, '→', t, '')).join('') : '') ||
     '<div class="fs-h">Nichts gefunden</div>';
   res.hidden = false;
 }
@@ -9780,6 +10263,7 @@ function landGlobalFuellen() {
   sel.innerHTML = LAND_GLOBAL_LISTE.map(c => `<option value="${c}">${landName(c)}</option>`).join('');
   sel.value = landGlobal();
   landMenusAbgleichen();
+  landChip();
 }
 
 // Einfache Länder-Menüs der Reiter (Eurostat, Gasspeicher) auf das Kopf-Land setzen
@@ -9792,13 +10276,22 @@ function landMenusAbgleichen() {
   });
 }
 
+// Einstellungen (Zahnrad): Land und Größe; außerhalb klicken oder Esc schließt
+function einstOeffnen(ev) { ev?.stopPropagation(); const m = document.getElementById('einst-menu'), b = document.getElementById('einst-btn'); if (!m) return;
+  m.hidden = !m.hidden; b?.setAttribute('aria-expanded', String(!m.hidden)); }
+document.addEventListener('click', e => { const m = document.getElementById('einst-menu'); if (m && !m.hidden && !e.target.closest('.einst-wrap')) { m.hidden = true; document.getElementById('einst-btn')?.setAttribute('aria-expanded', 'false'); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.getElementById('einst-menu'); if (m) m.hidden = true; } });
+// Ist ein anderes Land als Deutschland gewählt, steht es sichtbar in der Kopfzeile
+function landChip() { const c = document.getElementById('hdr-land'); if (!c) return; const iso = landGlobal();
+  c.hidden = iso === 'DE'; c.textContent = iso === 'DE' ? '' : `Land: ${landName(iso)}`; c.dataset.kurz = iso; }
 function setLandGlobal(iso) {
   try { localStorage.setItem(LAND_GLOBAL_KEY, iso); } catch(e) {}
+  setTimeout(landChip, 0);
   // Kartenspezifische Länder zurücksetzen, damit überall das neue Land gilt
   Object.keys(kartenCfg).forEach(id => { delete kartenCfg[id].land; if (codeZuIso(kartenCfg[id].vgl) === iso) delete kartenCfg[id].vgl; });
   try { localStorage.setItem(KARTEN_KEY, JSON.stringify(kartenCfg)); } catch(e) {}
   landMenusAbgleichen();
-  renderTab(activeTab);
+  loadForTab(activeTab).then(() => renderTab(activeTab));
 }
 
 // ══════════════════════════════════════════════
@@ -9885,7 +10378,15 @@ async function renderFavGrafiken() {
         if (ch) {
           const h = Math.max(200, Math.min(320, src.closest('.chart-wrap')?.offsetHeight || 240));
           const cid = 'favg-' + id;
-          inhalt.innerHTML = `<div class="chart-wrap" style="height:${h}px"><canvas id="${cid}"></canvas></div>`;
+          // Texte der Karte mitnehmen (Kernsatz, Kennzahl, Fortschreibung …): alles ohne Grafik, Auswahl und Quellenzeile
+          const teil = el => el.cloneNode(true).outerHTML.replace(/\sid="[^"]*"/g, '').replace(/\son\w+="[^"]*"/g, '');
+          const vor = [], nach = []; let danach = false;
+          [...card.children].forEach(el => {
+            if (el.contains(src)) { danach = true; return; }
+            if (el.matches('.card-hdr, .card-stamp, .card-ctl, .exp-wrap, .ereig-leg, .ereig-zeile, .ereignisse') || el.querySelector('canvas, select, input, button') || !el.textContent.trim()) return;
+            (danach ? nach : vor).push(teil(el));
+          });
+          inhalt.innerHTML = `${vor.join('')}<div class="chart-wrap" style="height:${h}px"><canvas id="${cid}"></canvas></div>${nach.join('')}`;
           if (CH[cid]) CH[cid].destroy();
           CH[cid] = new Chart(inhalt.querySelector('canvas'), {
             type: ch.config.type,
@@ -10095,6 +10596,15 @@ setInterval(async () => {
     if (m.last_fetch && m.last_fetch !== D.meta?.last_fetch) { Object.keys(D).forEach(k => delete D[k]); await init(); }
   } catch(e) {}
 }, 15 * 60 * 1000);
+</script>
+
+<div class="app-wahl" id="app-wahl" hidden><div class="app-scrim" onclick="appWahlZu()"></div><div class="app-panel" role="dialog" aria-label="Seite wählen"><div class="app-kopf"><button class="app-zu" onclick="appWahlZu()" aria-label="Schließen">×</button></div>
+  <a class="app-w an" href="index.html" aria-current="page" onclick="appWahlZu()"><span class="app-mark">⚡</span><span class="app-t"><b>Energie-Dashboard</b><span>Lage, Preise, Versorgung – laufend aktualisiert</span></span><span class="app-ok">✓</span></a>
+  <a class="app-w" href="analytics.html"><span class="app-mark ana">A</span><span class="app-t"><b>Energie Analytics</b><span>Fragen, Karten, Netz und Vergleiche</span></span></a></div></div>
+<script>
+function appWahlAuf(){ document.getElementById('app-wahl').hidden = false; }
+function appWahlZu(){ document.getElementById('app-wahl').hidden = true; }
+addEventListener('keydown', ev => { if (ev.key === 'Escape') appWahlZu(); });
 </script>
 </body>
 </html>
