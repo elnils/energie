@@ -265,6 +265,15 @@ body{background:var(--bg);font-family:"Source Sans 3",system-ui,-apple-system,"S
   .kopf .treffer{position:fixed;left:10px;right:10px;top:50px;width:auto}
 }
 .kopf .suche svg{pointer-events:none}
+
+.zeitleiste{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--surface);padding:10px 0 10px;margin:4px 0 0;border-bottom:1px solid var(--grid)}
+.zeitleiste .zl-t{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text3)}
+.zeitleiste .zl-opt{display:flex;flex-wrap:wrap;gap:2px;background:var(--bg);padding:2px;border-radius:7px}
+.zeitleiste button{background:transparent;border:0;padding:5px 11px;font:inherit;font-size:13px;color:var(--text2);cursor:pointer;border-radius:5px}
+.zeitleiste button:hover{color:var(--text)}
+.zeitleiste button.an{background:var(--surface);color:var(--text);font-weight:650;box-shadow:0 1px 2px rgba(15,30,55,.12)}
+.zeitleiste .zl-h{font-size:12px;color:var(--text3)}
+@media (max-width:700px){.zeitleiste{gap:4px 8px;padding:8px 0}.zeitleiste .zl-h,.zeitleiste .zl-t{display:none}.zeitleiste .zl-opt{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.zeitleiste button{padding:5px 8px;font-size:12.5px;white-space:nowrap}}
 </style>
 <header class="kopf">
   <div class="marke"><a class="mlogo" href="#start"><span class="logo-mark" aria-hidden="true">⚡</span>Energie<span class="logo-sub">Analytics</span></a><button class="app-chev" id="app-chev" aria-label="Zwischen Energie-Dashboard und Energie Analytics wechseln" title="Dashboard / Analytics"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
@@ -475,7 +484,7 @@ const zeitFmt = ms => new Date(ms).toLocaleString('de-DE', {weekday: 'short', da
 const MON = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
 
 // ═════════ Zeichenhilfen ═════════
-function linien(svg, o) { const cw = svg.parentElement ? svg.parentElement.clientWidth : 0, W0 = o.W || 760, W = cw && cw < W0 ? Math.max(300, cw) : W0, H = Math.round((o.H || 300) * (W < 500 ? .82 : 1)), rl = o.labels === false ? 14 : Math.min(o.rechts || 150, W * .3), m = {l: o.links || 40, r: rl, t: o.einheit ? 26 : 16, b: 26, ...(o.m || {})};
+function linien(svg, o) { zeitKlemme(o); const cw = svg.parentElement ? svg.parentElement.clientWidth : 0, W0 = o.W || 760, W = cw && cw < W0 ? Math.max(300, cw) : W0, H = Math.round((o.H || 300) * (W < 500 ? .82 : 1)), rl = o.labels === false ? 14 : Math.min(o.rechts || 150, W * .3), m = {l: o.links || 40, r: rl, t: o.einheit ? 26 : 16, b: 26, ...(o.m || {})};
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); const alle = o.serien.flatMap(s => s.pts.filter(p => p[1] != null && p[0] >= o.x0 && p[0] <= o.x1).map(p => p[1])).concat((o.band || []).flatMap(b => b.pts.filter(p => p[0] >= o.x0 && p[0] <= o.x1).flatMap(p => [p[1], p[2]])));
   const yT = nice(o.yMin != null ? Math.min(o.yMin, ...alle) : Math.min(...alle), o.yMax != null ? Math.max(o.yMax, ...alle) : Math.max(...alle), o.yn || 4);
   const x = v => m.l + (v - o.x0) / (o.x1 - o.x0) * (W - m.l - m.r), y = v => H - m.b - (v - yT[0]) / (yT.at(-1) - yT[0]) * (H - m.t - m.b);
@@ -897,10 +906,40 @@ const KAT = [['start', 'Start'], ['strom', 'Strom'], ['netz', 'Netz'], ['preise'
 const START = ['netz-live', 'teurer', 'strom-jetzt', 'gasspeicher', 'oekostrom-jahr'];
 const inKat = k => k === 'start' ? START : k === 'gemerkt' ? GEMERKT.filter(id => S[id]) : Object.values(S).filter(d => d.kat.includes(k) && d.id !== 'gemeinde').map(d => d.id);
 
+// ═════════ Zeitraum für alle Grafiken mit Zeitachse (wie im Dashboard) ═════════
+const ZEIT_OPT = [['std', 'Standard'], ['7d', 'Woche', 7], ['30d', 'Monat', 30], ['90d', '3 Mon.', 90], ['ytd', 'Jahr bisher'], ['1y', '1 J.', 365], ['2y', '2 J.', 730], ['5y', '5 J.', 1826], ['max', 'Gesamt']];
+const ZEIT = {k: (() => { try { const v = localStorage.getItem('analytics-zeitraum'); return ZEIT_OPT.some(o => o[0] === v) ? v : 'std'; } catch (e) { return 'std'; } })(),
+  ab() { const o = ZEIT_OPT.find(o => o[0] === this.k); if (!o || o[0] === 'std') return null; if (o[0] === 'max') return Date.UTC(1900, 0, 1); if (o[0] === 'ytd') return Date.UTC(new Date().getFullYear(), 0, 1); return Date.now() - o[2] * 864e5; },
+  name() { return (ZEIT_OPT.find(o => o[0] === this.k) || [])[1]; }};
+// Sicht auf den Zustand einer Grafik: ohne eigenen Ausschnitt gilt der gewählte Zeitraum
+const zeitSicht = (st, d) => new Proxy(st, {get: (t, k) => k === 'x0' && t.x0 == null && d.zeitachse && !t.eigen && ZEIT.ab() != null ? ZEIT.ab() : t[k]});
+function zeitLeiste(I) { const z = document.createElement('div'); z.className = 'zeitleiste';
+  z.innerHTML = `<span class="zl-t">Zeitraum</span><div class="zl-opt" role="group" aria-label="Zeitraum">${ZEIT_OPT.map(([k, n]) => `<button data-zt="${k}" class="${k === ZEIT.k ? 'an' : ''}">${n}</button>`).join('')}</div><span class="zl-h">gilt für alle Grafiken mit Zeitachse</span>`;
+  z.querySelectorAll('[data-zt]').forEach(b => b.onclick = () => { ZEIT.k = b.dataset.zt; try { localStorage.setItem('analytics-zeitraum', ZEIT.k); } catch (e) {}
+    z.querySelectorAll('[data-zt]').forEach(x => x.classList.toggle('an', x === b));
+    Object.entries(ZUSTAND).forEach(([id, st]) => { if (S[id] && S[id].zeitachse) { st.x0 = st.x1 = null; st.eigen = false; } });
+    document.querySelectorAll('.sek').forEach(s => s._zeichne && s._zeichne()); });
+  I.appendChild(z); zeitOben(); }
+const zeitOben = () => { const z = document.querySelector('.zeitleiste'), t = document.querySelector('.tabs'), k = document.querySelector('.kopf'); if (!z) return;
+  const fest = e => e && /sticky|fixed/.test(getComputedStyle(e).position); z.style.top = (fest(t) ? (parseFloat(getComputedStyle(t).top) || 0) + t.offsetHeight : fest(k) ? k.offsetHeight : 0) + 'px'; };
+addEventListener('resize', zeitOben);
+// Zeitachse: Anfang nicht vor den Daten, und mindestens drei Werte zeigen (z. B. Monatswerte bei „Woche“)
+function zeitKlemme(o) { let lo = Infinity, hi = -Infinity; const xs = [];
+  o.serien.forEach(s => s.pts.forEach(p => { if (p[1] == null) return; xs.push(p[0]); if (p[0] < lo) lo = p[0]; if (p[0] > hi) hi = p[0]; }));
+  if (!xs.length || lo < 1e11) return; if (o.x0 < lo) o.x0 = lo;
+  if (xs.filter(v => v >= o.x0 && v <= o.x1).length < 3) { const u = [...new Set(xs)].sort((a, b) => a - b); o.x0 = Math.min(o.x0, u[Math.max(0, u.length - 3)]); if (o.x1 < hi && o.x1 < o.x0) o.x1 = hi; }
+  // Beschriftung: sind zu wenige eigene Marken im Fenster, passende Marken für die Spanne erzeugen
+  if ((o.xTicks || []).filter(t => t[0] >= o.x0 && t[0] <= o.x1).length >= 3) return;
+  const tage = (o.x1 - o.x0) / 864e5, tk = [], d = new Date(o.x0), J = v => String(v).slice(2);
+  if (tage <= 45) { d.setUTCHours(0, 0, 0, 0); const n = tage <= 10 ? 1 : 7; for (; d <= o.x1; d.setUTCDate(d.getUTCDate() + n)) tk.push([+d, `${d.getUTCDate()}.${d.getUTCMonth() + 1}.`]); }
+  else if (tage <= 900) { d.setUTCDate(1); d.setUTCHours(0, 0, 0, 0); const n = tage <= 400 ? 1 : 3; for (; d <= o.x1; d.setUTCMonth(d.getUTCMonth() + n)) tk.push([+d, d.getUTCMonth() === 0 || !tk.length ? `${MON[d.getUTCMonth()]} ${J(d.getUTCFullYear())}` : MON[d.getUTCMonth()]]); }
+  else { for (let y = new Date(o.x0).getUTCFullYear(); y <= new Date(o.x1).getUTCFullYear(); y++) tk.push([Date.UTC(y, 0, 1), String(y)]); }
+  o.xTicks = tk; }
+
 // ═════════ Abschnitt aufbauen ═════════
 const ZUSTAND = {};
 function abschnitt(ziel, d, imModal) { const st = ZUSTAND[d.id] ||= {aus: new Set(), zr: d.zeitraum ? d.zeitraum[0][0] : null, x0: null, x1: null, land: '', sel: null};
-  const s = document.createElement('section'); s.className = 'sek'; s.id = 's-' + d.id; ziel.appendChild(s);
+  const sv = zeitSicht(st, d); const s = document.createElement('section'); s.className = 'sek'; s.id = 's-' + d.id; ziel.appendChild(s);
   const legHtml = d.legende ? `<div class="legw">${d.legende.map(([k, n, f], i) => `${i ? '<span class="tr">·</span>' : ''}${d.legNurText ? `<span style="color:${f};font-weight:600">${n}</span>` : `<button data-k="${k}" style="color:${f};font-weight:600" class="${st.aus.has(k) ? 'aus' : ''}">${n}</button>`}`).join('')}</div>` : '';
   const ausHtml = d.ausschnitt === 'land' ? `<select data-aus><option value="">Ganz Deutschland</option>${Object.entries(X.laender).map(([c, n]) => `<option value="${c}"${c === st.land ? ' selected' : ''}>${n}</option>`).join('')}</select>` : d.ausschnitt === 'eu' ? `<select data-aus><option value="">Ganze EU</option>${Object.entries(EUREG).map(([c, [n]]) => `<option value="${c}"${c === st.land ? ' selected' : ''}>${n}</option>`).join('')}</select>` : '';
   s.innerHTML = `<div class="schiene"><button class="stern ${GEMERKT.includes(d.id) ? 'an' : ''}" data-a="merken" title="Merken">${GEMERKT.includes(d.id) ? '★' : '☆'}</button><button data-a="tabelle">Tabelle</button><span class="dl"><button data-a="dl">Download</button><span class="dl-menu"><button data-a="png">Bild (PNG)</button><button data-a="svg">Vektorgrafik (SVG)</button><button data-a="csv">Daten (CSV)</button></span></span><button data-a="teilen">Teilen</button></div>
@@ -909,23 +948,23 @@ function abschnitt(ziel, d, imModal) { const st = ZUSTAND[d.id] ||= {aus: new Se
       <div class="steuer"></div><div class="panels"></div><div class="aus-hinweis"></div><div class="tabelle"></div></div>
     <div class="seite-sl"><span class="t">So lesen</span><div>${d.so}</div><div class="mehr">Mehr dazu: ${d.mehr.map(nr => { const k = X.katalog.find(q => q.nr === nr); return k ? `<a href="${k.seite}#k${nr}" >${k.titel}</a>` : ''; }).filter(Boolean).join(' · ')}</div><div class="mehr" style="color:var(--text3)">Quelle: ${d.quelle}</div></div>`;
   const P = s.querySelector('.panels'), hinweis = s.querySelector('.aus-hinweis');
-  const zeichne = () => { P.innerHTML = ''; P.className = 'panels'; hinweis.innerHTML = ''; s.querySelector('.satz').innerHTML = d.satz(st);
-    const ctx = {st, raster: n => P.classList.add('p' + n), panel: titel => { const w = document.createElement('div'); w.className = 'panel'; P.appendChild(w); if (titel) w.innerHTML = `<h3>${titel}</h3>`; const svg = el('svg', {class: 'haupt', role: 'img', 'aria-label': titel || d.titel}, w); svg._titel = titel; return svg; },
+  const zeichne = () => { P.innerHTML = ''; P.className = 'panels'; hinweis.innerHTML = ''; s.querySelector('.satz').innerHTML = d.satz(sv);
+    const ctx = {st: sv, raster: n => P.classList.add('p' + n), panel: titel => { const w = document.createElement('div'); w.className = 'panel'; P.appendChild(w); if (titel) w.innerHTML = `<h3>${titel}</h3>`; const svg = el('svg', {class: 'haupt', role: 'img', 'aria-label': titel || d.titel}, w); svg._titel = titel; return svg; },
       neu: zeichne, notiz: h => { hinweis.innerHTML = h; }, zeit: (sk, eigen) => { if (!d.zeitachse || !sk) return; const svg = P.querySelectorAll('svg.haupt')[P.querySelectorAll('svg.haupt').length - 1]; svg.classList.add('zug'); let a = null, r = null;
         const px = ev => { const b = svg.getBoundingClientRect(); return (ev.clientX - b.left) / b.width * sk.W; };
         svg.addEventListener('pointerdown', ev => { a = px(ev); svg._ziehen = true; svg.setPointerCapture(ev.pointerId); r = el('rect', {x: a, y: sk.m.t, width: 0, height: sk.H - sk.m.t - sk.m.b, fill: 'var(--s1)', opacity: .12}, svg); });
         svg.addEventListener('pointermove', ev => { if (a == null) return; const b = px(ev); r.setAttribute('x', Math.min(a, b)); r.setAttribute('width', Math.abs(b - a)); });
         svg.addEventListener('pointerup', ev => { if (a == null) return; const b = px(ev); svg._ziehen = false; if (Math.abs(b - a) > 12) { st.x0 = sk.inv(Math.min(a, b)); st.x1 = sk.inv(Math.max(a, b)); a = null; zeichne(); } else { a = null; r.remove(); } }); }};
-    d.draw.call(d, ctx, st);
+    d.draw.call(d, ctx, sv);
     if (st.x0 != null) hinweis.innerHTML = (hinweis.innerHTML ? hinweis.innerHTML + ' · ' : '') + `Ausschnitt: ${new Date(st.x0).toLocaleDateString('de-DE')} bis ${new Date(st.x1).toLocaleDateString('de-DE')} <button data-zurueck>zurücksetzen</button>`;
     else if (st.land) hinweis.innerHTML = (hinweis.innerHTML ? hinweis.innerHTML + ' · ' : '') + `Ausschnitt: ${d.ausschnitt === 'eu' ? EUREG[st.land][0] : X.laender[st.land]} <button data-zurueck>zurücksetzen</button>`;
     const z = hinweis.querySelector('[data-zurueck]'); if (z) z.onclick = () => { st.x0 = st.x1 = null; st.land = ''; const sel = s.querySelector('[data-aus]'); if (sel) sel.value = ''; zeichne(); };
     if (s.querySelector('.tabelle').classList.contains('an')) tabelle(); };
-  const zusatz = () => [d.einheit.split('. ')[0], st.x0 != null ? `Ausschnitt: ${new Date(st.x0).toLocaleDateString('de-DE')} bis ${new Date(st.x1).toLocaleDateString('de-DE')}` : st.land ? `Ausschnitt: ${d.ausschnitt === 'eu' ? EUREG[st.land][0] : X.laender[st.land]}` : ''].filter(Boolean).join(' · ');
+  const zusatz = () => [d.einheit.split('. ')[0], st.x0 != null ? `Ausschnitt: ${new Date(st.x0).toLocaleDateString('de-DE')} bis ${new Date(st.x1).toLocaleDateString('de-DE')}` : st.land ? `Ausschnitt: ${d.ausschnitt === 'eu' ? EUREG[st.land][0] : X.laender[st.land]}` : d.zeitachse && !st.eigen && ZEIT.ab() != null ? `Zeitraum: ${ZEIT.name()}` : ''].filter(Boolean).join(' · ');
   const name = () => slug(d.titel) + (st.x0 != null || st.land ? '-ausschnitt' : '');
-  const tabelle = () => { const t = d.daten(st), T = s.querySelector('.tabelle'); T.innerHTML = `<table><thead><tr>${t.spalten.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${t.zeilen.slice(0, 500).map(r => `<tr>${r.map(v => `<td>${typeof v === 'number' ? fmt(v, Math.abs(v) >= 100 ? 0 : 2) : v ?? '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>${t.zeilen.length > 500 ? `<p class="hinweis3d">${t.zeilen.length - 500} weitere Zeilen im Download.</p>` : ''}`; };
+  const tabelle = () => { const t = d.daten(sv), T = s.querySelector('.tabelle'); T.innerHTML = `<table><thead><tr>${t.spalten.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${t.zeilen.slice(0, 500).map(r => `<tr>${r.map(v => `<td>${typeof v === 'number' ? fmt(v, Math.abs(v) >= 100 ? 0 : 2) : v ?? '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>${t.zeilen.length > 500 ? `<p class="hinweis3d">${t.zeilen.length - 500} weitere Zeilen im Download.</p>` : ''}`; };
   s.querySelectorAll('.legw button').forEach(b => b.onclick = () => { const k = b.dataset.k; st.aus.has(k) ? st.aus.delete(k) : st.aus.add(k); b.classList.toggle('aus', st.aus.has(k)); zeichne(); });
-  s.querySelectorAll('[data-zr]').forEach(b => b.onclick = () => { st.zr = b.dataset.zr; st.x0 = st.x1 = null; s.querySelectorAll('[data-zr]').forEach(x => x.classList.toggle('an', x === b)); zeichne(); });
+  s.querySelectorAll('[data-zr]').forEach(b => b.onclick = () => { st.zr = b.dataset.zr; st.x0 = st.x1 = null; st.eigen = true; s.querySelectorAll('[data-zr]').forEach(x => x.classList.toggle('an', x === b)); zeichne(); });
   const sel = s.querySelector('[data-aus]'); if (sel) sel.onchange = () => { st.land = sel.value; st.sel = null; zeichne(); };
   s.querySelectorAll('.schiene [data-a]').forEach(b => b.onclick = ev => { const a = b.dataset.a, menu = s.querySelector('.dl-menu');
     if (a === 'merken') { merken(d.id); b.classList.toggle('an', GEMERKT.includes(d.id)); b.textContent = GEMERKT.includes(d.id) ? '★' : '☆'; toast(GEMERKT.includes(d.id) ? 'Gemerkt – steht jetzt auch im Dashboard unter Favoriten' : 'Nicht mehr gemerkt'); }
@@ -933,10 +972,10 @@ function abschnitt(ziel, d, imModal) { const st = ZUSTAND[d.id] ||= {aus: new Se
     if (a === 'dl') { ev.stopPropagation(); menu.classList.toggle('an'); }
     if (a === 'png' || a === 'svg') { menu.classList.remove('an'); const teile = [...s.querySelectorAll('.panels svg.haupt')].map(svg => ({svg, titel: svg._titel})), leg = (d.legende || []).filter(l => !st.aus.has(l[0])).map(l => [css(l[2].slice(4, -1)), l[1]]), e = exportSvg(teile, d.titel, 'Quelle: ' + d.quelle, zusatz(), leg);
       if (a === 'png') alsBild(e, name()); else herunter(new Blob([e.text], {type: 'image/svg+xml'}), name() + '.svg'); }
-    if (a === 'csv') { menu.classList.remove('an'); alsCsv(d.daten(st), d.quelle, name()); }
+    if (a === 'csv') { menu.classList.remove('an'); alsCsv(d.daten(sv), d.quelle, name()); }
     if (a === 'teilen') { const u = location.href.split('#')[0] + '#' + (aktKat || 'start') + '/' + d.id; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link kopiert'), () => toast(u)); }
   });
-  if (d.steuer) d.steuer(s.querySelector('.steuer'), st, () => zeichne()); zeichne(); return s; }
+  s._zeichne = zeichne; if (d.steuer) d.steuer(s.querySelector('.steuer'), sv, () => zeichne()); zeichne(); return s; }
 document.addEventListener('click', () => document.querySelectorAll('.dl-menu.an').forEach(m => m.classList.remove('an')));
 
 
@@ -973,6 +1012,7 @@ function seite(kat, ziel, extra) { aktKat = kat; const ids = kat === 'alle' ? []
   $('nav2').innerHTML = ids.map(id => `<a href="#${kat}/${id}">${S[id].frage}</a>`).join('');
   const I = $('inhalt'); I.innerHTML = '';
   if (kat === 'alle') { bibliothek(I, ziel); jetztLeiste(); scrollTo(0, 0); return; }
+  if ([extra, ...ids.map(i => S[i])].some(x => x && x.zeitachse)) zeitLeiste(I);
   if (extra) abschnitt(I, extra);
   if (!ids.length) I.innerHTML += '<p class="leer">Noch nichts gemerkt. Bei jeder Grafik links auf ☆ klicken.</p>';
   ids.forEach(id => abschnitt(I, S[id])); jetztLeiste();
