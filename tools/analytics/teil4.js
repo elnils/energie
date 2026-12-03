@@ -1,0 +1,199 @@
+
+// ───────────── Symbolsatz (24 × 24, f = Füllung, s = Linie) ─────────────
+const ICON = {
+  solar: [['M12 7.2a4.8 4.8 0 1 0 0 9.6a4.8 4.8 0 1 0 0-9.6Z', 'f'], ['M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1', 's']],
+  wind: [['M11.2 23h1.6l-.45-12.2h-.7Z', 'f'], ['M12 9.3a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3Z', 'f'], ['M11.4 10.4L10.6 1.2L13 1.4L12.7 10.3Z', 'f'], ['M12.7 11.3L20.9 15.6L19.8 17.6L12.1 12.4Z', 'f'], ['M11.3 11.6L4.2 17.7L2.9 15.8L10.6 10.6Z', 'f']],
+  gas: [['M12 1.8c.9 3.9 5.6 6.2 5.6 11.6a5.6 5.6 0 0 1-11.2 0c0-3.2 1.8-4.6 2.3-7.5c1.5 1.1 2.2 2.7 2.3 4.4c1.2-2 1.4-5 1-8.5Z', 'f']],
+  stein: [['M2.5 17.5l2.8-6.2l5.4-2.2l4 3l-1 6.6l-7.3 1.2Z', 'f'], ['M13.6 9.6l4.8-3.1l3.7 3.9l-.9 6.5h-4.6l.6-5.4Z', 'f']],
+  braun: [['M2 19h20v2H2Z', 'f'], ['M4 18.5l2.5-5l4.5-1.6l3.4 2.4l-.6 4.2Z', 'f'], ['M13.5 18.5l1.5-6l4-2.2l3 3.3l-.4 4.9Z', 'f'], ['M9 6.5a2 2 0 1 0 0 .1M14 4.5a1.5 1.5 0 1 0 0 .1', 's']],
+  kern: [['M12 10.2a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6Z', 'f'], ['M2 12a10 3.8 0 1 0 20 0a10 3.8 0 1 0-20 0Z', 's'], ['M7 3.34A10 3.8 60 1 0 17 20.66A10 3.8 60 1 0 7 3.34Z', 's'], ['M7 20.66A10 3.8 120 1 0 17 3.34A10 3.8 120 1 0 7 20.66Z', 's']],
+  wasser: [['M12 1.8C9 7 5.8 10.6 5.8 14.6a6.2 6.2 0 0 0 12.4 0C18.2 10.6 15 7 12 1.8Z', 'f']],
+  bio: [['M4 20.5C4 11 10 4 20.5 3.5C20.5 13.5 13.5 20 4 20.5Z', 'f'], ['M4.8 19.7L14 10.5', 'x']],
+  speicher: [['M2.5 7.5h16.5v9H2.5Z', 's'], ['M19.5 10h2.2v4h-2.2Z', 'f'], ['M5 10h9.5v4H5Z', 'f']],
+  oel: [['M6 2.5h12v19H6Z', 'f'], ['M6 8h12M6 16h12', 'x']],
+  h2: [['M8 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z', 'f'], ['M16 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z', 'f']],
+  lade: [['M8.5 2v5M15.5 2v5', 's'], ['M5 7h14v3.5a7 7 0 0 1-14 0Z', 'f'], ['M12 17.5v4.5', 's']],
+  waerme: [['M12 2.5l9 8h-2.5v10h-13v-10H3Z', 'f'], ['M9 19v-4c0-1.5 1-1.5 1-3M12.5 19v-4c0-1.5 1-1.5 1-3', 'x']],
+};
+const QNAME = {solar: 'Solar', wind: 'Wind', wind_an: 'Wind', wind_see: 'Wind auf See', gas: 'Erdgas', stein: 'Steinkohle', braun: 'Braunkohle', kern: 'Kernkraft', wasser: 'Wasserkraft', bio: 'Biomasse', speicher: 'Speicher', oel: 'Öl, Abfall, Sonstige', h2: 'Wasserstoff', lade: 'Ladepunkte', waerme: 'Wärmepumpe'};
+const QFARBE = {solar: '--q-solar', wind: '--q-wind', wind_an: '--q-wind_an', wind_see: '--q-wind_see', gas: '--q-gas', stein: '--q-stein', braun: '--q-braun', kern: '--q-kern', wasser: '--q-wasser', bio: '--q-bio', speicher: '--s7', oel: '--q-oel', h2: '--s3', lade: '--s1', waerme: '--s2'};
+const ikonId = t => ICON[t] ? t : t === 'wind_an' || t === 'wind_see' ? 'wind' : 'oel';
+// SVG: Symbol in Farbe, optional auf farbigem Kreis (Marker)
+function ikonSvg(t, gr = 24, {farbe, marker} = {}) {
+  const f = farbe || `var(${QFARBE[t] || '--ref'})`, vorder = marker ? '#fff' : f, ab = marker ? f : 'var(--surface)';
+  const teile = ICON[ikonId(t)].map(([d, m]) => m === 'f' ? `<path d="${d}" fill="${vorder}"/>` : m === 's' ? `<path d="${d}" fill="none" stroke="${vorder}" stroke-width="1.8" stroke-linecap="round"/>` : `<path d="${d}" fill="none" stroke="${ab}" stroke-width="1.6" stroke-linecap="round"/>`).join('');
+  return marker ? `<svg width="${gr}" height="${gr}" viewBox="-4 -4 32 32" style="display:inline-block;vertical-align:middle;overflow:visible;width:${gr}px;height:${gr}px;flex:none"><circle cx="12" cy="12" r="15" fill="${f}"/>${teile}</svg>`
+    : `<svg width="${gr}" height="${gr}" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;overflow:visible;width:${gr}px;height:${gr}px;flex:none">${teile}</svg>`;
+}
+// Canvas: Marker mit Symbol
+const P2D = {}; Object.entries(ICON).forEach(([k, v]) => P2D[k] = v.map(([d, m]) => [new Path2D(d), m]));
+function ikonCanvas(c, t, x, y, r, farbe, rand) {
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, 2 * Math.PI); c.fillStyle = farbe; c.fill(); if (rand) { c.strokeStyle = rand; c.lineWidth = 1.2; c.stroke(); }
+  const s = r * 1.3 / 24; c.translate(x - 12 * s, y - 12 * s); c.scale(s, s);
+  P2D[ikonId(t)].forEach(([p, m]) => { if (m === 'f') { c.fillStyle = '#fff'; c.fill(p); } else { c.strokeStyle = m === 's' ? '#fff' : farbe; c.lineWidth = 1.8; c.lineCap = 'round'; c.stroke(p); } });
+  c.restore();
+}
+
+// ── 51) Symbolsatz ──
+$('sy').innerHTML = Object.keys(ICON).map(k => `<div style="text-align:center;font-size:12px;color:var(--text2)"><div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:4px">${ikonSvg(k, 30)}${ikonSvg(k, 26, {marker: true})}</div>${QNAME[k]}</div>`).join('');
+
+// ── 52) Strommix in Symbolen ──
+(() => {
+  const W_ = X.waffel, svg = $('is'), J = Object.keys(W_.jahre), G = [['solar', 'solar'], ['wind', 'wind'], ['bio', 'bio'], ['wasser', 'wasser'], ['gas', 'gas'], ['stein', 'stein'], ['braun', 'braun'], ['kern', 'kern'], ['oel', 'oel']];
+  let jahr = J.filter(j => !W_.jahre[j].teil).at(-1);
+  const zeichne = () => { svg.innerHTML = ''; const d = W_.jahre[jahr], je = 5, gr = 17, ml = 104;
+    let y = 8;
+    G.forEach(([k, ik]) => { const twh = d.pct[k] / 100 * d.twh, n = twh / je; if (twh < .5) return;
+      el('text', {x: ml - 8, y: y + 13, 'text-anchor': 'end', class: 'lbl-b'}, svg).textContent = QNAME[k];
+      const zeilen = Math.max(1, Math.ceil(n / 24));
+      for (let i = 0; i < Math.ceil(n); i++) { const teil = Math.min(1, n - i), g = el('g', {transform: `translate(${ml + (i % 24) * gr},${y + Math.floor(i / 24) * gr})`}, svg);
+        const cid = `cl-${k}-${i}`; if (teil < 1) { const cp = el('clipPath', {id: cid}, el('defs', {}, svg)); el('rect', {x: 0, y: -2, width: 16 * teil, height: 20}, cp); g.setAttribute('clip-path', `url(#${cid})`); }
+        g.innerHTML = ikonSvg(ik, 16).replace('<svg ', '<svg x="0" y="0" ');
+        hover(g, () => `<b>${QNAME[k]} ${jahr}</b><br>${fmt(twh, 0)} TWh · ${fmt(d.pct[k], 1)} %`); }
+      el('text', {x: ml + Math.min(Math.ceil(n), 24) * gr + 4, y: y + 13, class: 'lbl'}, svg).textContent = `${fmt(twh, 0)} TWh`;
+      y += zeilen * gr + 8; });
+    svg.setAttribute('viewBox', `0 0 560 ${y + 4}`);
+    const ws = (d.pct.wind + d.pct.solar) / 100 * d.twh, fos = ['gas', 'stein', 'braun', 'oel'].reduce((a, k) => a + d.pct[k], 0) / 100 * d.twh;
+    $('is-befund').innerHTML = `${jahr}: Wind und Sonne lieferten <b>${fmt(ws, 0)} TWh</b> – ${fmt(ws / je, 0)} Symbole –, Gas, Kohle und Öl zusammen <b>${fmt(fos, 0)} TWh</b>. Jedes Symbol steht für 5 TWh, etwa so viel wie 1,7 Millionen Haushalte im Jahr verbrauchen.`; };
+  segment('is-jahr', J.map(j => [j, j + (W_.jahre[j].teil ? ' bisher' : '')]), jahr, k => { jahr = k; zeichne(); }); zeichne();
+})();
+
+// ── 53) Kacheln ──
+(() => {
+  const d = X.waffel.jahre[X.letzt || '2025'] || Object.values(X.waffel.jahre).at(-2), twh = k => d.pct[k] / 100 * d.twh;
+  const K = [['solar', 'Solarstrom', `${fmt(twh('solar'), 0)} TWh`, `${fmt(d.pct.solar, 0)} % der Erzeugung`], ['wind', 'Windstrom', `${fmt(twh('wind'), 0)} TWh`, `${fmt(d.pct.wind, 0)} % der Erzeugung`],
+    ['braun', 'Braunkohle', `${fmt(twh('braun'), 0)} TWh`, `${fmt(d.pct.braun, 0)} %`], ['gas', 'Erdgas', `${fmt(twh('gas'), 0)} TWh`, `${fmt(d.pct.gas, 0)} %`],
+    ['speicher', 'Große Speicher', `${fmt(X.kw.filter(p => p.t === 'speicher').reduce((a, p) => a + p.mw, 0) / 1000, 1)} GW`, 'Anlagen ab 10 MW'],
+    ['h2', 'Elektrolyse', `${fmt(X.h2.filter(p => p.art === 'projekt' && p.stufe === 'Operation').reduce((a, p) => a + (p.mw || 0), 0), 0)} MW`, 'in Betrieb'],
+    ['lade', 'Ladepunkte', `${fmt(Object.values(X.werte).reduce((a, w) => a + w.lp, 0) / 1000, 0)} Tsd.`, 'öffentlich, in Betrieb'],
+    ['wind_see', 'Windräder', `${fmt(X.wind.length, 0)}`, 'an Land und auf See']];
+  $('ka').innerHTML = K.map(([t, n, v, s]) => `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center">${ikonSvg(t, 34, {marker: true})}<div><div style="font-size:12px;color:var(--text2)">${n}</div><div style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums">${v}</div><div style="font-size:11.5px;color:var(--text3)">${s}</div></div></div>`).join('');
+})();
+
+// ── 50) Gemeindekarte ──
+(() => {
+  const cv = $('gk'), G = X.gem, Wt = X.werte, ids = Object.keys(X.pfade);
+  const pfad = {}, bbox = {};
+  ids.forEach(a => { pfad[a] = new Path2D(X.pfade[a]); const z = X.pfade[a].match(/-?\d+\.?\d*/g).map(Number); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i < z.length; i += 2) { x0 = Math.min(x0, z[i]); x1 = Math.max(x1, z[i]); y0 = Math.min(y0, z[i + 1]); y1 = Math.max(y1, z[i + 1]); } bbox[a] = [x0, y0, x1, y1]; });
+  const laender = new Path2D((X.laender || '').replace(/-?\d+\.?\d*/g, v => (+v * X.lfak).toFixed(1)));
+  const raster = {}, ZE = 20; ids.forEach(a => { const [x0, y0, x1, y1] = bbox[a]; for (let i = Math.floor(x0 / ZE); i <= Math.floor(x1 / ZE); i++) for (let j = Math.floor(y0 / ZE); j <= Math.floor(y1 / ZE); j++) (raster[`${i},${j}`] ||= []).push(a); });
+  const FL = [['dichte', 'Einwohner je km²', w => w.km2 ? w.ew / w.km2 : null, v => fmt(v, 0)], ['wind', 'Windleistung (MW je 10 km²)', w => w.km2 ? w.wind / w.km2 * 10 : null, v => fmt(v, 1)],
+    ['lade', 'Ladepunkte je 1.000 Einw.', w => w.ew > 50 ? w.lp / w.ew * 1000 : null, v => fmt(v, 1)], ['keine', 'ohne', () => null, () => '']];
+  const PU = [['kw', 'Kraftwerke ab 10 MW'], ['wind', 'Windräder'], ['h2', 'Wasserstoff'], ['keine', 'keine']];
+  const st = {fl: 'dichte', pu: 'kw', k: 1, ox: 0, oy: 0, wahl: null}; const aus = new Set();
+  const SEQ_ = SEQ(); let grenzen = [], werteF = {};
+  const klassen = () => { const f = FL.find(x => x[0] === st.fl); werteF = {}; ids.forEach(a => { const v = f[2](Wt[a] || {}); if (v != null && isFinite(v)) werteF[a] = v; });
+    const vs = Object.values(werteF).filter(v => v > 0).sort((a, b) => a - b); grenzen = [.2, .4, .6, .8, .95].map(q => vs[Math.floor(q * (vs.length - 1))] || 0);
+    $('gk-leg').innerHTML = st.fl === 'keine' ? '' : [`<span><i style="background:var(--grid)"></i>0 oder keine Angabe</span>`, ...grenzen.map((g, i) => `<span><i style="background:${SEQ_[i + 1]}"></i>${i === 0 ? 'bis ' : 'ab '}${f[3](i === 0 ? g : grenzen[i - 1])}</span>`)].join('') + `<span>${f[1]}</span>`; };
+  const farbeF = a => { const v = werteF[a]; if (v == null || v <= 0) return css('--grid'); return SEQ_[1 + Math.min(5, grenzen.filter(g => v > g).length)]; };
+  let W = 0, H = 0, basis = 1;
+  const zeichne = () => { const {c, w, h} = leinwand(cv); W = w; H = h; basis = Math.min(w / X.w, h / X.h);
+    c.clearRect(0, 0, w, h); c.save(); c.translate(st.ox, st.oy); c.scale(basis * st.k, basis * st.k);
+    const lw = 1 / (basis * st.k), rand = css('--surface');
+    ids.forEach(a => { c.fillStyle = farbeF(a); c.fill(pfad[a]); });
+    if (st.k > 2.2) { c.strokeStyle = rand; c.lineWidth = .6 * lw; ids.forEach(a => c.stroke(pfad[a])); }
+    if (st.k < 3) { c.strokeStyle = css('--text3'); c.lineWidth = 1.1 * lw; c.stroke(laender); }
+    if (st.wahl) { c.strokeStyle = css('--text'); c.lineWidth = 2.2 * lw; c.stroke(pfad[st.wahl]); }
+    c.restore();
+    const P = (x, y) => [st.ox + x * basis * st.k, st.oy + y * basis * st.k];
+    if (st.pu === 'wind') { c.fillStyle = css('--text'); const r = Math.min(3.5, .6 + st.k * .3); X.wind.forEach(([x, y, mw]) => { const [sx, sy] = P(x, y); if (sx < -5 || sy < -5 || sx > w + 5 || sy > h + 5) return; c.globalAlpha = .5; c.beginPath(); c.arc(sx, sy, r * Math.sqrt(Math.max(.5, mw) / 3), 0, 6.3); c.fill(); }); c.globalAlpha = 1;
+      if (st.k >= 3) X.wind.forEach(([x, y]) => { const [sx, sy] = P(x, y); if (sx > -10 && sy > -10 && sx < w + 10 && sy < h + 10) ikonCanvas(c, 'wind', sx, sy, Math.min(11, 4 + st.k * .6), css('--q-wind'), rand); }); }
+    if (st.pu === 'kw') [...X.kw].filter(p => !aus.has(p.t)).sort((a, b) => b.mw - a.mw).forEach(p => { const [sx, sy] = P(p.x, p.y); if (sx < -20 || sy < -20 || sx > w + 20 || sy > h + 20) return;
+      const r = Math.max(6.5, Math.min(26, Math.sqrt(p.mw) * .5 * Math.sqrt(st.k))); ikonCanvas(c, p.t, sx, sy, r, css(QFARBE[p.t] || '--q-oel'), p.g ? rand : css('--text')); });
+    if (st.pu === 'h2') X.h2.forEach(p => { const [sx, sy] = P(p.x, p.y); const r = p.art === 'projekt' ? Math.max(8, Math.min(22, Math.sqrt(p.mw || 1) * 1.6)) : Math.max(7, Math.min(20, Math.sqrt((p.t || 0) / 1000) * 2.6));
+      ikonCanvas(c, 'h2', sx, sy, r, p.art === 'projekt' ? css(p.stufe === 'Operation' ? '--s3' : '--s1') : css('--s7'), rand); });
+  };
+  const welt = (mx, my) => [(mx - st.ox) / (basis * st.k), (my - st.oy) / (basis * st.k)];
+  const ctxTest = document.createElement('canvas').getContext('2d');
+  const finde = (wx, wy) => (raster[`${Math.floor(wx / ZE)},${Math.floor(wy / ZE)}`] || []).find(a => { const b = bbox[a]; return wx >= b[0] && wx <= b[2] && wy >= b[1] && wy <= b[3] && ctxTest.isPointInPath(pfad[a], wx, wy); });
+  const punktNah = (mx, my) => { const P = (x, y) => [st.ox + x * basis * st.k, st.oy + y * basis * st.k]; let best = null, bd = 1e9;
+    const liste = st.pu === 'kw' ? X.kw.filter(p => !aus.has(p.t)) : st.pu === 'h2' ? X.h2 : st.pu === 'wind' && st.k >= 2 ? X.wind.map(([x, y, mw, j]) => ({x, y, mw, j, wind: 1})) : [];
+    liste.forEach(p => { const [sx, sy] = P(p.x, p.y), d = Math.hypot(sx - mx, sy - my); if (d < bd) { bd = d; best = p; } }); return bd < 12 ? best : null; };
+  const info = a => { const w = Wt[a] || {}, ag = a; const kw = X.kw.filter(p => p.ags === ag || p.ags === ag.slice(0, 5) && false), wi = w.wind || 0;
+    $('gk-info').innerHTML = `<h4 style="font-size:14px;color:var(--text)">${G[a]}</h4><ol style="list-style:none;padding:0">
+      <li><span class="nm">Einwohner</span><span>${fmt(w.ew, 0)}</span></li><li><span class="nm">Fläche</span><span>${fmt(w.km2, 1)} km²</span></li>
+      <li><span class="nm">Einwohner je km²</span><span>${fmt(w.km2 ? w.ew / w.km2 : null, 0)}</span></li><li><span class="nm">Windleistung</span><span>${fmt(wi, 1)} MW</span></li>
+      <li><span class="nm">Ladepunkte</span><span>${fmt(w.lp, 0)}</span></li><li><span class="nm">Ladeleistung</span><span>${fmt(w.lkw, 0)} kW</span></li>
+      <li><span class="nm">Kraftwerke ab 10 MW</span><span>${X.kw.filter(p => p.ags === a).length}</span></li></ol>
+      <div class="hinweis3d">Gemeindeschlüssel ${a}. Später hier auch: Solaranlagen, Speicher, Heizungsarten (Zensus) je Gemeinde.</div>`; };
+  const tipGem = (ev, a) => { const w = Wt[a] || {}, f = FL.find(x => x[0] === st.fl); zeig(ev, `<b>${G[a]}</b><br>${fmt(w.ew, 0)} Einwohner${st.fl !== 'keine' ? `<br>${f[1]}: ${werteF[a] != null ? f[3](werteF[a]) : '–'}` : ''}`); };
+  let zug = null, bewegt = false; const finger = new Map(); let pinch = null;
+  cv.addEventListener('pointerdown', ev => { finger.set(ev.pointerId, [ev.clientX, ev.clientY]); if (finger.size === 2) { const [a, b] = [...finger.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: st.k}; zug = null; return; } zug = {x: ev.clientX, y: ev.clientY, ox: st.ox, oy: st.oy}; bewegt = false; cv.setPointerCapture(ev.pointerId); cv.style.cursor = 'grabbing'; });
+  const losgelassen = ev => { finger.delete(ev.pointerId); if (finger.size < 2) pinch = null; }; cv.addEventListener('pointercancel', losgelassen);
+  cv.addEventListener('pointerup', ev => { losgelassen(ev); cv.style.cursor = 'grab'; const war = zug; zug = null; if (war && !bewegt) { const r = cv.getBoundingClientRect(), [wx, wy] = welt(ev.clientX - r.left, ev.clientY - r.top), a = finde(wx, wy); if (a) { st.wahl = a; info(a); zeichne(); } } });
+  cv.addEventListener('pointermove', ev => { const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    if (finger.has(ev.pointerId)) finger.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (pinch && finger.size === 2) { const [a, b] = [...finger.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom(pinch.k * d / pinch.d / st.k, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); bewegt = true; return; }
+    if (zug) { if (Math.hypot(ev.clientX - zug.x, ev.clientY - zug.y) > 3) bewegt = true; st.ox = zug.ox + ev.clientX - zug.x; st.oy = zug.oy + ev.clientY - zug.y; requestAnimationFrame(zeichne); weg(); return; }
+    const p = punktNah(mx, my);
+    if (p) { if (p.wind) return zeig(ev, `<b>Windrad</b><br>${fmt(p.mw, 1)} MW${p.j ? ` · in Betrieb seit ${p.j}` : ''}`);
+      if (st.pu === 'kw') return zeig(ev, `${ikonSvg(p.t, 18)} <b>${p.n}</b><br>${p.b || ''}<br>${QNAME[p.t] || p.t} · ${fmt(p.mw, 0)} MW${p.g ? '' : '<br><i>Lage nur auf Kreisebene bekannt</i>'}`);
+      return zeig(ev, `${ikonSvg('h2', 18)} <b>${p.n || 'unbenannt'}</b>${p.ort ? ', ' + p.ort : ''}<br>${p.art === 'projekt' ? `Elektrolyse ${fmt(p.mw, 0)} MW · ${p.stufe === 'Operation' ? 'in Betrieb' : 'im Bau'}` : `Verbraucher: ${fmt(p.t, 0)} t je Jahr`}<br>${p.nutz || ''}`); }
+    const [wx, wy] = welt(mx, my), a = finde(wx, wy); if (a) tipGem(ev, a); else weg(); });
+  cv.addEventListener('pointerleave', weg);
+  const zoom = (f, mx = W / 2, my = H / 2) => { const k2 = Math.max(1, Math.min(60, st.k * f)), g = k2 / st.k; st.ox = mx - (mx - st.ox) * g; st.oy = my - (my - st.oy) * g; st.k = k2; if (st.k === 1) mitte(); zeichne(); };
+  const mitte = () => { st.ox = (W - X.w * basis) / 2; st.oy = (H - X.h * basis) / 2; };
+  cv.addEventListener('wheel', ev => { ev.preventDefault(); const r = cv.getBoundingClientRect(); zoom(ev.deltaY < 0 ? 1.25 : 0.8, ev.clientX - r.left, ev.clientY - r.top); }, {passive: false});
+  $('gk-voll').onclick = () => { const card = cv.closest('.card'), an = !card.classList.contains('vollbild'); card.classList.toggle('vollbild', an); document.body.style.overflow = an ? 'hidden' : '';
+    if (an) cv.dataset.frei = '1'; else delete cv.dataset.frei; cv.setAttribute('height', an ? Math.max(400, innerHeight - cv.getBoundingClientRect().top - 24) : 860); delete cv.dataset.h; $('gk-voll').textContent = an ? 'Vollbild beenden' : 'Vollbild'; st.k = 1; const {w, h} = leinwand(cv); W = w; H = h; basis = Math.min(w / X.w, h / X.h); mitte(); zeichne(); };
+  $('gk-rein').onclick = () => zoom(1.6); $('gk-raus').onclick = () => zoom(1 / 1.6); $('gk-reset').onclick = () => { st.k = 1; mitte(); st.wahl = null; zeichne(); };
+  const namen = {}; ids.forEach(a => { const n = `${G[a]} (${a.slice(0, 5)})`; namen[n] = a; });
+  $('gk-dl').innerHTML = Object.keys(namen).sort((a, b) => a.localeCompare(b, 'de')).map(n => `<option value="${n}">`).join('');
+  $('gk-suche').addEventListener('change', e => { const v = e.target.value.trim().toLowerCase(); const a = namen[e.target.value] || ids.find(x => G[x].toLowerCase() === v) || ids.find(x => G[x].toLowerCase().startsWith(v)); if (!a) return;
+    const [x0, y0, x1, y1] = bbox[a]; st.k = Math.max(1, Math.min(40, .35 * Math.min(W / ((x1 - x0) * basis), H / ((y1 - y0) * basis)))); st.ox = W / 2 - (x0 + x1) / 2 * basis * st.k; st.oy = H / 2 - (y0 + y1) / 2 * basis * st.k; st.wahl = a; info(a); zeichne(); });
+  segment('gk-flaeche', FL.map(f => [f[0], f[1].split(' (')[0]]), st.fl, k => { st.fl = k; klassen(); zeichne(); });
+  const symLeg = () => { const box = $('gk-sym'); if (st.pu !== 'kw') { box.innerHTML = st.pu === 'h2' ? `<span>${ikonSvg('h2', 18, {marker: true, farbe: 'var(--s3)'})} Elektrolyse in Betrieb</span><span>${ikonSvg('h2', 18, {marker: true, farbe: 'var(--s1)'})} im Bau</span><span>${ikonSvg('h2', 18, {marker: true, farbe: 'var(--s7)'})} Verbraucher (Raffinerie, Chemie, Stahl)</span>` : st.pu === 'wind' ? `<span>${ikonSvg('wind', 18, {marker: true})} ein Punkt je Windrad, ab starkem Zoom als Symbol</span>` : ''; return; }
+    const arten = [...new Set(X.kw.map(p => p.t))].sort((a, b) => X.kw.filter(p => p.t === b).reduce((s, p) => s + p.mw, 0) - X.kw.filter(p => p.t === a).reduce((s, p) => s + p.mw, 0));
+    box.innerHTML = arten.map(t => `<button class="knopf" data-t="${t}" style="opacity:${aus.has(t) ? .35 : 1};display:inline-flex;gap:6px;align-items:center">${ikonSvg(t, 24, {marker: true})}${QNAME[t] || t} <span style="color:var(--text3)">${fmt(X.kw.filter(p => p.t === t).reduce((s, p) => s + p.mw, 0) / 1000, 1)} GW</span></button>`).join('') + '<span class="hinweis3d">antippen zum Aus- und Einblenden</span>';
+    box.querySelectorAll('button').forEach(b => b.onclick = () => { const t = b.dataset.t; aus.has(t) ? aus.delete(t) : aus.add(t); symLeg(); zeichne(); }); };
+  segment('gk-punkte', PU, st.pu, k => { st.pu = k; symLeg(); zeichne(); }); symLeg();
+  neuZeichnen.push(() => { zeichne(); });
+  klassen(); { const {w, h} = leinwand(cv); W = w; H = h; basis = Math.min(w / X.w, h / X.h); mitte(); } zeichne();
+  const wGem = ids.filter(a => (Wt[a]?.wind || 0) > 0).length, top = ids.filter(a => Wt[a]?.km2).sort((a, b) => Wt[b].wind - Wt[a].wind)[0];
+  $('gk-befund').innerHTML = `${fmt(ids.length, 0)} Gemeinden, ${fmt(X.wind.length, 0)} Windräder, ${fmt(X.kw.length, 0)} große Kraftwerke und ${fmt(X.h2.length, 0)} Wasserstoff-Standorte. In <b>${fmt(wGem, 0)} Gemeinden</b> drehen sich Windräder; die meiste Leistung hat <b>${G[top]}</b> mit ${fmt(Wt[top].wind, 0)} MW. Mausrad oder Knöpfe zum Zoomen, Ziehen zum Verschieben, Klick auf eine Gemeinde für Details.`;
+  $('gk-wie').textContent = `Grenzen: Eurostat GISCO, Gemeinden (LAU) 2024, mit Einwohnern und Fläche. Windräder und Kraftwerke ab 10 MW: Marktstammdatenregister (Kraftwerke mit dunklem Rand: genaue Lage nicht veröffentlicht, Punkt im Kreis). Ladepunkte: Ladesäulenregister der Bundesnetzagentur, nach Koordinaten der Gemeinde zugeordnet. Wasserstoff: European Hydrogen Observatory (grün = Elektrolyse in Betrieb, blau = im Bau, violett = Verbraucher).`;
+  info(top);
+})();
+
+// ── 54) Datenkalender ──
+(() => {
+  const A = 'automatisch', HD = 'von Hand';
+  const R = [
+    ['laufend', 'Energy-Charts (Fraunhofer ISE)', 'Strommix, Preise, Handel, installierte Leistung', 'Deutschland und Europa', 'Viertelstunde bis Stunde', 'laufend', A, 'im Dashboard'],
+    ['laufend', 'SMARD (Bundesnetzagentur)', 'Erzeugung, Verbrauch, Großhandelspreise, Netzeingriffe', 'Deutschland', 'Viertelstunde', 'laufend', A, 'im Dashboard'],
+    ['laufend', 'ENTSO-E Transparenzplattform', 'Erzeugung je Kraftwerksblock, Grenzflüsse', 'Europa, je Block', 'Stunde', 'laufend', A + ' (Schlüssel)', 'teils im Dashboard, Blöcke neu'],
+    ['laufend', 'GIE AGSI+', 'Füllstand der Gasspeicher', 'je Speicher und Land', 'täglich', 'täglich', A, 'im Dashboard'],
+    ['laufend', 'ENTSOG', 'Gasflüsse an Grenz- und LNG-Punkten', 'je Punkt', 'täglich', 'täglich', A, 'im Dashboard'],
+    ['laufend', 'Börsenpreise (Brent, TTF, Kohle), EZB-Wechselkurse', 'Rohstoffpreise, Dollarkurs', 'Welt', 'täglich', 'an Handelstagen', A, 'im Dashboard'],
+    ['laufend', 'Marktstammdatenregister', 'jede Anlage: Solar, Wind, Speicher, Kraftwerke, Elektrolyseure', 'Gemeinde, teils Koordinaten', 'täglich', 'laufend; im Dashboard wöchentlich gezählt', A, 'Kreise im Dashboard, Gemeinden neu'],
+    ['woechentlich', 'Bundesnetzagentur Gasverbrauch', 'Gasverbrauch Haushalte/Gewerbe und Industrie', 'Deutschland', 'wöchentlich', 'meist donnerstags', A, 'im Dashboard'],
+    ['woechentlich', 'EU Weekly Oil Bulletin', 'Benzin, Diesel, Heizöl je Land', 'EU-Länder', 'wöchentlich', 'Daten von Montag, Anfang der Woche', A, 'im Dashboard'],
+    ['monatlich', 'Eurostat HICP / Destatis VPI', 'Verbraucherpreise, Energiepreise, Gewichte', 'Länder', 'monatlich', 'Schnellschätzung Monatsende, endgültig Mitte Folgemonat', A, 'im Dashboard, Inflationsbeiträge neu'],
+    ['monatlich', 'Ladesäulenregister (Bundesnetzagentur)', 'öffentliche Ladepunkte mit Koordinaten', 'Punkt', 'etwa monatlich', 'unregelmäßig im Monat', A, 'Kreise im Dashboard, Gemeinden neu'],
+    ['monatlich', 'Kraftwerksliste (Bundesnetzagentur)', 'Kraftwerke ab 10 MW mit Betreiber, Baujahr, Status', 'Block', 'mehrmals im Jahr', 'zuletzt 05.11.2026', A, 'neu'],
+    ['halbjaehrlich', 'Eurostat Energiepreise (nrg_pc_*)', 'Strom- und Gaspreise Haushalte und Industrie', 'Länder', 'halbjährlich', 'etwa April und Oktober', A, 'im Dashboard'],
+    ['halbjaehrlich', 'European Hydrogen Observatory: Projekte', 'Elektrolyse-Projekte mit Ort, MW, Stand', 'Punkt', 'etwa halbjährlich', 'zuletzt September 2026', A, 'neu'],
+    ['jaehrlich', 'Eurostat Energiebilanz, Importabhängigkeit, Importe nach Herkunft', 'Förderung, Import, Export, Verbrauch je Träger; Lieferländer', 'Länder', 'jährlich', 'Daten bis zum Vorvorjahr, Anfang des Jahres', A, 'neu'],
+    ['jaehrlich', 'European Hydrogen Observatory: Kapazität, Bedarf, Kosten, Handel', 'Wasserstoff je Land und Anlage', 'Land, Anlage', 'jährlich', 'zuletzt November 2026', A, 'neu'],
+    ['jaehrlich', 'Kraftfahrt-Bundesamt (FZ1)', 'Pkw und E-Autos je Kreis, Stichtag 1. Januar', 'Kreis', 'jährlich', 'Frühjahr', A, 'im Dashboard'],
+    ['jaehrlich', 'INKAR (BBSR)', 'Einkommen, Wohnfläche, Pendler, Sozialdaten', 'Kreis, teils Gemeinde', 'jährlich', 'meist im Sommer', A, 'im Dashboard'],
+    ['jaehrlich', 'Destatis Gemeindeverzeichnis', 'Einwohner und Fläche je Kreis und Gemeinde', 'Gemeinde', 'jährlich (Quartalsstände)', 'Jahresstand im Folgejahr', A, 'im Dashboard'],
+    ['jaehrlich', 'Eurostat GISCO', 'Grenzen von Ländern, Kreisen, Gemeinden', 'Gemeinde', 'jährlich', 'unregelmäßig im Jahr', A, 'Kreise im Dashboard, Gemeinden neu'],
+    ['jaehrlich', 'Umweltbundesamt', 'Treibhausgasemissionen nach Sektoren', 'Deutschland', 'jährlich', 'Vorjahreswerte meist im März', A, 'neu möglich'],
+    ['jaehrlich', 'AG Energiebilanzen', 'Primärenergieverbrauch, Energiebilanz Deutschland', 'Deutschland', 'jährlich', 'Schätzung zum Jahresende, Bilanz später', A, 'neu möglich'],
+    ['jaehrlich', 'Monitoringbericht (Bundesnetzagentur, Bundeskartellamt)', 'Marktanteile, Netzentgelte, Versorgerwechsel', 'Deutschland', 'jährlich', 'meist zum Jahresende', HD, 'neu möglich'],
+    ['jaehrlich', 'BGR Energiestudie', 'Reserven, Ressourcen, Förderung weltweit', 'Länder', 'etwa alle 1–2 Jahre', 'unregelmäßig', HD, 'neu (Tabelle)'],
+    ['jaehrlich', 'Euratom-Versorgungsagentur', 'Herkunft des Urans in der EU', 'EU', 'jährlich', 'Jahresbericht, meist Jahresmitte', HD, 'neu (Tabelle)'],
+    ['selten', 'Zensus 2022', 'Heizungsart, Baujahr, Eigentum, Gebäudetypen', 'Kreis und Gemeinde', 'etwa alle 10 Jahre', 'nächster Zensus geplant für 2031', A, 'im Dashboard (Kreise)'],
+    ['konzerne', 'Geschäftsberichte RWE, E.ON, EnBW, Uniper, LEAG, Vattenfall, Steag/Iqony', 'Erzeugung nach Quelle, Leistung, Umsatz, Ergebnis, Investitionen, CO₂, Auslandsanteil', 'Konzern, Segment, Land', 'jährlich, dazu Quartale', 'Jahreszahlen meist Februar bis April, Quartale Mai, August, November', HD, 'neu (Tabelle)'],
+    ['konzerne', 'Geschäftsberichte EDF, Engie, Enel, Iberdrola, Ørsted, Equinor, OMV, TotalEnergies', 'wie oben, dazu Leistung je Land', 'Konzern, Land', 'jährlich, dazu Quartale', 'Jahreszahlen meist Februar und März', HD, 'neu (Tabelle)'],
+  ];
+  const FI = [['alle', 'Alle'], ['laufend', 'Laufend'], ['woechentlich', 'Wöchentlich'], ['monatlich', 'Monatlich'], ['halbjaehrlich', 'Halbjährlich'], ['jaehrlich', 'Jährlich'], ['selten', 'Seltener'], ['konzerne', 'Konzerne']];
+  const zeichne = f => { $('dk').innerHTML = `<tr><th>Quelle</th><th style="text-align:left">Inhalt</th><th style="text-align:left">Ebene</th><th style="text-align:left">Rhythmus</th><th style="text-align:left">Üblicher Termin</th><th style="text-align:left">Abruf</th><th style="text-align:left">Stand</th></tr>`
+    + R.filter(r => f === 'alle' || r[0] === f).map(r => `<tr><td style="font-weight:600">${r[1]}</td>${r.slice(2).map((c, i) => `<td style="text-align:left;${i === 4 ? (c === HD ? 'color:var(--s2);font-weight:600' : 'color:var(--s3)') : ''}">${c}</td>`).join('')}</tr>`).join(''); };
+  segment('dk-filter', FI, 'alle', zeichne); zeichne('alle');
+})();
+</script>
+</body>
+</html>

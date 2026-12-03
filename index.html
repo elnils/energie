@@ -948,6 +948,23 @@ header .live{color:#6ee7a8}
 .fav-ana-go{font-size:12px;color:#0f766e;text-decoration:none;margin-top:auto}
 .fav-ana-go:hover{text-decoration:underline}
 .fav-leer a{color:#0f766e}
+/* Länderwahl vorerst ausgeblendet */
+.hdr-land,.einst-land{display:none!important}
+/* Kleine Suche in der Kopfzeile */
+.hdr-suche{flex:0 1 230px;width:230px}
+header .hdr-suche input{background:rgba(255,255,255,.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8' cy='8' r='5.6' fill='none' stroke='%23b9c9dc' stroke-width='1.4'/%3E%3Cpath d='M12.2 12.2L17.5 17.5' stroke='%23b9c9dc' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") 9px 50%/14px no-repeat;
+  border:1px solid rgba(255,255,255,.2);border-radius:8px;color:#fff;font-size:13.5px;padding:5px 10px 5px 30px}
+header .hdr-suche input::placeholder{color:#b9c9dc}
+header .hdr-suche input:focus{background-color:#fff;color:#111;border-color:#fff}
+header .favsuche-res{color:var(--text)}
+@media (max-width:760px){
+  header .hdr-suche{display:block!important;flex:0 0 34px;width:34px;order:0}
+  header .hdr-suche input{width:34px;padding:5px 0 5px 30px;color:transparent}
+  header .hdr-suche input::placeholder{color:transparent}
+  header .hdr-suche input:focus{position:fixed;left:10px;right:10px;top:8px;width:auto;z-index:260;color:#111}
+  header .hdr-suche input:focus::placeholder{color:#8c8c8c}
+  header .favsuche-res{position:fixed;left:10px;right:10px;top:50px;width:auto}
+}
 @media (max-width:760px){
   header{height:auto;flex-wrap:nowrap;padding-top:8px;padding-bottom:8px}
   .logo .logo-sub,.hdr-right > span,header .live{display:none}
@@ -1227,11 +1244,16 @@ main [style*="font-size:11px"]{font-size:12px!important}
   <div class="logo-wrap"><div class="logo"><span class="logo-mark" aria-hidden="true">⚡</span>Energie<span class="logo-sub">Dashboard DE/EU</span></div><button class="app-chev" onclick="appWahlAuf()" aria-label="Zwischen Energie-Dashboard und Energie Analytics wechseln" title="Dashboard / Analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
   <div class="hdr-right">
     <button class="hdr-land" id="hdr-land" hidden onclick="einstOeffnen(event)" title="Land ändern"></button>
+    <div class="favbar-suche hdr-suche">
+    <input type="search" id="favsuche" onblur="setTimeout(()=>{if(!this.value)document.getElementById('favbar').classList.remove('suchen')},200)" placeholder="Suchen …" aria-label="Suchen: Kennzahl, Grafik, Reiter" autocomplete="off"
+      oninput="favSuche(this.value)" onfocus="favSuche(this.value)" onkeydown="if(event.key==='Escape'){this.value='';favSuche('')}">
+    <div class="favsuche-res" id="favsuche-res" hidden></div>
+  </div>
     <span class="hdr-stand">Stand <b id="last-update">—</b></span>
     <div class="einst-wrap">
       <button class="btn btn-einst" id="einst-btn" onclick="einstOeffnen(event)" aria-haspopup="true" aria-expanded="false" title="Einstellungen">⚙<span> Einstellungen</span></button>
       <div class="einst-menu" id="einst-menu" hidden role="dialog" aria-label="Einstellungen">
-        <div class="einst-z"><div class="einst-l">Land<small>für Grafiken mit Länderdaten; fehlt das Land in einer Quelle, gilt Deutschland</small></div>
+        <div class="einst-z einst-land"><div class="einst-l">Land<small>für Grafiken mit Länderdaten; fehlt das Land in einer Quelle, gilt Deutschland</small></div>
           <select id="land-global" onchange="setLandGlobal(this.value)" aria-label="Land für alle Grafiken"></select></div>
         <div class="einst-z"><div class="einst-l">Größe der Grafiken<small>Höhe von Diagrammen, Karten, Tabellen und Kacheln</small></div>
           <div class="einst-seg" id="groesse-seg" role="group" aria-label="Größe der Grafiken">
@@ -1291,12 +1313,6 @@ main [style*="font-size:11px"]{font-size:12px!important}
     <button class="ereig-btn" id="ereig-btn" onclick="event.stopPropagation();document.getElementById('ereig-menu').hidden=!document.getElementById('ereig-menu').hidden"
       title="Krisen und Maßnahmen in den Grafiken ein- oder ausblenden">⚑ Ereignisse</button>
     <div class="ereig-menu" id="ereig-menu" hidden onclick="event.stopPropagation()"></div>
-  </div>
-  <button class="favsuche-auf" onclick="document.getElementById('favbar').classList.add('suchen');document.getElementById('favsuche').focus()" aria-label="Suchen">⌕</button>
-  <div class="favbar-suche">
-    <input type="search" id="favsuche" onblur="setTimeout(()=>{if(!this.value)document.getElementById('favbar').classList.remove('suchen')},200)" placeholder="Suchen: Kennzahl, Reiter …" autocomplete="off"
-      oninput="favSuche(this.value)" onfocus="favSuche(this.value)" onkeydown="if(event.key==='Escape'){this.value='';favSuche('')}">
-    <div class="favsuche-res" id="favsuche-res" hidden></div>
   </div>
 </div>
 
@@ -10258,7 +10274,8 @@ function renderAmtlich() {
 // Karte gilt nur dort, bis das Land oben wieder geändert wird.
 const LAND_GLOBAL_KEY = 'energydash:land';
 const LAND_GLOBAL_LISTE = ['DE','EU','AT','BE','CH','CZ','DK','ES','FR','IT','NL','NO','PL','SE'];
-function landGlobal() { try { return localStorage.getItem(LAND_GLOBAL_KEY) || 'DE'; } catch(e) { return 'DE'; } }
+const LAND_WAHL = false; // Länderwahl vorerst aus, bis alle Grafiken sie unterstützen
+function landGlobal() { if (!LAND_WAHL) return 'DE'; try { return localStorage.getItem(LAND_GLOBAL_KEY) || 'DE'; } catch(e) { return 'DE'; } }
 
 // Quellcode eines Landes (price_at, EU27_2020, DEU, de, dk1 …) -> ISO2 wie im Kopf
 function codeZuIso(k) {
@@ -10636,6 +10653,9 @@ setInterval(async () => {
   <a class="app-w an" href="index.html" aria-current="page" onclick="appWahlZu()"><span class="app-mark">⚡</span><span class="app-t"><b>Energie-Dashboard</b><span>Lage, Preise, Versorgung – laufend aktualisiert</span></span><span class="app-ok">✓</span></a>
   <a class="app-w" href="analytics.html"><span class="app-mark ana">A</span><span class="app-t"><b>Energie Analytics</b><span>Fragen, Karten, Netz und Vergleiche</span></span></a></div></div>
 <script>
+// Sprung aus Energie Analytics in einen Reiter: index.html#tab=strom
+(() => { const los = () => { const m = location.hash.match(/^#tab=([\w-]+)$/); if (!m) return; gotoTab(m[1]); history.replaceState(null, '', location.pathname + location.search); };
+  if (document.readyState === 'complete') setTimeout(los, 400); else addEventListener('load', () => setTimeout(los, 400)); addEventListener('hashchange', los); })();
 function appWahlAuf(){ document.getElementById('app-wahl').hidden = false; }
 function appWahlZu(){ document.getElementById('app-wahl').hidden = true; }
 addEventListener('keydown', ev => { if (ev.key === 'Escape') appWahlZu(); });

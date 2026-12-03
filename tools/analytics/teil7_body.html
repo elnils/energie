@@ -1,0 +1,244 @@
+<body>
+<style>.sel{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);max-width:100%;width:100%;min-width:0}.werk-ctl>*{min-width:0}
+.chipk{border:1px solid var(--border);border-radius:999px;padding:2px 10px;color:var(--text2);background:var(--surface);cursor:pointer;font:inherit;font-size:12px}
+.chipk.an{background:var(--text);color:var(--surface);border-color:var(--text)}
+.werk-ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin:6px 0 8px}
+.werk-ctl label{font-size:12px;color:var(--text2);display:grid;gap:3px}
+.erg{font-size:13px;border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.karte-zeile{grid-template-columns:minmax(0,1fr) 260px}
+.sm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
+.sm .t{font-size:12px;font-weight:650;margin:0 0 2px}
+.waf27{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px}
+.waf27 .j{font-size:11.5px;font-weight:650;text-align:center;margin-top:2px}
+@media (max-width:1100px){.karte-zeile{grid-template-columns:1fr}}
+@media (max-width:860px){.werk-ctl{grid-template-columns:1fr}.sm{grid-template-columns:repeat(2,minmax(0,1fr))}.waf27{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+<main>
+  <h1>Entwürfe Teil 7: Energie vor Ort und Europa im Vergleich</h1>
+  <p class="lead">Windräder, Solarparks und Ladepunkte für rund 11.000 Gemeinden – zusammen mit dem Wahlverhalten –, dazu 17 Kennzahlen für alle 27 EU-Länder. Damit sind es 100 Entwürfe. Stand <span id="stand"></span>.</p>
+  <nav class="inhalt"><a href="#g1">Energie vor Ort</a><a href="#g2">Europa in Bewegung</a><a href="#g3">Europa im Detail</a><a href="#g4">Europa zum Selbstrechnen</a></nav>
+
+  <div class="abschnitt" id="g1">Energie vor Ort – und wie gewählt wird</div>
+  <div class="grid">
+    <section class="card breit" id="k76">
+      <h2><span class="nr">76</span>Energie- und Wahlkarte: jede Gemeinde</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="wk-befund"></p>
+      <div class="ctl"><span class="hinweis3d">Energie:</span><div class="seg" id="wk-energie"></div></div>
+      <div class="ctl"><span class="hinweis3d">Wahl 2025:</span><div class="seg" id="wk-partei"></div></div>
+      <div class="ctl"><input class="suche" id="wk-suche" list="wk-dl" placeholder="Gemeinde suchen …"><datalist id="wk-dl"></datalist><button class="knopf" id="wk-rein">+</button><button class="knopf" id="wk-raus">−</button><button class="knopf" id="wk-reset">Ganz Deutschland</button><label class="hinweis3d"><input type="checkbox" id="wk-wind" checked> Windräder zeigen</label><label class="hinweis3d"><input type="checkbox" id="wk-netz"> Stromnetz ab 220 kV <span style="opacity:.75">(schwarz: 380 kV, grau: 220 kV, orange: Gleichstrom)</span></label></div>
+      <div class="leg" id="wk-leg"></div>
+      <div class="zeile2 karte-zeile"><canvas id="wk" height="820" style="touch-action:none;cursor:grab;border-radius:10px;background:var(--bg)"></canvas><div id="wk-info" class="liste"></div></div>
+      <div class="wie">Fläche wahlweise mit einer Energie-Kennzahl oder dem Ergebnis der Bundestagswahl 2025 eingefärbt, darüber jedes Windrad als Punkt. So sieht man Energie und Wahlverhalten auf einer Karte. Quellen: Marktstammdatenregister, Ladesäulenregister, Bundeswahlleiterin (Wahlbezirke je Gemeinde zusammengezählt), Eurostat GISCO.</div>
+    </section>
+
+    <section class="card" id="k77">
+      <h2><span class="nr">77</span>Wie alt sind Deutschlands Windräder?</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="wa2-befund"></p>
+      <div class="leg"><span><i style="background:var(--s2)"></i>20 Jahre und älter (Förderung ausgelaufen)</span><span><i style="background:var(--q-wind)"></i>jünger</span></div>
+      <svg id="wa2" viewBox="0 0 560 330" role="img" aria-label="Windräder nach Baujahr"></svg>
+      <div class="wie">Windräder an Land und auf See, die heute in Betrieb sind, nach Jahr der Inbetriebnahme (Marktstammdatenregister). Nach 20 Jahren endet die feste EEG-Vergütung – dann wird oft abgebaut oder durch größere Anlagen ersetzt („Repowering“).</div>
+    </section>
+
+    <section class="card" id="k78">
+      <h2><span class="nr">78</span>Windräder werden größer – Repowering-Rechner</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="rp-befund"></p>
+      <svg id="rp" viewBox="0 0 560 240" role="img" aria-label="Durchschnittliche Leistung neuer Windräder"></svg>
+      <div class="regler" style="grid-template-columns:1fr 1fr 1fr">
+        <label>Altanlagen ersetzt <output id="rp-o-a"></output><input type="range" id="rp-a" min="0" max="100" step="5" value="100"></label>
+        <label>Neue je alte Anlage <output id="rp-o-v"></output><input type="range" id="rp-v" min="0.2" max="1" step="0.05" value="0.5"></label>
+        <label>Leistung je neuer Anlage <output id="rp-o-mw"></output><input type="range" id="rp-mw" min="3" max="8" step="0.1"></label>
+      </div>
+      <div class="erg" id="rp-erg"></div>
+      <div class="wie">Rechner: Altanlagen (ab 20 Jahre) werden durch moderne ersetzt. Strom grob geschätzt mit 1.700 Volllaststunden für Altanlagen und 2.600 für neue, weil diese höher und größer sind.</div>
+    </section>
+
+    <section class="card breit" id="k79">
+      <h2><span class="nr">79</span>Ein Befund, 30 Wahlen: Windräder und Wahlverhalten</h2><span class="takt">mit jeder Wahl</span>
+      <p class="befund" id="wa-befund"></p>
+      <div class="ctl"><div class="seg" id="wa-partei"><button data-p="afd" class="an">AfD</button><button data-p="gruene">Grüne</button></div></div>
+      <svg id="wa" viewBox="0 0 1180 760" role="img" aria-label="Effekt von Windrädern bei verschiedenen Wahlen"></svg>
+      <div class="wie">Für jede Wahl dieselbe Rechnung: Gemeinden mit Windrädern gegen Gemeinden ohne – nur innerhalb desselben Kreises verglichen und um Siedlungsdichte bereinigt. Punkt: Unterschied in Prozentpunkten, Strich: 95-%-Bereich. Hält ein Befund über so viele Wahlen, ist er belastbar.</div>
+    </section>
+
+    <section class="card" id="k80">
+      <h2><span class="nr">80</span>Laden auf dem Dorf, laden in der Stadt</h2><span class="takt">monatlich</span>
+      <p class="befund" id="ld-befund"></p>
+      <div class="leg"><span><i class="linie" style="background:var(--s1)"></i>West</span><span><i class="linie" style="background:var(--s2)"></i>Ost</span></div>
+      <svg id="ld1" viewBox="0 0 560 270" role="img" aria-label="Ladepunkte nach Gemeindegröße"></svg>
+      <svg id="ld2" viewBox="0 0 560 250" role="img" aria-label="Gemeinden ohne Ladepunkt nach Größe"></svg>
+      <div class="wie">Öffentliche Ladepunkte (Ladesäulenregister der Bundesnetzagentur), nach Koordinaten den Gemeinden zugeordnet. Oben je 1.000 Einwohner, unten der Anteil der Gemeinden ganz ohne öffentlichen Ladepunkt.</div>
+    </section>
+
+    <section class="card" id="k81">
+      <h2><span class="nr">81</span>Große Solarparks: wo und wann sie entstehen</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="sp-befund"></p>
+      <div class="leg" id="sp-leg"></div>
+      <svg id="sp" viewBox="0 0 560 330" role="img" aria-label="Zubau großer Solarparks je Jahr"></svg>
+      <div class="wie">Freiflächen-Solaranlagen ab 10 MW, die heute in Betrieb sind, nach Jahr der Inbetriebnahme und Bundesland (Marktstammdatenregister).</div>
+    </section>
+
+    <section class="card breit" id="k82">
+      <h2><span class="nr">82</span>Die Windkraft-Gemeinden</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="wg-befund"></p>
+      <svg id="wg" viewBox="0 0 1180 560" role="img" aria-label="Gemeinden mit der meisten Windleistung je Einwohner"></svg>
+      <div class="wie">Windleistung je Einwohner, Gemeinden ab 500 Einwohnern. „Rechnerisch selbstversorgt“: Windstrom (Leistung × 1.900 Volllaststunden) größer als der Stromverbrauch der Haushalte (1,6 MWh je Einwohner) – Industrie und Gewerbe nicht eingerechnet.</div>
+    </section>
+
+    <section class="card" id="k83">
+      <h2><span class="nr">83</span>Neue Windräder – verschiebt das Stimmen?</h2><span class="takt">mit jeder Wahl</span>
+      <p class="befund" id="nw-befund"></p>
+      <svg id="nw" viewBox="0 0 560 320" role="img" aria-label="Veränderung der AfD nach neuen Windrädern"></svg>
+      <div class="wie">Zwischen den letzten beiden Landtagswahlen jedes Landes: Veränderung des AfD-Anteils je Gemeinde, gruppiert nach in dieser Zeit neu gebauter Windleistung (Marktstammdatenregister, Inbetriebnahme). Die Zahl im Text vergleicht Gemeinden mit und ohne Neubau im selben Kreis, bereinigt um schon vorhandene Windräder und Siedlungsdichte.</div>
+    </section>
+  </div>
+
+  </div>
+
+  <div class="abschnitt" id="g2">Europa in Bewegung</div>
+  <div class="grid">
+    <section class="card breit" id="k84">
+      <h2><span class="nr">84</span>27 Länder in Bewegung – Achsen frei wählbar</h2><span class="takt">jährlich</span>
+      <p class="befund" id="gm-befund"></p>
+      <div class="werk-ctl"><label>x-Achse<select class="sel" id="gm-x"></select></label><label>y-Achse<select class="sel" id="gm-y"></select></label><label>Jahr <output id="gm-o"></output><input type="range" id="gm-j" min="2010" max="2024" step="1"></label></div>
+      <div class="ctl"><button class="knopf" id="gm-play" style="font-weight:650">▶ Abspielen</button><label class="hinweis3d"><input type="checkbox" id="gm-spur" checked> Spur von Deutschland</label></div>
+      <svg id="gm" viewBox="0 0 1180 520" role="img" aria-label="Blasendiagramm der EU-Länder"></svg>
+      <div class="wie">Blasengröße: Einwohner. Daten: Eurostat. Nicht jedes Land meldet jedes Jahr – fehlende Länder fehlen in dem Jahr.</div>
+    </section>
+
+    <section class="card breit" id="k85">
+      <h2><span class="nr">85</span>Europakarte mit Zeitregler</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ek-befund"></p>
+      <div class="werk-ctl"><label>Kennzahl<select class="sel" id="ek-i"></select></label><label>Jahr <output id="ek-o"></output><input type="range" id="ek-j" min="2010" max="2024" step="1"></label><label>&nbsp;<button class="knopf" id="ek-play">▶ Abspielen</button></label></div>
+      <div class="ctl"><label class="hinweis3d"><input type="checkbox" id="ek-netz"> Höchstspannungsnetz einblenden <span style="opacity:.75">(schwarz: 330–420 kV, grau: 220–275 kV, orange: Gleichstrom)</span></label></div>
+      <div class="leg" id="ek-leg"></div>
+      <div class="zeile2 karte-zeile"><svg id="ek" style="max-width:720px;overflow:hidden" role="img" aria-label="Europakarte"></svg><div class="liste" id="ek-liste"></div></div>
+      <div class="wie">Fünf gleich große Gruppen über alle Jahre, damit Veränderungen sichtbar bleiben. Grau: keine Angabe.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="g3">Europa im Detail</div>
+  <div class="grid">
+    <section class="card breit" id="k86">
+      <h2><span class="nr">86</span>Woraus der Strompreis in jedem EU-Land besteht</h2><span class="takt">jährlich</span>
+      <p class="befund" id="sb-befund"></p>
+      <div class="leg" id="sb-leg"></div>
+      <svg id="sb" viewBox="0 0 1180 620" role="img" aria-label="Bestandteile des Haushaltsstrompreises"></svg>
+      <div class="wie">Haushalte mit 2.500–5.000 kWh im Jahr (Eurostat nrg_pc_204_c), ct/kWh. Negative Steuern: Entlastungen wie Preisbremsen oder Gutschriften.</div>
+    </section>
+
+    <section class="card breit" id="k87">
+      <h2><span class="nr">87</span>Energiemix in 100 Klötzen – alle 27 Länder</h2><span class="takt">jährlich</span>
+      <p class="befund" id="mx-befund"></p>
+      <div class="leg" id="mx-leg"></div>
+      <div class="waf27" id="mx"></div>
+      <div class="wie">Bruttoinlandsverbrauch an Energie (alle Sektoren, nicht nur Strom), Eurostat. Sortiert nach Anteil fossiler Energie.</div>
+    </section>
+
+    <section class="card" id="k88">
+      <h2><span class="nr">88</span>Wer friert? Energiearmut in Europa</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ea-befund"></p>
+      <div class="leg"><span><i style="background:var(--ref);border-radius:50%"></i>2019</span><span><i style="background:var(--s8);border-radius:50%"></i>zuletzt</span></div>
+      <svg id="ea" viewBox="0 0 560 620" role="img" aria-label="Anteil, der die Wohnung nicht warm halten kann"></svg>
+      <div class="wie">Anteil der Bevölkerung, der die Wohnung nicht angemessen warm halten kann (EU-SILC, Eurostat ilc_mdes01).</div>
+    </section>
+
+    <section class="card" id="k89">
+      <h2><span class="nr">89</span>Importabhängigkeit: 2010 und heute</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ia-befund"></p>
+      <div class="leg"><span><i style="background:var(--ref);border-radius:50%"></i>2010</span><span><i style="background:var(--s1);border-radius:50%"></i>zuletzt</span></div>
+      <svg id="ia" viewBox="0 0 560 620" role="img" aria-label="Importabhängigkeit 2010 und heute"></svg>
+      <div class="wie">Nettoimporte in % des Bruttoinlandsverbrauchs (Eurostat nrg_ind_id). Unter 0: Das Land exportiert mehr Energie, als es einführt.</div>
+    </section>
+
+    <section class="card" id="k90">
+      <h2><span class="nr">90</span>Wachstum ohne mehr Emissionen?</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ek2-befund"></p>
+      <div class="ctl"><select class="sel" id="ek2-land"></select></div>
+      <div class="leg"><span><i class="linie" style="background:var(--s1)"></i>Wirtschaftsleistung je Kopf</span><span><i class="linie" style="background:var(--s2)"></i>Treibhausgase je Kopf</span><span><i class="linie" style="background:var(--ref)"></i>EU</span></div>
+      <svg id="ek2" viewBox="0 0 560 330" role="img" aria-label="Entkopplung von Wachstum und Emissionen"></svg>
+      <div class="wie">Index 2010 = 100. BIP je Einwohner in Kaufkraftstandards, Netto-Treibhausgase je Einwohner (Eurostat). Öffnet sich die Schere, wächst die Wirtschaft bei sinkenden Emissionen.</div>
+    </section>
+
+    <section class="card" id="k91">
+      <h2><span class="nr">91</span>E-Autos: wer vorne fährt</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ea2-befund"></p>
+      <svg id="ea2" viewBox="0 0 560 360" role="img" aria-label="Anteil E-Autos an Neuzulassungen"></svg>
+      <div class="wie">Anteil reiner E-Autos an den neu zugelassenen Pkw (Eurostat road_eqr_carpda). Grau: übrige Länder, beim Darüberfahren benannt.</div>
+    </section>
+
+    <section class="card" id="k92">
+      <h2><span class="nr">92</span>Wer schont die Industrie beim Strompreis?</h2><span class="takt">halbjährlich</span>
+      <p class="befund" id="ih-befund"></p>
+      <svg id="ih" viewBox="0 0 560 380" role="img" aria-label="Industrie- gegen Haushaltsstrompreis"></svg>
+      <div class="wie">Haushalte (2.500–5.000 kWh, mit allen Steuern) gegen Industrie (500–2.000 MWh, ohne Mehrwertsteuer), Jahresmittel, ct/kWh. Linien: Industrie zahlt halb so viel / gleich viel wie Haushalte.</div>
+    </section>
+
+    <section class="card" id="k93">
+      <h2><span class="nr">93</span>Gaspreise für Haushalte: 2019 und heute</h2><span class="takt">halbjährlich</span>
+      <p class="befund" id="gp-befund"></p>
+      <div class="leg"><span><i style="background:var(--ref)"></i>2019</span><span><i style="background:var(--q-gas)"></i>zuletzt</span></div>
+      <svg id="gp" viewBox="0 0 560 600" role="img" aria-label="Gaspreise Haushalte"></svg>
+      <div class="wie">Haushalte mit 20–200 GJ Verbrauch, mit allen Steuern, ct/kWh (Eurostat nrg_pc_202).</div>
+    </section>
+
+    <section class="card" id="k94">
+      <h2><span class="nr">94</span>Energiesteuern in % der Wirtschaftsleistung</h2><span class="takt">jährlich</span>
+      <p class="befund" id="es-befund"></p>
+      <svg id="es" viewBox="0 0 560 600" role="img" aria-label="Energiesteuern in % des BIP"></svg>
+      <div class="wie">Einnahmen aus Energiesteuern (Mineralöl-, Strom-, Erdgassteuer, CO₂-Abgaben u. a.) in % des BIP (Eurostat env_ac_tax).</div>
+    </section>
+
+    <section class="card" id="k95">
+      <h2><span class="nr">95</span>Wer aus Energie am meisten Wohlstand macht</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ep-befund"></p>
+      <svg id="ep" viewBox="0 0 560 600" role="img" aria-label="Energieproduktivität"></svg>
+      <div class="wie">Energieproduktivität: Wirtschaftsleistung je kg Öläquivalent Energieeinsatz (Eurostat sdg_07_30). Dienstleistungsländer liegen naturgemäß vorn.</div>
+    </section>
+
+    <section class="card breit" id="k96">
+      <h2><span class="nr">96</span>Wofür ein Europäer Energie braucht</h2><span class="takt">jährlich</span>
+      <p class="befund" id="fc-befund"></p>
+      <div class="leg" id="fc-leg"></div>
+      <svg id="fc" viewBox="0 0 1180 420" role="img" aria-label="Endenergie je Einwohner nach Sektor"></svg>
+      <div class="wie">Endenergieverbrauch je Einwohner in MWh, nach Sektoren (Eurostat Energiebilanz). Luxemburg: hoher Tanktourismus.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt" id="g4">Europa zum Selbstrechnen</div>
+  <div class="grid">
+    <section class="card" id="k97">
+      <h2><span class="nr">97</span>Was in Europa zusammenhängt</h2><span class="takt">jährlich</span>
+      <p class="befund" id="km-befund"></p>
+      <svg id="km" viewBox="0 0 560 560" role="img" aria-label="Korrelationsmatrix EU-Kennzahlen"></svg>
+      <div class="wie">Korrelation über die 27 Länder, jeweils letztes verfügbares Jahr. Blau: steigen gemeinsam, Rot: gegenläufig. Feld anklicken öffnet es in der Werkstatt (98).</div>
+    </section>
+
+    <section class="card" id="k98">
+      <h2><span class="nr">98</span>EU-Werkstatt: eigene Regression rechnen</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ew-befund"></p>
+      <div class="werk-ctl" style="grid-template-columns:1fr 1fr"><label>y<select class="sel" id="ew-y"></select></label><label>x<select class="sel" id="ew-x"></select></label></div>
+      <div class="ctl"><button class="chipk" id="ew-bip">Wirtschaftsleistung herausrechnen</button></div>
+      <svg id="ew" viewBox="0 0 560 380" role="img" aria-label="EU-Regression"></svg>
+      <div class="erg" id="ew-erg"></div>
+    </section>
+
+    <section class="card" id="k99">
+      <h2><span class="nr">99</span>Energiewende-Ranking mit eigenen Gewichten</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ix-befund"></p>
+      <div class="regler" id="ix-regler" style="grid-template-columns:1fr 1fr"></div>
+      <svg id="ix" viewBox="0 0 560 620" role="img" aria-label="Energiewende-Index"></svg>
+      <div class="wie">Jede Kennzahl in Standardabweichungen umgerechnet, „schlechte“ Richtung umgedreht, dann mit den Gewichten gemittelt. Je nach Gewichtung ändert sich die Rangfolge – ein Ranking ist immer auch eine Wertentscheidung.</div>
+    </section>
+
+    <section class="card" id="k100">
+      <h2><span class="nr">100</span>Wo steht ein Land in der EU?</h2><span class="takt">jährlich</span>
+      <p class="befund" id="ra-befund"></p>
+      <div class="ctl"><select class="sel" id="ra-land"></select></div>
+      <svg id="ra" viewBox="0 0 560 560" role="img" aria-label="Rangplätze eines Landes"></svg>
+      <div class="wie">Jede Zeile: alle 27 Länder als feine Striche, von Platz 27 (links) bis Platz 1 (rechts) – „gut“ ist immer rechts. Der Punkt ist das gewählte Land.</div>
+    </section>
+  </div>
+</main>
+<div class="tip" id="tip"></div>
+<script id="daten" type="application/json">__DATEN__</script>
+<script>

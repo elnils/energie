@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entwürfe Zusammenhänge</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f7f9; --surface:#ffffff; --border:#dde3eb; --grid:#eef1f5; --axis:#c5cdd8;
+  --text:#191919; --text2:#56657a; --text3:#8c98a8;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --ref:#a8b3c2;
+  --div-neg:#ec4647; --div-mid:#efefef; --div-pos:#257de0;
+  --seq-1:#cce3fd; --seq-2:#9dc8f7; --seq-3:#6aabf1; --seq-4:#338ced; --seq-5:#2370cd; --seq-6:#1757ac; --seq-7:#0e3d7e;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark; --bg:#121212; --surface:#191919; --border:#2c2f34; --grid:#26292e; --axis:#3a3f46;
+  --text:#efefef; --text2:#b4bcc8; --text3:#8a93a0; --s1:#338ced; --s2:#e76624; --s3:#00a888; --ref:#5d6672;
+  --div-neg:#eb6263; --div-mid:#383838; --div-pos:#338ced;
+  --seq-1:#0e3d7e; --seq-2:#1757ac; --seq-3:#2370cd; --seq-4:#338ced; --seq-5:#6aabf1; --seq-6:#9dc8f7; --seq-7:#cce3fd;}}
+:root[data-theme="dark"]{color-scheme:dark; --bg:#121212; --surface:#191919; --border:#2c2f34; --grid:#26292e; --axis:#3a3f46;
+  --text:#efefef; --text2:#b4bcc8; --text3:#8a93a0; --s1:#338ced; --s2:#e76624; --s3:#00a888; --ref:#5d6672;
+  --div-neg:#eb6263; --div-mid:#383838; --div-pos:#338ced;
+  --seq-1:#0e3d7e; --seq-2:#1757ac; --seq-3:#2370cd; --seq-4:#338ced; --seq-5:#6aabf1; --seq-6:#9dc8f7; --seq-7:#cce3fd;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+.lead{color:var(--text2);margin:0 0 22px;max-width:780px}
+.abschnitt{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin:30px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{grid-column:span 6;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px 14px;min-width:0}
+.card.breit{grid-column:span 12}
+.card h2{font-size:17px;margin:0;letter-spacing:-.005em}
+.befund{font-size:14.5px;margin:6px 0 10px;color:var(--text)}
+.befund b{font-weight:650}
+.wie{font-size:12px;color:var(--text3);margin-top:10px;border-top:1px solid var(--grid);padding-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text2);margin:2px 0 6px}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.leg i.linie{border-radius:2px;height:3px;width:14px;vertical-align:3px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-size:11px;fill:var(--text3)}
+svg .lbl{fill:var(--text2);font-size:11.5px}
+svg .lbl-b{fill:var(--text);font-size:12px;font-weight:600}
+.tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12.5px;box-shadow:0 8px 24px -8px rgba(0,0,0,.25);display:none;z-index:9;max-width:260px}
+.kartenzeile{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:16px;align-items:start}
+.liste h4{font-size:12px;margin:4px 0 4px;color:var(--text2);font-weight:650}
+.liste ol{margin:0 0 10px;padding-left:18px;font-size:12.5px}
+.liste li{display:flex;gap:8px}.liste li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.liste li span:last-child{color:var(--text2);font-variant-numeric:tabular-nums}
+.regler{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 16px;margin:6px 0 10px}
+.regler label{font-size:12px;color:var(--text2);display:grid;gap:2px}
+.regler output{font-weight:650;color:var(--text);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--s1)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.chip{border:1px solid var(--border);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--text2);background:var(--surface)}
+.chip.an{border-color:var(--text2);color:var(--text)}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+@media (max-width:860px){.card{grid-column:span 12}.kartenzeile{grid-template-columns:1fr}.regler{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Entwürfe: Zusammenhänge, Länder, Regionen</h1>
+  <p class="lead">Vorschläge für neue Ansichten – gerechnet mit den echten Daten des Dashboards (Stand 2.12.2026). Jede Grafik sagt in einem Satz, was man sieht, und darunter, wie gerechnet wurde und wo die Grenzen sind.</p>
+
+  <div class="abschnitt">Regionen: was hängt womit zusammen?</div>
+  <div class="grid">
+    <section class="card">
+      <h2>Mehr Eigenheime, mehr Solaranlagen</h2>
+      <p class="befund" id="streu-befund"></p>
+      <div class="leg"><span><i style="background:var(--s1)"></i>Landkreise</span><span><i style="background:var(--s2)"></i>Kreisfreie Städte</span><span><i class="linie" style="background:var(--ref)"></i>Trend</span></div>
+      <svg id="streu" viewBox="0 0 560 360" role="img" aria-label="Streudiagramm Eigenheimanteil und Solaranlagen je Kreis"></svg>
+      <div class="wie">400 Kreise · x: Anteil Ein- und Zweifamilienhäuser an den Wohngebäuden (Zensus 2022) · y: Solaranlagen in Betrieb je 1.000 Einwohner (Marktstammdatenregister) · Linie: einfache lineare Regression. Zusammenhang, keine Ursache.</div>
+    </section>
+    <section class="card">
+      <h2>Was erklärt, wie viele Wohnungen mit Wärmepumpe heizen?</h2>
+      <p class="befund" id="koef-befund"></p>
+      <svg id="koef" viewBox="0 0 560 300" role="img" aria-label="Einflussgrößen auf den Wärmepumpenanteil"></svg>
+      <div class="wie" id="koef-wie"></div>
+    </section>
+    <section class="card breit">
+      <h2>Wo gibt es mehr oder weniger Solaranlagen, als die Struktur erwarten lässt?</h2>
+      <p class="befund" id="karte-befund"></p>
+      <div class="kartenzeile">
+        <div>
+          <div class="leg"><span><i style="background:var(--div-neg)"></i>weniger als erwartet</span><span><i style="background:var(--div-mid);outline:1px solid var(--border)"></i>wie erwartet</span><span><i style="background:var(--div-pos)"></i>mehr als erwartet</span></div>
+          <svg id="karte" role="img" aria-label="Karte: Abweichung der Solaranlagen vom erwarteten Wert je Kreis"></svg>
+        </div>
+        <div class="liste" id="karte-liste"></div>
+      </div>
+      <div class="wie" id="karte-wie"></div>
+    </section>
+  </div>
+
+  <div class="abschnitt">Preise und Verbrauch über die Zeit</div>
+  <div class="grid">
+    <section class="card">
+      <h2>Rakete und Feder: wie schnell der Dieselpreis dem Rohöl folgt</h2>
+      <p class="befund" id="rakete-befund"></p>
+      <div class="leg"><span><i class="linie" style="background:var(--s2)"></i>Rohöl wird teurer</span><span><i class="linie" style="background:var(--s1)"></i>Rohöl wird billiger</span><span><i class="linie" style="background:var(--ref)"></i>volle Weitergabe inkl. MwSt.</span></div>
+      <svg id="rakete" viewBox="0 0 560 320" role="img" aria-label="Weitergabe von Rohölpreisänderungen an den Dieselpreis"></svg>
+      <div class="wie" id="rakete-wie"></div>
+    </section>
+    <section class="card">
+      <h2>Haushalte heizen sparsamer – auch bei gleicher Kälte</h2>
+      <p class="befund" id="gas-befund"></p>
+      <div class="leg"><span><i style="background:var(--ref)"></i>2018–2021</span><span><i style="background:var(--s1)"></i>2024</span><span><i style="background:var(--s2)"></i>2025</span><span><i style="background:var(--s3)"></i>2026</span></div>
+      <svg id="gas" viewBox="0 0 560 320" role="img" aria-label="Gasverbrauch Haushalte gegen Temperatur"></svg>
+      <div class="wie">Je Punkt eine Kalenderwoche: Wochenmittel der Temperatur und des Gasverbrauchs von Haushalten und Gewerbe (Bundesnetzagentur, GWh je Tag). Linien: Trend für Wochen unter 15 °C. Der Abstand der Linien ist die Einsparung, die nicht vom Wetter kommt.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt">Länder vergleichen</div>
+  <div class="grid">
+    <section class="card">
+      <h2>Mehr Erneuerbare, niedrigere Strompreise?</h2>
+      <p class="befund" id="laender-befund"></p>
+      <div class="leg"><span><i style="background:var(--s1)"></i>Land (Kreisfläche = Stromverbrauch)</span><span><i style="background:var(--s2)"></i>Deutschland</span><span><i class="linie" style="background:var(--ref)"></i>Trend</span></div>
+      <svg id="laender" viewBox="0 0 560 360" role="img" aria-label="Länder: Anteil Erneuerbarer und Strompreis 2025"></svg>
+      <div class="wie">Jahr 2025 · x: Anteil Erneuerbarer am Stromverbrauch (über 100 % = mehr erzeugt als verbraucht) · y: mittlerer Day-Ahead-Preis · Energy-Charts. Wasserkraft (Norwegen, Schweden) und Kernkraft (Frankreich) prägen das Bild mit – darum ist der Trend nur ein Hinweis.</div>
+    </section>
+    <section class="card">
+      <h2>Vergleichsländer zuschalten: Energiepreise für Verbraucher</h2>
+      <p class="befund" id="vgl-befund"></p>
+      <div class="chips"><span class="chip an"><i style="background:var(--s1)"></i>Deutschland</span><span class="chip an"><i style="background:var(--s2)"></i>Frankreich</span><span class="chip an"><i style="background:var(--s3)"></i>Spanien</span><span class="chip">+ Land hinzufügen</span></div>
+      <svg id="vgl" viewBox="0 0 560 320" role="img" aria-label="Verbraucherpreise Energie im Ländervergleich"></svg>
+      <div class="wie">Harmonisierter Verbraucherpreisindex, Energie, Veränderung zum Vorjahresmonat (Eurostat). So würde jede Liniengrafik aussehen, wenn man in den Einstellungen bis zu drei Vergleichsländer zuschaltet.</div>
+    </section>
+  </div>
+
+  <div class="abschnitt">Wer trägt die Energiekosten?</div>
+  <div class="grid">
+    <section class="card breit">
+      <h2>Heizkosten im Verhältnis zum Einkommen – mit Preisreglern</h2>
+      <p class="befund" id="heiz-befund"></p>
+      <div class="regler">
+        <label>Gas <output id="o-gas"></output><input type="range" id="r-gas" min="6" max="25" step="0.5" value="12"></label>
+        <label>Heizöl <output id="o-oel"></output><input type="range" id="r-oel" min="6" max="25" step="0.5" value="11"></label>
+        <label>Fernwärme <output id="o-fw"></output><input type="range" id="r-fw" min="8" max="25" step="0.5" value="15"></label>
+        <label>Strom <output id="o-strom"></output><input type="range" id="r-strom" min="20" max="50" step="1" value="32"></label>
+      </div>
+      <div class="kartenzeile">
+        <div>
+          <div class="leg" id="heiz-leg"></div>
+          <svg id="heiz" role="img" aria-label="Karte: geschätzte Heizkosten im Verhältnis zum Einkommen je Kreis"></svg>
+        </div>
+        <div class="liste" id="heiz-liste"></div>
+      </div>
+      <div class="wie">Schätzung, keine gemessenen Kosten: Wohnfläche je Einwohner (INKAR) × 130 kWh je m² und Jahr × Mix der Heizungsarten (Zensus 2022) × Preis je kWh (Regler; Wärmepumpe = Strompreis ÷ 3, Holz 8 ct, Kohle 12 ct) ÷ verfügbares Einkommen je Einwohner (INKAR). Gezeigt wird der Mittelwert eines Kreises – einzelne Haushalte liegen weit darüber oder darunter.</div>
+    </section>
+  </div>
+</main>
+<div class="tip" id="tip"></div>
+<script id="daten" type="application/json">__DATEN__</script>
+<script>
+const X = JSON.parse(document.getElementById('daten').textContent);
+const fmt = (v, d = 1) => v == null || isNaN(v) ? '–' : new Intl.NumberFormat('de-DE', {minimumFractionDigits: d, maximumFractionDigits: d}).format(v);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (parent) parent.appendChild(e); return e; };
+const tip = document.getElementById('tip');
+const zeig = (ev, html) => { tip.innerHTML = html; tip.style.display = 'block'; const w = tip.offsetWidth; tip.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + 'px'; tip.style.top = (ev.clientY + 14) + 'px'; };
+const weg = () => { tip.style.display = 'none'; };
+const nice = (lo, hi, n = 5) => { const step0 = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(step0)), s = [1, 2, 2.5, 5, 10].map(f => f * p).find(f => f >= step0); const a = Math.floor(lo / s) * s, b = Math.ceil(hi / s) * s; const t = []; for (let v = a; v <= b + s / 2; v += s) t.push(+v.toFixed(6)); return t; };
+
+// Achsen-Gerüst: gibt Skalenfunktionen zurück
+function achsen(svg, {xT, yT, xLbl, yLbl, xFmt = v => fmt(v, 0), yFmt = v => fmt(v, 0), m = {l: 46, r: 16, t: 30, b: 38}}) {
+  const W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height;
+  const x = v => m.l + (v - xT[0]) / (xT.at(-1) - xT[0]) * (W - m.l - m.r), y = v => H - m.b - (v - yT[0]) / (yT.at(-1) - yT[0]) * (H - m.t - m.b);
+  yT.forEach(v => { el('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)', 'stroke-width': 1}, svg); el('text', {x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end'}, svg).textContent = yFmt(v); });
+  xT.forEach(v => el('text', {x: x(v), y: H - m.b + 16, 'text-anchor': 'middle'}, svg).textContent = xFmt(v));
+  el('line', {x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: 'var(--axis)'}, svg);
+  if (xLbl) el('text', {x: W - m.r, y: H - 4, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = xLbl;
+  if (yLbl) el('text', {x: 4, y: 12, class: 'lbl'}, svg).textContent = yLbl;
+  // Linien auf die Zeichenfläche begrenzen
+  const cid = 'c' + Math.random().toString(36).slice(2); const cp = el('clipPath', {id: cid}, el('defs', {}, svg));
+  el('rect', {x: m.l, y: m.t - 6, width: W - m.l - m.r + 6, height: H - m.t - m.b + 6}, cp);
+  return {x, y, W, H, m, clip: `url(#${cid})`};
+}
+
+// ── 1) Streudiagramm ──
+(() => {
+  const S = X.streu, svg = document.getElementById('streu');
+  const xT = nice(0, 100), yT = nice(0, Math.max(...S.punkte.map(p => p.y)));
+  const A = achsen(svg, {xT, yT, xLbl: 'Anteil Eigenheime in %', yLbl: 'Solaranlagen je 1.000 Einw.'});
+  el('line', {x1: A.x(xT[0]), y1: A.y(S.m * xT[0] + S.c), x2: A.x(xT.at(-1)), y2: A.y(S.m * xT.at(-1) + S.c), stroke: 'var(--ref)', 'stroke-width': 2, 'stroke-dasharray': '6 4', 'clip-path': A.clip}, svg);
+  const g = el('g', {}, svg);
+  S.punkte.sort((a, b) => a.s - b.s).forEach(p => { const c = el('circle', {cx: A.x(p.x), cy: A.y(p.y), r: 4, fill: p.s ? 'var(--s2)' : 'var(--s1)', 'fill-opacity': .72, stroke: 'var(--surface)', 'stroke-width': 1}, g);
+    c.addEventListener('mousemove', ev => zeig(ev, `<b>${p.n}</b><br>${fmt(p.x)} % Eigenheime · ${fmt(p.y)} Solaranlagen je 1.000 Einw.`)); c.addEventListener('mouseleave', weg); });
+  // Ausreißer benennen
+  const res = S.punkte.map(p => ({...p, r: p.y - (S.m * p.x + S.c)})).sort((a, b) => b.r - a.r);
+  [...res.slice(0, 2), ...res.slice(-1)].forEach(p => { const rechts = A.x(p.x) > A.W - 130;
+    el('text', {x: A.x(p.x) + (rechts ? -8 : 7), y: A.y(p.y) + 4, class: 'lbl', 'text-anchor': rechts ? 'end' : 'start'}, svg).textContent = p.n; });
+  document.getElementById('streu-befund').innerHTML = `Je <b>10 Prozentpunkte</b> mehr Ein- und Zweifamilienhäuser gibt es im Schnitt <b>${fmt(S.m * 10, 0)} Solaranlagen mehr</b> je 1.000 Einwohner. Der Eigenheimanteil allein erklärt <b>${fmt(S.r2 * 100, 0)} %</b> der Unterschiede zwischen den Kreisen.`;
+})();
+
+// ── 2) Koeffizienten ──
+(() => {
+  const M = X.koef, svg = document.getElementById('koef'), W = 560, m = {l: 170, r: 20, t: 24, b: 30};
+  const K = [...M.koef].sort((a, b) => b.b - a.b), lo = Math.min(-0.4, ...K.map(k => k.lo)), hi = Math.max(0.6, ...K.map(k => k.hi));
+  const xT = nice(lo, hi, 5), H = m.t + K.length * 38 + m.b; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const x = v => m.l + (v - xT[0]) / (xT.at(-1) - xT[0]) * (W - m.l - m.r);
+  xT.forEach(v => { el('line', {x1: x(v), x2: x(v), y1: m.t - 8, y2: H - m.b, stroke: v === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': v === 0 ? 1.5 : 1}, svg); el('text', {x: x(v), y: H - m.b + 16, 'text-anchor': 'middle'}, svg).textContent = fmt(v, 1); });
+  el('text', {x: x(0) - 6, y: m.t - 12, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = '← weniger Wärmepumpen';
+  el('text', {x: x(0) + 6, y: m.t - 12, class: 'lbl'}, svg).textContent = 'mehr Wärmepumpen →';
+  K.forEach((k, i) => { const yy = m.t + 14 + i * 38, sig = k.lo > 0 || k.hi < 0, farbe = k.b >= 0 ? 'var(--s1)' : 'var(--s2)';
+    el('text', {x: m.l - 12, y: yy + 4, 'text-anchor': 'end', class: sig ? 'lbl-b' : 'lbl'}, svg).textContent = k.name;
+    el('line', {x1: x(k.lo), x2: x(k.hi), y1: yy, y2: yy, stroke: farbe, 'stroke-width': 3, 'stroke-linecap': 'round', opacity: sig ? 1 : .35}, svg);
+    const c = el('circle', {cx: x(k.b), cy: yy, r: 6, fill: farbe, stroke: 'var(--surface)', 'stroke-width': 2, opacity: sig ? 1 : .45}, svg);
+    c.addEventListener('mousemove', ev => zeig(ev, `<b>${k.name}</b><br>Effekt ${fmt(k.b, 2)} (95 %: ${fmt(k.lo, 2)} bis ${fmt(k.hi, 2)})${sig ? '' : '<br>nicht klar von null zu unterscheiden'}`)); c.addEventListener('mouseleave', weg); });
+  const top = K[0], neg = K.at(-1);
+  document.getElementById('koef-befund').innerHTML = `Am stärksten hängt der Anteil mit <b>${top.name}</b> zusammen, am stärksten dagegen <b>${neg.name}</b>. Zusammen erklären die sechs Größen <b>${fmt(M.r2 * 100, 0)} %</b> der Unterschiede.`;
+  document.getElementById('koef-wie').textContent = `Mehrfache lineare Regression über ${M.n} Kreise, alle Größen standardisiert (Effekt in Standardabweichungen). Balken: 95-%-Vertrauensbereich; blass = nicht klar von null zu unterscheiden. Wärmepumpe: Anteil der Wohnungen mit Wärmepumpe oder Solarthermie (Zensus 2022).`;
+})();
+
+// ── Karten (gemeinsam) ──
+function karte(svgId, werte, farbe, tipText) {
+  const G = X.karte.geo, svg = document.getElementById(svgId);
+  svg.setAttribute('viewBox', `0 0 ${G.w} ${G.h}`); svg.innerHTML = '';
+  for (const [nuts, d] of Object.entries(G.d)) { const v = werte[nuts];
+    const p = el('path', {d, fill: v == null ? 'var(--grid)' : farbe(v), stroke: 'var(--surface)', 'stroke-width': .5}, svg);
+    if (v != null) { p.addEventListener('mousemove', ev => zeig(ev, tipText(nuts))); p.addEventListener('mouseleave', weg); } }
+  if (G.laender) el('path', {d: G.laender, fill: 'none', stroke: 'var(--text3)', 'stroke-width': .8, 'stroke-opacity': .7}, svg);
+}
+const mischen = (a, b, t) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ── 3) Abweichungskarte ──
+(() => {
+  const KK = X.karte.kreise, M = X.karte.modell;
+  const werte = Object.fromEntries(Object.entries(KK).map(([n, k]) => [n, k.abw]));
+  const farbe = v => { const t = Math.min(1, Math.abs(v) / 60); return mischen(css('--div-mid'), css(v >= 0 ? '--div-pos' : '--div-neg'), t); };
+  karte('karte', werte, farbe, n => { const k = KK[n]; return `<b>${k.n}</b><br>${fmt(k.ist)} Solaranlagen je 1.000 Einw.<br>erwartet ${fmt(k.erw)} · ${k.abw >= 0 ? '+' : ''}${fmt(k.abw, 0)} %`; });
+  const s = Object.entries(KK).sort((a, b) => b[1].abw - a[1].abw);
+  const li = L => L.map(([, k]) => `<li><span class="nm">${k.n}</span><span>${k.abw >= 0 ? '+' : ''}${fmt(k.abw, 0)} %</span></li>`).join('');
+  document.getElementById('karte-liste').innerHTML = `<h4>Mehr als erwartet</h4><ol>${li(s.slice(0, 6))}</ol><h4>Weniger als erwartet</h4><ol>${li(s.slice(-6).reverse())}</ol>`;
+  document.getElementById('karte-befund').innerHTML = `Bauweise, Einkommen, Eigentum und Siedlungsdichte erklären <b>${fmt(M.r2 * 100, 0)} %</b> der Unterschiede (auf logarithmischer Skala). Die Karte zeigt den Rest: <b>Blau</b> heißt mehr Solaranlagen, als bei dieser Struktur zu erwarten wäre – ein Hinweis auf Förderprogramme, Netzbetreiber oder Vorreiter vor Ort.`;
+  document.getElementById('karte-wie').textContent = `Mehrfache Regression über ${M.n} Kreise, logarithmiert: Solaranlagen je 1.000 Einwohner aus Eigenheimanteil, Einkommen je Einwohner, Eigentümerquote und Siedlungsdichte (logarithmiert). Farbe: Abweichung des tatsächlichen vom erwarteten Wert in Prozent, gekappt bei ±60 %.`;
+})();
+
+// ── 4) Rakete und Feder ──
+(() => {
+  const R = X.rakete, svg = document.getElementById('rakete');
+  const auf = R.auf.map(v => v * 10), ab = R.ab.map(v => v * 10), wochen = auf.map((_, i) => i);
+  const yT = nice(0, Math.max(...auf, ...ab, 12)), xT = wochen;
+  const A = achsen(svg, {xT, yT, xLbl: 'Wochen nach der Änderung', yLbl: 'Cent beim Diesel je 10 Cent beim Rohöl', xFmt: v => v === 0 ? 'gleiche Woche' : v, m: {l: 46, r: 64, t: 30, b: 38}});
+  el('line', {x1: A.x(0), x2: A.x(xT.at(-1)), y1: A.y(11.9), y2: A.y(11.9), stroke: 'var(--ref)', 'stroke-width': 2, 'stroke-dasharray': '6 4'}, svg);
+  el('text', {x: A.x(xT.at(-1)), y: A.y(11.9) - 6, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = 'volle Weitergabe (11,9 ct)';
+  for (const [r, f, n] of [[auf, '--s2', 'teurer'], [ab, '--s1', 'billiger']]) {
+    el('path', {d: r.map((v, i) => `${i ? 'L' : 'M'}${A.x(i)},${A.y(v)}`).join(''), fill: 'none', stroke: `var(${f})`, 'stroke-width': 2.5, 'stroke-linejoin': 'round'}, svg);
+    r.forEach((v, i) => { const c = el('circle', {cx: A.x(i), cy: A.y(v), r: 4.5, fill: `var(${f})`, stroke: 'var(--surface)', 'stroke-width': 2}, svg);
+      c.addEventListener('mousemove', ev => zeig(ev, `Rohöl ${n}: nach ${i} ${i === 1 ? 'Woche' : 'Wochen'} ${fmt(v)} ct von 10 ct weitergegeben`)); c.addEventListener('mouseleave', weg); });
+    el('text', {x: A.x(r.length - 1) + 6, y: A.y(r.at(-1)) + 4, class: 'lbl-b'}, svg).textContent = n;
+  }
+  document.getElementById('rakete-befund').innerHTML = `Wird Rohöl um 10 ct je Liter teurer, ist Diesel schon <b>in derselben Woche ${fmt(auf[0], 0)} ct teurer</b>. Wird Rohöl 10 ct billiger, sind nach drei Wochen erst <b>${fmt(ab[3], 0)} ct</b> beim Kunden angekommen – teurer geht schnell, billiger langsam.`;
+  document.getElementById('rakete-wie').textContent = `Wochenwerte ${R.von.slice(0, 7)} bis ${R.bis.slice(0, 7)} (${R.wochen} Wochen): Dieselpreis Deutschland (Weekly Oil Bulletin) und Brent in Euro je Liter (FRED, EZB). Regression der Preisänderung auf steigende und fallende Rohölpreise mit bis zu sechs Wochen Verzug; gezeigt die aufsummierte Weitergabe. Werte über der Linie heißen: Die Raffineriemargen zogen mit an (2022).`;
+})();
+
+// ── 5) Gas gegen Temperatur ──
+(() => {
+  const G = X.gas, svg = document.getElementById('gas'), farben = {'2018–2021': '--ref', '2024': '--s1', '2025': '--s2', '2026': '--s3'};
+  const alle = Object.values(G).flatMap(g => g.punkte);
+  const xT = nice(Math.min(...alle.map(p => p.x)), Math.max(...alle.map(p => p.x))), yT = nice(0, Math.max(...alle.map(p => p.y)));
+  const A = achsen(svg, {xT, yT, xLbl: 'Wochenmittel Temperatur in °C', yLbl: 'Gasverbrauch Haushalte, GWh je Tag', yFmt: v => fmt(v, 0)});
+  for (const [g, d] of Object.entries(G)) { const f = `var(${farben[g]})`;
+    d.punkte.forEach(p => { const c = el('circle', {cx: A.x(p.x), cy: A.y(p.y), r: g === '2018–2021' ? 3.5 : 4, fill: f, 'fill-opacity': g === '2018–2021' ? .6 : .8, stroke: 'var(--surface)', 'stroke-width': 1}, svg);
+      c.addEventListener('mousemove', ev => zeig(ev, `<b>${g}, KW ${p.kw}</b><br>${fmt(p.x)} °C · ${fmt(p.y, 0)} GWh je Tag`)); c.addEventListener('mouseleave', weg); });
+    if (d.m != null) { const x0 = Math.min(...d.punkte.map(p => p.x)), x1 = 15; el('line', {x1: A.x(x0), y1: A.y(d.m * x0 + d.c), x2: A.x(x1), y2: A.y(d.m * x1 + d.c), stroke: f, 'stroke-width': 2, 'stroke-dasharray': g === '2018–2021' ? '6 4' : ''}, svg); } }
+  document.getElementById('gas-befund').innerHTML = `Bei einer Woche mit <b>5 °C</b> brauchen Haushalte und Gewerbe <b>2026 rund ${fmt(-G['2026'].bei5, 0)} % weniger Gas</b> als im Schnitt 2018–2021 (2025: ${fmt(-G['2025'].bei5, 0)} %, 2024: ${fmt(-G['2024'].bei5, 0)} %).`;
+})();
+
+// ── 6) Länder ──
+(() => {
+  const L = X.laender, svg = document.getElementById('laender');
+  const xT = nice(0, Math.max(...L.punkte.map(p => p.ee))), yT = nice(0, Math.max(...L.punkte.map(p => p.p)));
+  const A = achsen(svg, {xT, yT, xLbl: 'Anteil Erneuerbarer am Verbrauch 2025 in %', yLbl: 'Strompreis 2025, €/MWh'});
+  el('line', {x1: A.x(xT[0]), y1: A.y(L.m * xT[0] + L.c), x2: A.x(xT.at(-1)), y2: A.y(L.m * xT.at(-1) + L.c), stroke: 'var(--ref)', 'stroke-width': 2, 'stroke-dasharray': '6 4'}, svg);
+  const maxL = Math.max(...L.punkte.map(p => p.last));
+  [...L.punkte].sort((a, b) => b.last - a.last).forEach(p => { const r = 5 + 17 * Math.sqrt(p.last / maxL), de = p.iso === 'DE';
+    const c = el('circle', {cx: A.x(p.ee), cy: A.y(p.p), r, fill: de ? 'var(--s2)' : 'var(--s1)', 'fill-opacity': .55, stroke: 'var(--surface)', 'stroke-width': 2}, svg);
+    c.addEventListener('mousemove', ev => zeig(ev, `<b>${p.n}</b><br>${fmt(p.ee)} % Erneuerbare · ${fmt(p.p)} €/MWh<br>Verbrauch ${fmt(p.last, 0)} TWh`)); c.addEventListener('mouseleave', weg);
+    el('text', {x: A.x(p.ee), y: A.y(p.p) + 4, 'text-anchor': 'middle', class: de ? 'lbl-b' : 'lbl'}, svg).textContent = p.iso; });
+  document.getElementById('laender-befund').innerHTML = `Länder mit mehr Erneuerbaren hatten 2025 eher <b>niedrigere Strompreise</b> – im Schnitt <b>${fmt(-L.m * 10, 1)} €/MWh weniger je 10 Prozentpunkte</b>, aber mit großer Streuung (r = ${fmt(L.r, 2)}).`;
+})();
+
+// ── 7) Vergleichsländer ──
+(() => {
+  const V = X.vgl, svg = document.getElementById('vgl'), M = V.monate, serien = [['DE', 'Deutschland', '--s1'], ['FR', 'Frankreich', '--s2'], ['ES', 'Spanien', '--s3']];
+  const werte = serien.flatMap(([g]) => V.reihen[g]).filter(v => v != null);
+  const yT = nice(Math.min(...werte), Math.max(...werte)), A = achsen(svg, {xT: [0, M.length - 1], yT, yLbl: '% zum Vorjahresmonat', xFmt: i => M[i].slice(0, 4), m: {l: 46, r: 84, t: 12, b: 38}});
+  for (let j = 0; j < M.length; j += 12) el('text', {x: A.x(j), y: A.H - A.m.b + 16, 'text-anchor': 'middle'}, svg).textContent = M[j].slice(0, 4);
+  el('line', {x1: A.x(0), x2: A.x(M.length - 1), y1: A.y(0), y2: A.y(0), stroke: 'var(--axis)'}, svg);
+  const enden = serien.map(([g]) => { const r = V.reihen[g], li = r.length - 1 - [...r].reverse().findIndex(v => v != null); return {g, li, y: A.y(r[li])}; }).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < enden.length; i++) if (enden[i].y - enden[i - 1].y < 14) enden[i].y = enden[i - 1].y + 14;
+  const endY = Object.fromEntries(enden.map(e => [e.g, e.y]));
+  for (const [g, n, f] of serien) { const r = V.reihen[g];
+    el('path', {d: r.map((v, i) => v == null ? '' : `${i && r[i - 1] != null ? 'L' : 'M'}${A.x(i)},${A.y(v)}`).join(''), fill: 'none', stroke: `var(${f})`, 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg);
+    const li = r.length - 1 - [...r].reverse().findIndex(v => v != null);
+    el('circle', {cx: A.x(li), cy: A.y(r[li]), r: 4, fill: `var(${f})`, stroke: 'var(--surface)', 'stroke-width': 2}, svg);
+    el('text', {x: A.x(li) + 8, y: endY[g] + 4, class: 'lbl-b'}, svg).textContent = `${n} ${fmt(r[li])}`; }
+  // Fadenkreuz
+  const fl = el('line', {y1: A.m.t, y2: A.H - A.m.b, stroke: 'var(--axis)', opacity: 0}, svg);
+  const flaeche = el('rect', {x: A.m.l, y: A.m.t, width: A.W - A.m.l - A.m.r, height: A.H - A.m.t - A.m.b, fill: 'transparent'}, svg);
+  flaeche.addEventListener('mousemove', ev => { const b = svg.getBoundingClientRect(), vx = (ev.clientX - b.left) / b.width * A.W;
+    const i = Math.max(0, Math.min(M.length - 1, Math.round((vx - A.m.l) / (A.W - A.m.l - A.m.r) * (M.length - 1)))); fl.setAttribute('x1', A.x(i)); fl.setAttribute('x2', A.x(i)); fl.setAttribute('opacity', 1);
+    zeig(ev, `<b>${M[i]}</b><br>` + serien.map(([g, n]) => `${n}: ${fmt(V.reihen[g][i])} %`).join('<br>')); });
+  flaeche.addEventListener('mouseleave', () => { fl.setAttribute('opacity', 0); weg(); });
+  const l = g => V.reihen[g].filter(v => v != null).at(-1);
+  document.getElementById('vgl-befund').innerHTML = `Energie wird zuletzt in <b>Frankreich (${fmt(l('FR'))} %)</b> und <b>Spanien (${fmt(l('ES'))} %)</b> deutlich schneller teurer als in <b>Deutschland (${fmt(l('DE'))} %)</b>.`;
+})();
+
+// ── 8) Heizkosten-Belastung ──
+(() => {
+  const H = X.heiz, ids = ['gas', 'oel', 'fw', 'strom'];
+  const stufen = ['--seq-1', '--seq-2', '--seq-3', '--seq-4', '--seq-5', '--seq-6', '--seq-7'], grenzen = [2.5, 3, 3.5, 4, 4.5, 5];
+  const rechne = () => {
+    const p = Object.fromEntries(ids.map(i => [i, +document.getElementById('r-' + i).value]));
+    ids.forEach(i => document.getElementById('o-' + i).textContent = `${fmt(p[i], i === 'strom' ? 0 : 1)} ct/kWh`);
+    const preis = {gas: p.gas, oel: p.oel, fw: p.fw, wp: p.strom / 3, holz: 8, strom: p.strom, kohle: 12};
+    const anteil = {};
+    for (const [n, k] of Object.entries(H)) { const anteile = {gas: k.gas, oel: k.oel, fw: k.fw, wp: k.wp, holz: k.holz, strom: k.strom, kohle: k.kohle};
+      const summe = Object.values(anteile).reduce((a, b) => a + b, 0) || 100;
+      const ctKwh = Object.entries(anteile).reduce((a, [t, s]) => a + s / summe * preis[t], 0);
+      const euroMonat = k.wofl * 130 * ctKwh / 100 / 12; anteil[n] = euroMonat / k.eink * 100; }
+    const farbe = v => `var(${stufen[grenzen.filter(g => v >= g).length]})`;
+    karte('heiz', anteil, farbe, n => `<b>${H[n].n}</b><br>Heizkosten ≈ ${fmt(anteil[n])} % des Einkommens<br>Wohnfläche ${fmt(H[n].wofl, 0)} m² je Einw. · Einkommen ${fmt(H[n].eink, 0)} €/Monat<br>Gas ${fmt(H[n].gas, 0)} % · Öl ${fmt(H[n].oel, 0)} % · Fernwärme ${fmt(H[n].fw, 0)} %`);
+    document.getElementById('heiz-leg').innerHTML = stufen.map((s, i) => `<span><i style="background:var(${s});border-radius:2px"></i>${i === 0 ? `unter ${fmt(grenzen[0])} %` : i === stufen.length - 1 ? `ab ${fmt(grenzen.at(-1))} %` : `${fmt(grenzen[i - 1])}–${fmt(grenzen[i])} %`}</span>`).join('');
+    const s = Object.entries(anteil).sort((a, b) => b[1] - a[1]), w = Object.values(anteil), mittel = w.reduce((a, b) => a + b, 0) / w.length;
+    const li = L => L.map(([n, v]) => `<li><span class="nm">${H[n].n}</span><span>${fmt(v)} %</span></li>`).join('');
+    document.getElementById('heiz-liste').innerHTML = `<h4>Am stärksten belastet</h4><ol>${li(s.slice(0, 7))}</ol><h4>Am wenigsten belastet</h4><ol>${li(s.slice(-5).reverse())}</ol>`;
+    document.getElementById('heiz-befund').innerHTML = `Bei diesen Preisen gehen im Mittel der Kreise <b>${fmt(mittel)} % des Einkommens</b> für Heizung und Warmwasser drauf – von <b>${fmt(s.at(-1)[1])} %</b> in ${H[s.at(-1)[0]].n} bis <b>${fmt(s[0][1])} %</b> in ${H[s[0][0]].n}. Regler verschieben und zusehen, wer es zuerst merkt.`;
+  };
+  ids.forEach(i => document.getElementById('r-' + i).addEventListener('input', rechne)); rechne();
+})();
+</script>
+</body>
+</html>
