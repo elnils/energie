@@ -4,6 +4,8 @@
 <meta name="description" content="Energie Analytics: Fragen, Karten und Vergleiche zu Strom, Gas, Netz und Preisen in Deutschland und Europa – mit laufend aktualisierten Daten.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Energie Analytics</title>
 <style>
 :root{
@@ -16,17 +18,6 @@
   --q-braun:#7c5e2a; --q-stein:#4a5568; --q-gas:#dc6803; --q-kern:#7e57c2; --q-oel:#94a3b8; --q-bio:#1f9d55; --q-wasser:#0891b2;
   --q-wind_see:#1e3a8a; --q-wind_an:#0e6cb6; --q-wind:#0e6cb6; --q-solar:#e3a008; --q-import:#cfd6df;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  color-scheme:dark; --bg:#121212; --surface:#191919; --border:#2c2f34; --grid:#26292e; --axis:#3a3f46;
-  --text:#efefef; --text2:#b4bcc8; --text3:#8a93a0; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; --ref:#5d6672;
-  --div-neg:#eb6263; --div-mid:#383838; --div-pos:#338ced;
-  --seq-1:#0e3d7e; --seq-2:#1757ac; --seq-3:#2370cd; --seq-4:#338ced; --seq-5:#6aabf1; --seq-6:#9dc8f7; --seq-7:#cce3fd;
-  --q-braun:#a07a3a; --q-stein:#7a8699; --q-kern:#9b7ad6; --q-oel:#6b7686; --q-wind_see:#3b5bc4; --q-import:#3a4049;}}
-:root[data-theme="dark"]{color-scheme:dark; --bg:#121212; --surface:#191919; --border:#2c2f34; --grid:#26292e; --axis:#3a3f46;
-  --text:#efefef; --text2:#b4bcc8; --text3:#8a93a0; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; --ref:#5d6672;
-  --div-neg:#eb6263; --div-mid:#383838; --div-pos:#338ced;
-  --seq-1:#0e3d7e; --seq-2:#1757ac; --seq-3:#2370cd; --seq-4:#338ced; --seq-5:#6aabf1; --seq-6:#9dc8f7; --seq-7:#cce3fd;
-  --q-braun:#a07a3a; --q-stein:#7a8699; --q-kern:#9b7ad6; --q-oel:#6b7686; --q-wind_see:#3b5bc4; --q-import:#3a4049;}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
@@ -170,17 +161,73 @@ svg.zug{cursor:crosshair}
 @media (max-width:760px){.panel{overflow-x:auto}.panel svg.fest{min-width:640px}.seite{padding:14px 16px 60px}.kopf{grid-template-columns:1fr}.rechts{display:none}.nav1 a{font-size:16px;padding:3px 8px}
   .sek{grid-template-columns:minmax(0,1fr);padding:30px 0 22px}.schiene{flex-direction:row;flex-wrap:wrap;order:2;padding:6px 0 0;gap:4px 10px}.seite-sl{grid-column:1;order:3}
   .sek h2{font-size:22px}.panels.p2,.panels.p3,.panels.p4{grid-template-columns:minmax(0,1fr)}.ort-k{grid-template-columns:1fr 1fr}.dl-menu{left:0;top:100%;margin:4px 0 0}}
+/* ══ Gleiches Erscheinungsbild wie das Energie-Dashboard ══ */
+:root{--bg:#f7f7f5;--surface:#fff;--border:#e6e6e6;--text:#111;--text2:#555;--text3:#8c8c8c;--bg-alt:#f3f3f1;--navy:#0f2540}
+body{background:var(--bg);font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px}
+.kopf{display:flex;align-items:center;justify-content:space-between;gap:16px;height:58px;padding:0 20px;position:sticky;top:0;z-index:200;
+  background:linear-gradient(180deg,#14304f 0%,#0f2540 100%);color:#e8eef6;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 18px -12px rgba(15,37,64,.6)}
+.marke{display:flex;flex-direction:row;align-items:center;gap:2px}
+.mlogo{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.mlogo .logo-mark{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.1);color:#ffd166;font-size:15px;display:inline-flex;align-items:center;justify-content:center;margin-right:2px}
+.mlogo .logo-sub{color:#8fa6c2;font-weight:400;margin-left:-2px}
+.kopf .app-chev{color:#8fa6c2}.kopf .app-chev:hover{background:rgba(255,255,255,.1);color:#fff}
+.rechts{display:flex;gap:10px;align-items:center;font-size:13px;color:#9fb3cc}
+.hstand b{color:#fff;font-weight:600}
+.hbtn{background:rgba(255,255,255,.08);color:#fff!important;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 11px;font-size:13px;font-weight:600;text-decoration:none}
+.hbtn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
+.tabs{position:sticky;top:58px;z-index:150;background:#fff;border-bottom:1px solid var(--border);box-shadow:0 1px 2px rgba(15,37,64,.04);padding:0 20px}
+.nav1{display:flex;gap:2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;border-bottom:1px solid var(--border)}
+.nav1::-webkit-scrollbar,.nav2::-webkit-scrollbar{display:none}
+.nav1 a{font-size:15px;font-weight:600;color:var(--text3);padding:11px 14px 9px;border-radius:0;border-bottom:2px solid transparent;white-space:nowrap}
+.nav1 a:hover{background:none;color:var(--text)}
+.nav1 a.an{background:none;color:var(--navy);border-bottom-color:var(--navy);font-weight:600}
+.nav2{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;padding:6px 0}
+.nav2:empty{display:none}
+.nav2 a{font-size:13.5px;color:var(--text2);padding:5px 13px;border:1px solid transparent;border-radius:999px;white-space:nowrap}
+.nav2 a:hover{background:var(--bg-alt);color:var(--text)}
+.leiste{display:flex;align-items:center;gap:16px;background:#f8fafc;border-bottom:1px solid var(--border);padding:7px 20px}
+.jetzt{flex:1;min-width:0;border:0;margin:0;padding:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;gap:6px}
+.jetzt::-webkit-scrollbar{display:none}
+.jetzt .k{color:#0a7d33}.jetzt .k i{background:#16a34a}
+.jetzt a{background:#fff;border:1px solid var(--border);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--text2)}
+.jetzt a b{color:var(--text);font-weight:700}
+.jetzt a:hover{text-decoration:none;border-color:#c9d6e8;color:var(--text)}
+.jetzt .st{display:none}
+.leiste .suche{flex:0 0 260px;max-width:260px}
+.suche input{border-bottom:1px solid #dedede;font-size:14px;padding:5px 2px 6px 26px}
+.suche svg{top:7px;width:16px;height:16px}
+.treffer{right:0;left:auto;width:min(440px,92vw)}
+.seite{max-width:1320px;padding:18px 20px 80px}
+#inhalt{max-width:none;margin:0;padding:0}
+.sek{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:26px 26px 22px 10px;margin-bottom:16px;scroll-margin-top:150px}
+.sek+.sek{border-top-color:var(--border)}
+.sek h2{font-size:25px;font-weight:700}
+.kicker{color:var(--text3)}
+.schiene .stern.an{color:#e0a100}
+.app-panel{top:auto}
+@media (min-width:760px){.app-panel{top:76px}}
+@media (max-width:1100px){.leiste .suche{flex-basis:200px}}
+@media (max-width:760px){
+  .kopf{height:auto;min-height:52px;padding:6px 12px;grid-template-columns:none}
+  .mlogo{font-size:17px}.hstand,.hbtn span{display:none}.rechts{display:flex;gap:6px}.hbtn{padding:4px 9px}
+  .tabs{position:relative;top:auto;padding:0 8px}
+  .nav1 a{padding:10px 11px 8px;font-size:14.5px}
+  .nav2 a{padding:4px 11px;font-size:13px}
+  .leiste{flex-direction:column;align-items:stretch;gap:6px;padding:7px 10px}
+  .leiste .suche{flex:1 1 auto;max-width:none;order:-1}
+  .seite{padding:12px 10px 60px}
+  .sek{padding:18px 14px 16px;scroll-margin-top:66px}
+}
 </style>
+<header class="kopf">
+  <div class="marke"><a class="mlogo" href="#start"><span class="logo-mark" aria-hidden="true">⚡</span>Energie<span class="logo-sub">Analytics</span></a><button class="app-chev" id="app-chev" aria-label="Zwischen Energie-Dashboard und Energie Analytics wechseln" title="Dashboard / Analytics"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+  <div class="rechts"><span class="hstand">Stand <b id="stand">…</b></span><a class="hbtn" href="#gemerkt" title="Gemerkte Grafiken">☆<span> Gemerkt</span></a><a class="hbtn" href="index.html" title="Zum Energie-Dashboard">⚡<span> Dashboard</span></a></div>
+</header>
+<nav class="tabs"><div class="nav1" id="nav1" aria-label="Kategorien"></div><div class="nav2" id="nav2" aria-label="Fragen"></div></nav>
+<div class="leiste"><div class="jetzt" id="jetzt"></div>
+  <div class="suche"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="var(--text3)" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="var(--text3)" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Grafik, Ort oder Zahl suchen" autocomplete="off" aria-label="Suche"><div class="treffer" id="treffer"></div></div></div>
 <div class="seite">
-  <header class="kopf">
-    <div class="marke"><b><a class="mlogo" href="#start"><svg viewBox="0 0 24 24"><path d="M13.5 2L4 14h7l-1.5 8L20 9.5h-7z" fill="var(--s4)"/></svg>Energie <em>Analytics</em></a><button class="app-chev" id="app-chev" aria-label="Zwischen Energie-Dashboard und Energie Analytics wechseln" title="Dashboard / Analytics"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></b><small>Daten vom <span id="stand">…</span></small></div>
-    <div class="suche"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="var(--text3)" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="var(--text3)" stroke-width="2" stroke-linecap="round"/></svg>
-      <input id="q" type="search" placeholder="Grafik, Ort oder Zahl suchen" autocomplete="off" aria-label="Suche"><div class="treffer" id="treffer"></div></div>
-    <div class="rechts"><a href="#gemerkt">☆ Gemerkt</a><a href="index.html">Zum Dashboard</a></div>
-  </header>
-  <nav class="nav1" id="nav1"></nav>
-  <nav class="nav2" id="nav2"></nav>
-  <div class="jetzt" id="jetzt"></div>
   <main id="inhalt"><p class="leer" id="laedt">Daten werden geladen …</p></main>
 </div>
 <div class="app-wahl" id="app-wahl" hidden><div class="app-scrim" data-zu></div><div class="app-panel" role="dialog" aria-label="Seite wählen"><div class="app-kopf"><button class="app-zu" data-zu aria-label="Schließen">×</button></div>
@@ -448,7 +495,8 @@ const zelle = v => v == null ? '' : typeof v === 'number' ? String(Math.round(v 
 const alsCsv = ({spalten, zeilen}, quelle, name) => herunter(new Blob(['﻿' + [spalten.map(zelle).join(';'), ...zeilen.map(r => r.map(zelle).join(';')), '', zelle('Quelle: ' + quelle)].join('\r\n')], {type: 'text/csv;charset=utf-8'}), name + '.csv');
 const toast = t => { $('toast').textContent = t; $('toast').classList.add('an'); setTimeout(() => $('toast').classList.remove('an'), 1800); };
 let GEMERKT = []; try { GEMERKT = JSON.parse(localStorage.getItem('analytics-gemerkt') || '[]'); } catch (e) {}
-const merken = id => { GEMERKT = GEMERKT.includes(id) ? GEMERKT.filter(x => x !== id) : [...GEMERKT, id]; try { localStorage.setItem('analytics-gemerkt', JSON.stringify(GEMERKT)); } catch (e) {} };
+const gemerktInfo = () => { try { const o = {}; for (const id of GEMERKT) { const d = S[id]; if (!d) continue; o[id] = {titel: d.titel, frage: d.frage, kat: d.kat[0] === 'start' ? d.kat[1] || 'start' : d.kat[0]}; } localStorage.setItem('analytics-gemerkt-info', JSON.stringify(o)); } catch (e) {} };
+const merken = id => { GEMERKT = GEMERKT.includes(id) ? GEMERKT.filter(x => x !== id) : [...GEMERKT, id]; try { localStorage.setItem('analytics-gemerkt', JSON.stringify(GEMERKT)); } catch (e) {} gemerktInfo(); };
 
 // ═════════ Datenbasis ═════════
 const MX = AK.mix, MN = MX.last.length, mixT = i => (MX.t0 + i * 3600) * 1000, EEG = ['wind', 'solar', 'bio', 'wasser'];
@@ -817,7 +865,7 @@ function abschnitt(ziel, d, imModal) { const st = ZUSTAND[d.id] ||= {aus: new Se
   s.querySelectorAll('[data-zr]').forEach(b => b.onclick = () => { st.zr = b.dataset.zr; st.x0 = st.x1 = null; s.querySelectorAll('[data-zr]').forEach(x => x.classList.toggle('an', x === b)); zeichne(); });
   const sel = s.querySelector('[data-aus]'); if (sel) sel.onchange = () => { st.land = sel.value; st.sel = null; zeichne(); };
   s.querySelectorAll('.schiene [data-a]').forEach(b => b.onclick = ev => { const a = b.dataset.a, menu = s.querySelector('.dl-menu');
-    if (a === 'merken') { merken(d.id); b.classList.toggle('an', GEMERKT.includes(d.id)); b.textContent = GEMERKT.includes(d.id) ? '★' : '☆'; toast(GEMERKT.includes(d.id) ? 'Gemerkt – oben unter „Gemerkt“' : 'Nicht mehr gemerkt'); }
+    if (a === 'merken') { merken(d.id); b.classList.toggle('an', GEMERKT.includes(d.id)); b.textContent = GEMERKT.includes(d.id) ? '★' : '☆'; toast(GEMERKT.includes(d.id) ? 'Gemerkt – steht jetzt auch im Dashboard unter Favoriten' : 'Nicht mehr gemerkt'); }
     if (a === 'tabelle') { const T = s.querySelector('.tabelle'); T.classList.toggle('an'); if (T.classList.contains('an')) tabelle(); }
     if (a === 'dl') { ev.stopPropagation(); menu.classList.toggle('an'); }
     if (a === 'png' || a === 'svg') { menu.classList.remove('an'); const teile = [...s.querySelectorAll('.panels svg.haupt')].map(svg => ({svg, titel: svg._titel})), leg = (d.legende || []).filter(l => !st.aus.has(l[0])).map(l => [css(l[2].slice(4, -1)), l[1]]), e = exportSvg(teile, d.titel, 'Quelle: ' + d.quelle, zusatz(), leg);
@@ -874,6 +922,7 @@ $('q').addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(() =>
 $('q').addEventListener('keydown', ev => { const L_ = [...$('treffer').querySelectorAll('a')]; if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); vsel = Math.max(0, Math.min(L_.length - 1, vsel + (ev.key === 'ArrowDown' ? 1 : -1))); L_.forEach((a, i) => a.classList.toggle('sel', i === vsel)); }
   if (ev.key === 'Enter' && L_.length) { ev.preventDefault(); (L_[Math.max(0, vsel)]).click(); } if (ev.key === 'Escape') $('treffer').classList.remove('an'); });
 document.addEventListener('click', ev => { if (!ev.target.closest('.suche')) $('treffer').classList.remove('an'); else if (ev.target.closest('.treffer a')) { $('treffer').classList.remove('an'); $('q').value = ''; } });
+gemerktInfo();
 $('stand').textContent = new Date(MX.stand || X.stand).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'}) + ' Uhr';
 route();
 
