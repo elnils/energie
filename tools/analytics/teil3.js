@@ -1,5 +1,5 @@
 
-const LN = {RU: 'Russland', NO: 'Norwegen', NL: 'Niederlande', BE: 'Belgien', US: 'USA', FR: 'Frankreich', UK: 'Großbritannien', KZ: 'Kasachstan', LY: 'Libyen', NG: 'Nigeria', CO: 'Kolumbien', AU: 'Australien', ZA: 'Südafrika', PL: 'Polen', CA: 'Kanada', IQ: 'Irak', GY: 'Guyana', REST: 'Sonstige / nicht ausgewiesen',
+const LN = {QA: 'Katar', DZ: 'Algerien', TT: 'Trinidad und Tobago', RU: 'Russland', NO: 'Norwegen', NL: 'Niederlande', BE: 'Belgien', US: 'USA', FR: 'Frankreich', UK: 'Großbritannien', KZ: 'Kasachstan', LY: 'Libyen', NG: 'Nigeria', CO: 'Kolumbien', AU: 'Australien', ZA: 'Südafrika', PL: 'Polen', CA: 'Kanada', IQ: 'Irak', GY: 'Guyana', REST: 'Sonstige / nicht ausgewiesen',
   AT: 'Österreich', BG: 'Bulgarien', CY: 'Zypern', CZ: 'Tschechien', DE: 'Deutschland', DK: 'Dänemark', EE: 'Estland', EL: 'Griechenland', ES: 'Spanien', FI: 'Finnland', HR: 'Kroatien', HU: 'Ungarn', IE: 'Irland', IT: 'Italien', LT: 'Litauen', LU: 'Luxemburg', LV: 'Lettland', MT: 'Malta', PT: 'Portugal', RO: 'Rumänien', SE: 'Schweden', SI: 'Slowenien', SK: 'Slowakei', EU27_2020: 'EU'};
 const BW = (geo, s, b) => X.bilanz.werte[`${geo}|${s}|${b}`] || {};
 
@@ -45,20 +45,25 @@ const BW = (geo, s, b) => X.bilanz.werte[`${geo}|${s}|${b}`] || {};
 
 // ── 36) Herkunft der Importe ──
 (() => {
-  const svg = $('he'), HK = X.herkunft, ART = [['G3000', 'Erdgas'], ['O4100_TOT', 'Rohöl'], ['C0100', 'Steinkohle']];
+  const svg = $('he'), HK = X.herkunft, ART = [['G3000', 'Erdgas'], ['LNG_EU', 'LNG in die EU'], ['O4100_TOT', 'Rohöl'], ['C0100', 'Steinkohle']];
+  const MON_L = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   const farbe = p => p === 'RU' ? 'var(--s8)' : p === 'REST' ? 'var(--grid)' : null;
   const sonst = ['--s1', '--s3', '--s4', '--s7', '--s5', '--s6', '--s2'];
   const zeichne = art => { svg.innerHTML = ''; const H_ = HK[art], J = H_.jahre, P = Object.keys(H_.reihen);
     const andere = P.filter(p => p !== 'RU' && p !== 'REST'), fb = p => farbe(p) || `var(${sonst[andere.indexOf(p) % sonst.length]})`;
     const reihenfolge = ['RU', ...andere, 'REST'].filter(p => H_.reihen[p]);
     $('he-leg').innerHTML = reihenfolge.map(p => `<span><i style="background:${fb(p)}${p === 'REST' ? ';outline:1px solid var(--border)' : ''}"></i>${LN[p] || p}</span>`).join('');
-    const A = achsen(svg, {xT: [-0.5, J.length - .5], xTicks: J.map((_, i) => i).filter(i => (J.length - 1 - i) % 3 === 0), xFmt: i => J[i], yT: [0, 25, 50, 75, 100], yFmt: v => v + ' %', m: {l: 40, r: 8, t: 16, b: 30}});
+    const A = achsen(svg, {xT: [-0.5, J.length - .5], xTicks: J.map((_, i) => i).filter(i => J.length <= 8 || (J.length - 1 - i) % 3 === 0), xFmt: i => J[i], yT: [0, 25, 50, 75, 100], yFmt: v => v + ' %', m: {l: 40, r: 8, t: 16, b: 30}});
     const bw = (A.x(1) - A.x(0)) * .78;
     J.forEach((j, i) => { let s = 0; reihenfolge.forEach(p => { const v = H_.reihen[p][i] || 0; if (v <= 0) return;
       const r = el('rect', {x: A.x(i) - bw / 2, y: A.y(s + v), width: bw, height: A.y(s) - A.y(s + v), fill: fb(p), stroke: 'var(--surface)', 'stroke-width': .6}, svg); s += v;
-      hover(r, () => `<b>${ART.find(a => a[0] === art)[1]} ${j}</b><br>` + reihenfolge.filter(q => H_.reihen[q][i] > .5).map(q => `${LN[q] || q}: ${fmt(H_.reihen[q][i], 0)} %`).join('<br>') + `<br>Menge: ${fmt(H_.menge[i], 0)} ${H_.einheit}`); }); });
+      hover(r, () => `<b>${ART.find(a => a[0] === art)[1]} ${j}</b><br>` + reihenfolge.filter(q => H_.reihen[q][i] > .5).map(q => `${LN[q] || q}: ${fmt(H_.reihen[q][i], 0)} %`).join('<br>') + `<br>Menge: ${fmt(H_.menge[i], 0)} ${H_.einheit}` + (H_.ru_twh ? `<br>davon aus Russland: ${fmt(H_.ru_twh[i], 0)} TWh` : '') + (H_.bis && /\*$/.test(j) ? `<br>Zeitraum: Januar bis ${MON_L[+H_.bis.slice(5) - 1]} ${H_.bis.slice(0, 4)}` : '')); }); });
     const ru = H_.reihen.RU || [], max = Math.max(...ru), jm = J[ru.indexOf(max)], l = J.length - 1, gross = andere.sort((a, b) => H_.reihen[b][l] - H_.reihen[a][l])[0];
-    $('he-befund').innerHTML = `${ART.find(a => a[0] === art)[1]}: Russland lieferte ${jm} noch <b>${fmt(max, 0)} %</b>, ${J[l]} <b>${fmt(ru[l] || 0, 0)} %</b>. Wichtigster Lieferant ist heute <b>${LN[gross]}</b> mit ${fmt(H_.reihen[gross][l], 0)} %.`; };
+    const jl = J[l].replace('*', ''), bis = H_.bis ? ` (Januar bis ${MON_L[+H_.bis.slice(5) - 1]})` : '';
+    $('he-befund').innerHTML = art === 'LNG_EU'
+      ? `Russisches Flüssiggas fließt weiter in die EU: ${jl}${bis} kamen <b>${fmt(ru[l] || 0, 0)} %</b> des LNG aus Russland, ${fmt(H_.ru_twh[l], 0)} TWh (${jm.replace('*', '')}: ${fmt(max, 0)} %). Größter Lieferant: <b>${LN[gross]}</b> mit ${fmt(H_.reihen[gross][l], 0)} %. Neue kurzfristige Lieferverträge sind seit 25. April 2026 verboten, langfristige laufen am 1. Januar 2027 aus (Verordnung (EU) 2026/261).`
+      : `${ART.find(a => a[0] === art)[1]}: Russland lieferte ${jm} noch <b>${fmt(max, 0)} %</b>, ${J[l]} <b>${fmt(ru[l] || 0, 0)} %</b>. Wichtigster Lieferant ist heute <b>${LN[gross]}</b> mit ${fmt(H_.reihen[gross][l], 0)} %.`
+        + (art === 'G3000' ? ' Russisches LNG, das über Terminals in Belgien, den Niederlanden oder Frankreich kommt, zählt die Statistik unter diesen Ländern – siehe „LNG in die EU“.' : ''); };
   segment('he-art', ART, 'G3000', zeichne); zeichne('G3000');
 })();
 

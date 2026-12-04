@@ -53,7 +53,7 @@ KARTEN = {
   19: ['ec'], 20: ['ec'], 21: ['ec', 'mastr'], 22: ['ec'], 23: ['ec'], 24: ['agsi'], 25: ['zensus'], 26: ['mastr', 'ladesaeulen', 'kba', 'zensus', 'inkar'],
   27: ['inkar', 'zensus', 'mastr', 'kba', 'ladesaeulen'], 28: ['inkar', 'zensus', 'mastr', 'kba', 'ladesaeulen', 'wahl'], 29: [E('nrg_bal_c')],
   30: [E('prc_hicp_minr', 'prc_hicp_inw')], 31: [E('nrg_pc_204', 'nrg_pc_202'), 'wob'], 32: ['ec'], 33: ['inkar', 'zensus'],
-  34: [E('nrg_bal_c')], 35: [E('nrg_ind_id')], 36: [E('nrg_ti_gas', 'nrg_ti_oil', 'nrg_ti_sff')], 37: [E('nrg_bal_c')], 38: [E('nrg_bal_c')], 39: ['rohstoffe'],
+  34: [E('nrg_bal_c')], 35: [E('nrg_ind_id')], 36: [E('nrg_ti_gas', 'nrg_ti_gasm', 'nrg_ti_oil', 'nrg_ti_sff')], 37: [E('nrg_bal_c')], 38: [E('nrg_bal_c')], 39: ['rohstoffe'],
   40: ['h2'], 41: ['h2', 'nws'], 42: ['h2'], 43: ['h2'], 44: ['ec'], 45: ['ec', 'h2'], 46: ['kwl', 'mastr'], 47: ['kwl', 'mastr', 'ec'], 48: ['kwl'], 49: ['kwl'],
   50: ['gisco', 'mastr', 'kwl', 'h2', 'zensus'], 55: ['ec', 'ttf'], 56: ['ec', 'ttf'], 57: ['ec', 'ttf'], 58: ['ec', 'ttf'], 59: ['ec', 'openmeteo'],
   60: ['ec'], 61: ['ec'], 62: ['ec', 'ttf'], 63: ['kba', 'inkar', 'ladesaeulen'], 64: ['mastr', 'zensus', 'inkar'], 65: ['mastr', 'inkar'], 66: ['ec'],

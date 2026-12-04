@@ -449,7 +449,12 @@ function sammeln(card, schnell) { const html = new Set(); window.__sammle = h =>
     const key = JSON.stringify(z); if (!gesehen.has(key)) { gesehen.add(key); zeilen.push(z); } }
   const sp = spalten.filter(s => zeilen.some(z => z[s] != null && z[s] !== ''));
   return {spalten: sp, zeilen: zeilen.map(z => sp.map(s => z[s] ?? ''))}; }
-const zeitraum = t => { const j = new Set(); t.zeilen.forEach(z => z.forEach(v => (String(v).match(/\b(19[6-9]\d|20[0-4]\d)\b/g) || []).forEach(x => j.add(+x)))); if (j.size < 2) return ''; const a = [...j].sort((x, y) => x - y); return `${a[0]}–${a.at(-1)}`; };
+const zeitraum = (t, card) => { const J = s => { const j = new Set(); (String(s).match(/(?<!(?:ab|vor|seit|nach|bis|Basis|Index|Basisjahr)\s)\b(19[6-9]\d|20[0-4]\d)\b(?!\s*=)/g) || []).forEach(x => j.add(+x)); return j; };
+  let j = new Set(); t.spalten.concat(...t.zeilen).forEach(v => J(v).forEach(x => j.add(x)));
+  // keine Jahre in den Werten: Achsen- und Feldbeschriftungen der Grafik und der Titel
+  if (!j.size && card) { [...card.querySelectorAll('svg text')].filter(e => !e.closest('.wz,.qbox,.leg')).forEach(e => J(e.textContent).forEach(x => j.add(x))); J((card.querySelector('h2') || {}).textContent || '').forEach(x => j.add(x)); }
+  const a = [...j].filter(x => x <= new Date().getFullYear() + 1).sort((x, y) => x - y); if (!a.length) return '';
+  return a.length === 1 ? `Datenjahr <b>${a[0]}</b>` : `Zeitraum in der Grafik <b>${a[0]}–${a.at(-1)}</b>`; };
 
 // ── Export als Bild: Titel, Kernaussage, Legende, Grafik, Quellen ──
 const STILE = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'fill-opacity', 'stroke-opacity', 'font-size', 'font-weight', 'font-family', 'font-style', 'text-anchor', 'dominant-baseline', 'letter-spacing', 'paint-order', 'visibility', 'display'];
@@ -478,7 +483,7 @@ document.querySelectorAll('main section.card[id^="k"]').forEach(card => {
   const nr = +card.id.slice(1), m = META[nr]; if (!m) return;
   const titel = txt((card.querySelector('h2') || {}).innerHTML || '').replace(/^\d+\s*/, ''), takt = (card.querySelector('.takt') || {}).textContent || '';
   const quellenKurz = m.map(([h, t, , , codes]) => `${h}: ${t}${codes.length ? ' (' + codes.join(', ') + ')' : ''}`).join('; ');
-  const zeile2 = () => [`Datenabruf ${datum(ABRUF)}`, card._zr ? `Zeitraum in der Grafik ${card._zr}` : '', ...m.map(q => q[5]).filter(Boolean), `Lizenzen: ${[...new Set(m.map(q => q[3]))].join(', ')}`].filter(Boolean).join(' · ');
+  const zeile2 = () => [`Datenabruf ${datum(ABRUF)}`, card._zr ? card._zr.replace(/<\/?b>/g, '') : '', ...m.map(q => q[5]).filter(Boolean), `Lizenzen: ${[...new Set(m.map(q => q[3]))].join(', ')}`].filter(Boolean).join(' · ');
   const id = 'k' + nr, url = () => location.href.split('#')[0] + '#' + id;
   const info = () => ({titel, frage: txt((card.querySelector('.befund') || {}).innerHTML || '').slice(0, 140), url: 'grafiken/' + SEITE + '#' + id, grafik: true});
   // Leiste
@@ -491,12 +496,16 @@ document.querySelectorAll('main section.card[id^="k"]').forEach(card => {
   // Quellenblock
   const q = document.createElement('div'); q.className = 'qbox';
   const qListe = m.map(([h, t, u, l, codes, st]) => `<li><b>${esc(h)}</b>: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>${codes.length ? `, Datensatz ${codes.map(c => `<a href="${ESTAT(c)}" target="_blank" rel="noopener"><code>${c}</code></a>`).join(', ')}` : ''}${st ? ` · ${esc(st)}` : ''} · Lizenz ${esc(l)}</li>`).join('');
-  const qMeta = () => `<span>Datenabruf <b>${datum(ABRUF)}</b></span>${card._zr ? `<span>Zeitraum in der Grafik <b>${card._zr}</b></span>` : ''}${takt ? `<span>Die Quelle erscheint ${esc(takt)}</span>` : ''}<span>Grafik Nr. ${nr}</span>`;
+  const qMeta = () => `<span>Datenabruf <b>${datum(ABRUF)}</b></span>${card._zr ? `<span>${card._zr}</span>` : ''}${takt ? `<span>Die Quelle erscheint ${esc(takt)}</span>` : ''}<span>Grafik Nr. ${nr}</span>`;
   q.innerHTML = `<div class="qt">Quellen</div><ol>${qListe}</ol><div class="qm">${qMeta()}</div>`; card.appendChild(q);
-  const zr = () => { if (card._zr == null) { card._zr = zeitraum(sammeln(card, true)); q.querySelector('.qm').innerHTML = qMeta(); } };
+  const zr = () => { if (card._zr == null) { card._zr = zeitraum(sammeln(card, true), card); q.querySelector('.qm').innerHTML = qMeta(); } };
   card._zr = null; (window.requestIdleCallback || setTimeout)(() => { try { zr(); } catch (e) { card._zr = ''; } }, {timeout: 4000});
+  // Umschalten in der Grafik (Auswahl, Regler) kann den gezeigten Zeitraum ändern
+  let neuZr; const nachZr = () => { clearTimeout(neuZr); neuZr = setTimeout(() => { card._zr = null; try { zr(); } catch (e) { card._zr = ''; } }, 250); };
+  card.addEventListener('click', e => { if (e.target.closest('.seg,.ctl,button') && !e.target.closest('.wz,.qbox,.wz-tab')) nachZr(); });
+  card.addEventListener('change', e => { if (!e.target.closest('.wz,.qbox,.wz-tab')) nachZr(); });
   const zitat = () => { zr(); return `Energie Analytics (${new Date(ABRUF).getFullYear()}): „${titel}“ (Grafik Nr. ${nr}). Daten: ${quellenKurz}. ${zeile2()}. ${url()} (aufgerufen am ${datum(new Date())}).`; };
-  const tabelle = () => { const t = sammeln(card); card._zr = zeitraum(t); q.querySelector('.qm').innerHTML = qMeta();
+  const tabelle = () => { const t = sammeln(card); card._zr = zeitraum(t, card); q.querySelector('.qm').innerHTML = qMeta();
     if (!t.zeilen.length) { tab.innerHTML = '<p class="wz-hinweis">Für diese Grafik gibt es keine Werte als Tabelle – sie ist ein Rechner oder eine Skizze ohne Einzelwerte.</p>'; return t; }
     tab.innerHTML = `<div class="wz-scroll"><table><thead><tr>${t.spalten.map(s => `<th>${esc(s)}</th>`).join('')}</tr></thead><tbody>${t.zeilen.slice(0, 500).map(z => `<tr>${z.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="wz-hinweis">${t.zeilen.length} Zeilen${t.zeilen.length > 500 ? ', die ersten 500 hier, alle im CSV-Download' : ''}. Werte wie in der Grafik angezeigt (gerundet), für die gerade eingestellte Ansicht.</p>`; return t; };
   card.addEventListener('click', ev => { if (tab.classList.contains('an') && ev.target.closest('.ctl, .seg, button, select, input') && !ev.target.closest('.wz,.wz-tab,.qbox')) setTimeout(tabelle, 80); });
@@ -506,7 +515,7 @@ document.querySelectorAll('main section.card[id^="k"]').forEach(card => {
     if (a === 'tabelle') { tab.classList.toggle('an'); b.classList.toggle('an', tab.classList.contains('an')); if (tab.classList.contains('an')) tabelle(); }
     if (a === 'dl') { ev.stopPropagation(); menu.classList.toggle('an'); }
     if (a === 'png' || a === 'svg') { menu.classList.remove('an'); zr(); const e = exportSvg(card, {titel, quellenKurz, zeile2: zeile2()}); if (a === 'png') alsBild(e, slug(titel)); else herunter(new Blob([e.text], {type: 'image/svg+xml'}), slug(titel) + '.svg'); }
-    if (a === 'csv') { menu.classList.remove('an'); const t = sammeln(card); card._zr = zeitraum(t); if (!t.zeilen.length) return toast('Diese Grafik hat keine Einzelwerte zum Herunterladen');
+    if (a === 'csv') { menu.classList.remove('an'); const t = sammeln(card); card._zr = zeitraum(t, card); if (!t.zeilen.length) return toast('Diese Grafik hat keine Einzelwerte zum Herunterladen');
       const c = v => /[;"\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
       const kopf = [`# ${titel}`, `# Quellen: ${quellenKurz}`, `# ${zeile2()}`, `# Werte wie in der Grafik angezeigt (gerundet). ${url()}`];
       herunter(new Blob(['﻿' + kopf.join('\n') + '\n' + [t.spalten, ...t.zeilen].map(z => z.map(c).join(';')).join('\n')], {type: 'text/csv;charset=utf-8'}), slug(titel) + '.csv'); }
