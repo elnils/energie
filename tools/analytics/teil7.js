@@ -296,6 +296,8 @@ function hantel(id, k, j0, farbeNeu, einh, besser, extra) {
     el('line', {x1: A.x(2010), x2: A.x(2024), y1: A.y(100), y2: A.y(100), stroke: 'var(--axis)'}, svg);
     S.forEach(([k, l, f, w], i) => { const r = R[i]; el('path', {d: linie(r.map((v, j) => [A.x(2010 + j), v == null ? null : A.y(v)])), fill: 'none', stroke: `var(${f})`, 'stroke-width': w, 'stroke-dasharray': l === 'EU27_2020' && k === 'thg' ? '5 4' : ''}, svg);
       const li = r.length - 1 - [...r].reverse().findIndex(v => v != null); if (l !== 'EU27_2020') el('text', {x: A.x(2010 + li) + 5, y: A.y(r[li]) + 4, class: 'lbl-b'}, svg).textContent = `${k === 'bip' ? 'BIP' : 'THG'} ${fmt(r[li], 0)}`; });
+    const sw = A.x(2011) - A.x(2010); for (let j = 2010; j <= 2024; j++) { const i = j - 2010, c = el('rect', {x: A.x(j) - sw / 2, y: 24, width: sw, height: 276, fill: 'transparent'}, svg);
+      hover(c, () => `<b>${EUL[g]} ${j}</b><br>BIP je Kopf (Index): ${fmt(R[0][i], 0)}<br>Treibhausgase je Kopf (Index): ${fmt(R[1][i], 0)}<br>EU BIP je Kopf (Index): ${fmt(R[2][i], 0)}<br>EU Treibhausgase je Kopf (Index): ${fmt(R[3][i], 0)}`); }
     const b = R[0].filter(v => v != null).at(-1), t = R[1].filter(v => v != null).at(-1);
     $('ek2-befund').innerHTML = `${EUL[g]} seit 2010: Wirtschaftsleistung je Kopf <b>${b >= 100 ? '+' : ''}${fmt(b - 100, 0)} %</b>, Treibhausgase je Kopf <b>${fmt(t - 100, 0)} %</b>. ${b > 100 && t < 100 ? 'Wachstum und Emissionen haben sich entkoppelt.' : 'Eine Entkopplung ist hier nicht zu sehen.'} Land wählen zum Vergleich; grau: EU.`; };
   $('ek2-land').onchange = e => { g = e.target.value; zeichne(); }; zeichne();

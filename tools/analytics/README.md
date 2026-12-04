@@ -65,3 +65,8 @@ bau_dashboard.py       # analytics.html und data/analytics_basis.json
 
 Welche Grafiken veröffentlicht werden und in welchem Thema sie stehen, steht oben in `bau_grafiken.py`
 (`RAUS`, `THEMEN`, `AB`, `EINZELN`).
+
+Jede Grafik bekommt beim Bauen eine Werkzeugleiste (Merken, Tabelle, Download als PNG/SVG/CSV, Teilen, Zitieren)
+und eine Quellenangabe (`teil_werkzeug.js`). Herausgeber, Datensatz, Adresse und Lizenz jeder Quelle sowie die Zuordnung
+Grafik → Quellen stehen in `quellen.py` (`QUELLEN`, `KARTEN`, `STAND`). Neue Grafik: Nummer in `KARTEN` eintragen.
+Die Tabelle entsteht aus den Werten, die die Grafik beim Darüberfahren zeigt.

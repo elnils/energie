@@ -74,6 +74,27 @@ main h1{font-size:28px;letter-spacing:-.02em}
 .card:target{outline:2px solid #c9d6e8;outline-offset:2px}
 .card{scroll-margin-top:74px}
 .gfuss{max-width:1240px;margin:0 auto;padding:0 20px 40px;font-size:12.5px;color:var(--text3)}
+/* ══ Werkzeugleiste und Quellen je Grafik ══ */
+.wz{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;margin:-2px 0 8px -6px;font-size:13px}
+.wz button{border:0;background:none;font:inherit;font-size:13px;color:var(--text3);cursor:pointer;padding:3px 6px;border-radius:5px}
+.wz button:hover,.wz button.an{color:var(--text);background:var(--bg)}
+.wz .stern.an{color:#b7791f}
+.wz-dl{position:relative}.wz-menu{display:none;position:absolute;left:0;top:100%;z-index:40;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.12);padding:4px;min-width:170px}
+.wz-menu.an{display:block}.wz-menu button{display:block;width:100%;text-align:left;padding:6px 10px;color:var(--text)}
+.wz-tab{display:none;margin:10px 0 4px}.wz-tab.an{display:block}
+.wz-scroll{max-height:380px;overflow:auto;border:1px solid var(--border);border-radius:8px}
+.wz-tab table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.wz-tab th{position:sticky;top:0;background:var(--bg-alt);text-align:left;font-weight:650;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+.wz-tab td{padding:5px 8px;border-bottom:1px solid var(--border);vertical-align:top;white-space:nowrap}
+.wz-hinweis{font-size:12px;color:var(--text3);margin:6px 0 0}
+.qbox{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text2);line-height:1.5}
+.qbox .qt{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:2px}
+.qbox ol{margin:0;padding-left:18px}.qbox li{margin:1px 0}.qbox a{color:var(--text2)}.qbox a:hover{color:var(--text)}.qbox code{font-size:12px}
+.qbox .qm{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:5px;color:var(--text3)}.qbox .qm b{color:var(--text2);font-weight:600}
+#wz-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;transition:all .2s;z-index:500;pointer-events:none}
+#wz-toast.an{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:760px){.wz .stern span{display:none}.wz{margin-left:-4px}}
+
 @media (max-width:760px){.gkopf{height:auto;min-height:52px;padding:6px 12px}.mlogo{font-size:17px}.hbtn span{display:none}.hbtn{padding:4px 9px}main h1{font-size:23px}}
 </style>
 '''
@@ -89,6 +110,9 @@ ENDE = '''<script>
 })();
 </script>
 '''
+import sys, datetime; sys.path.insert(0, h); from quellen import KARTEN, meta
+WZ_KOPF, WZ = lies('teil_werkzeug_kopf.js'), lies('teil_werkzeug.js')
+ABRUF_STD = datetime.date.fromtimestamp(os.path.getmtime(os.path.join(h, 'daten.json'))).isoformat()
 for alt, neu, titel, lead in SEITEN:
     s = lies(alt)
     s = re.sub(r'@media \(prefers-color-scheme:dark\)\{:root:not\(\[data-theme="light"\]\)\{.*?\}\}\n', '', s, count=1, flags=re.S)
@@ -104,7 +128,13 @@ for alt, neu, titel, lead in SEITEN:
     m = re.search(r'<h1>.*?</h1>\s*<p class="lead">(.*?)</p>', s, re.S); assert m, alt
     stand = ' Datenstand <span id="stand"></span>.' if 'id="stand"' in m.group(1) else ''
     s = s[:m.start()] + f'<p class="gpfad"><a href="../analytics.html#alle">Energie Analytics · Alle Grafiken</a></p>\n  <h1>{titel}</h1>\n  <p class="lead">{lead}{stand}</p>' + s[m.end():]
-    i = s.rindex('</body>'); s = s[:i] + ENDE.replace('__RAUS__', ', '.join(map(str, sorted(RAUS)))) + s[i:]
+    # Werkzeugleiste (Merken, Tabelle, Download, Teilen, Zitieren) und Quellen je Grafik
+    assert s.count('<head>') == 1 and s.count('const zeig = (ev, html) => { tip.innerHTML = html;') == 1, alt
+    s = s.replace('<head>', '<head>\n' + WZ_KOPF, 1).replace('const zeig = (ev, html) => { tip.innerHTML = html;', 'const zeig = (ev, html) => { if (window.__sammle) return window.__sammle(html); tip.innerHTML = html;', 1)
+    nrs = [int(x) for x in re.findall(r'<section (?:class="card[^"]*" id="k(\d+)"|id="k\d+" class="card[^"]*")', s) if x] + [int(x) for x in re.findall(r'<section id="k(\d+)" class="card', s)]
+    st = re.search(r'"stand":"(\d{4}-\d\d-\d\d)', s)
+    wz = WZ.replace('__META__', json.dumps({n: meta(n) for n in nrs if n in KARTEN}, ensure_ascii=False)).replace('__SEITE__', json.dumps(neu)).replace('__ABRUF__', json.dumps(st.group(1) if st else ABRUF_STD))
+    i = s.rindex('</body>'); s = s[:i] + ENDE.replace('__RAUS__', ', '.join(map(str, sorted(RAUS)))) + wz + s[i:]
     open(os.path.join(ZIEL, neu), 'w').write(s)
     print(neu, len(s) // 1024, 'KB')
 print(len(kat), 'Grafiken im Katalog')

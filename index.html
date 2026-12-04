@@ -10388,10 +10388,10 @@ function renderFavAnalytics() {
     box.innerHTML = `<div class="fav-leer klein">In <a href="analytics.html">Energie Analytics</a> lässt sich jede Grafik mit ☆ merken – sie erscheint dann hier.</div>`;
     return;
   }
-  box.innerHTML = da.map(id => { const x = info[id], url = `analytics.html#${encodeURIComponent(x.kat || 'start')}/${encodeURIComponent(id)}`;
+  box.innerHTML = da.map(id => { const x = info[id], url = x.url || `analytics.html#${encodeURIComponent(x.kat || 'start')}/${encodeURIComponent(id)}`;
     return `<div class="fav fav-ana"><div class="fav-top"><span class="fav-ico fav-ana-ico" aria-hidden="true">A</span><a class="fav-lbl" href="${url}">${_esc(x.titel || id)}</a>
       <button class="fav-star" title="Nicht mehr merken" onclick="anaFavWeg('${_esc(id)}')">★</button></div>
-      <div class="fav-why">${_esc(x.frage || '')}</div><a class="fav-ana-go" href="${url}">In Analytics öffnen →</a></div>`; }).join('');
+      <div class="fav-why">${_esc(x.frage || '')}</div><a class="fav-ana-go" href="${url}">${x.grafik ? 'Grafik öffnen →' : 'In Analytics öffnen →'}</a></div>`; }).join('');
 }
 function anaFavWeg(id) {
   try { const ids = JSON.parse(localStorage.getItem('analytics-gemerkt') || '[]').filter(x => x !== id); localStorage.setItem('analytics-gemerkt', JSON.stringify(ids));

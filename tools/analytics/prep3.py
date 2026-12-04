@@ -76,6 +76,26 @@ for ds, siec, unit in [('nrg_ti_gas', 'G3000', 'TJ_GCV'), ('nrg_ti_oil', 'O4100_
     # Anteil ohne Herkunftsangabe (vertraulich) gesondert
     herk[siec] = {'jahre': jahre, 'reihen': reihen, 'menge': [r1(tot[j] / (3.6 if unit == 'TJ_GCV' else 1) / (1000 if unit == 'TJ_GCV' else 1), 0) for j in jahre],
                   'einheit': 'TWh (Brennwert)' if unit == 'TJ_GCV' else 'Tsd. t'}
+# LNG in die EU nach Herkunft (Monatswerte, zu Jahren summiert). Russisches LNG kommt in Deutschland über
+# Terminals in Belgien, den Niederlanden und Frankreich an und steht in der deutschen Statistik unter diesen Ländern.
+def lng_eu(res, PART_SKIP, r1):
+    t = collections.defaultdict(lambda: collections.defaultdict(float)); tot = collections.defaultdict(float); mon = collections.defaultdict(set)
+    for d, v in res:
+        j = d['time'][:4]
+        if d['partner'] == 'TOTAL': tot[j] += v or 0; mon[j].add(d['time'])
+        elif d['partner'] not in PART_SKIP and v: t[d['partner']][j] += v
+    jahre = sorted(j for j in tot if tot[j])
+    summe = {p: sum(x.values()) for p, x in t.items()}
+    top = sorted(summe, key=lambda p: -summe[p])[:7]
+    if 'RU' not in top and 'RU' in t: top = top[:6] + ['RU']
+    reihen = {p: [r1(t[p].get(j, 0) / tot[j] * 100) for j in jahre] for p in top}
+    reihen['REST'] = [r1(100 - sum(reihen[p][i] or 0 for p in top)) for i in range(len(jahre))]
+    letzt = max(mon[jahre[-1]]); teil = len(mon[jahre[-1]]) < 12
+    return {'jahre': [j + ('*' if teil and j == jahre[-1] else '') for j in jahre], 'reihen': reihen,
+            'menge': [r1(tot[j] / 3600, 0) for j in jahre], 'einheit': 'TWh (Brennwert)',
+            'bis': letzt if teil else None, 'ru_twh': [r1(t['RU'].get(j, 0) / 3600, 0) for j in jahre]}
+res = eurostat('nrg_ti_gasm', [('geo', 'EU27_2020'), ('siec', 'G3200'), ('unit', 'TJ_GCV'), ('sinceTimePeriod', '2021-01')])
+herk['LNG_EU'] = lng_eu(res, PART_SKIP, r1)
 out['herkunft'] = herk
 print('Herkunft', {k: v['jahre'][-1] for k, v in herk.items()})
 
