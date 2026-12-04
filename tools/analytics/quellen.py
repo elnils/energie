@@ -36,6 +36,10 @@ QUELLEN = {
     'destatis': ('Statistisches Bundesamt (Destatis)', 'GENESIS-Online', 'https://www-genesis.destatis.de', 'DL-DE/BY-2.0', r'Destatis|Statistische[sn]? Bundesamt|Verbraucherpreis|GENESIS'),
     'ladesaeulen': ('Bundesnetzagentur', 'Ladesäulenregister', 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html', 'CC BY 4.0', r'Ladesäule|Ladepunkt'),
     'fh': ('Freedom House', 'Freedom in the World', 'https://freedomhouse.org/report/freedom-world', 'siehe Quelle', r'Freedom House|nicht freie'),
+    'netzentgelt': ('Regulierungsbehörden des Bundes und der Länder', 'Veröffentlichung nach § 23b EnWG: Erlösobergrenzen und Strukturdaten der Netzbetreiber', 'https://www.netzentgelttransparenz.de', 'siehe Quelle',
+                    r'23b EnWG|Erlösobergrenze'),
+    'waelzung': ('Bundesnetzagentur', 'Verteilung von Netzkosten: Liste der wälzungsberechtigten Netzbetreiber (BK8-24-001-A)', 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/Aktuelles/VerteilungNetzkosten/start.html', 'siehe Quelle',
+                 r'BK8-24-001|wälzungsberechtigt|besondere Netznutzung'),
     'remod': ('Fraunhofer ISE', 'REMod-Szenarien (Wege zu einem klimaneutralen Energiesystem)', 'https://www.ise.fraunhofer.de/de/veroeffentlichungen/studien/wege-zu-einem-klimaneutralen-energiesystem.html', 'siehe Quelle', r'REMod'),
 }
 CODE = re.compile(r'\b((?:nrg|ilc|env|nama|tran|sdg|demo|road|prc|ten|lfst|une|teina|tps)_[a-z0-9_]+)\b')
@@ -55,7 +59,7 @@ KARTEN = {
   30: [E('prc_hicp_minr', 'prc_hicp_inw')], 31: [E('nrg_pc_204', 'nrg_pc_202'), 'wob'], 32: ['ec'], 33: ['inkar', 'zensus'],
   34: [E('nrg_bal_c')], 35: [E('nrg_ind_id')], 36: [E('nrg_ti_gas', 'nrg_ti_gasm', 'nrg_ti_oil', 'nrg_ti_sff')], 37: [E('nrg_bal_c')], 38: [E('nrg_bal_c')], 39: ['rohstoffe'],
   40: ['h2'], 41: ['h2', 'nws'], 42: ['h2'], 43: ['h2'], 44: ['ec'], 45: ['ec', 'h2'], 46: ['kwl', 'mastr'], 47: ['kwl', 'mastr', 'ec'], 48: ['kwl'], 49: ['kwl'],
-  50: ['gisco', 'mastr', 'kwl', 'h2', 'zensus'], 55: ['ec', 'ttf'], 56: ['ec', 'ttf'], 57: ['ec', 'ttf'], 58: ['ec', 'ttf'], 59: ['ec', 'openmeteo'],
+  50: ['gisco', 'mastr', 'kwl', 'h2', 'zensus', 'ladesaeulen', 'netzentgelt', 'waelzung', 'destatis'], 55: ['ec', 'ttf'], 56: ['ec', 'ttf'], 57: ['ec', 'ttf'], 58: ['ec', 'ttf'], 59: ['ec', 'openmeteo'],
   60: ['ec'], 61: ['ec'], 62: ['ec', 'ttf'], 63: ['kba', 'inkar', 'ladesaeulen'], 64: ['mastr', 'zensus', 'inkar'], 65: ['mastr', 'inkar'], 66: ['ec'],
   67: ['inkar', 'zensus', 'mastr', 'kba'], 68: ['inkar', 'zensus', 'mastr', 'kba'], 69: ['wahl', 'mastr', 'inkar', 'zensus'], 70: ['gerda', 'wahl', 'mastr'],
   71: ['mastr', 'inkar'], 72: ['inkar', 'zensus', 'mastr', 'kba', 'wahl'], 73: [E('nrg_ti_gas', 'nrg_ti_oil', 'nrg_ti_sff'), 'fh'], 74: [E('sts_inpr_m'), 'ttf'],
@@ -70,6 +74,7 @@ KARTEN = {
   100: [E('nrg_ind_ren', 'nrg_ind_id', 'sdg_07_30', 'sdg_13_10', 'nrg_pc_204', 'ilc_mdes01', 'road_eqr_carpda', 'env_ac_tax', 'nama_10_pc')],
   101: ['pypsa', 'gisco'], 102: ['pypsa', E('nrg_inf_epc')], 103: ['pypsa'], 104: ['pypsa', 'ec'], 105: ['mastr', 'pypsa'], 106: ['pypsa', E('demo_pjan', 'nrg_inf_epc')],
   107: ['mastr', 'kwl'], 108: [E('nrg_pc_204_c')], 109: [E('nrg_pc_204_c')], 110: ['mastr'], 111: ['mastr'], 112: ['mastr'], 113: ['mastr'], 114: ['pypsa', 'mastr', E('nrg_inf_epc')],
+  115: ['netzentgelt', 'waelzung', 'destatis'], 116: ['netzentgelt', 'waelzung', 'mastr', 'destatis'], 117: ['waelzung', 'netzentgelt'],
 }
 STAND = {'kwl': 'Stand der Liste: 05.11.2026', 'h2': 'Stand: September 2026'}
 

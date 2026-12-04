@@ -237,6 +237,155 @@ const balkenH = (svg, daten, {wert, label, farbe, fmtW, max, links = 112, rechts
   $('ne-befund').innerHTML = `In Deutschland stiegen die Netzentgelte von ${fmt(de.netc19 * 100, 1)} auf <b>${fmt(de.netc * 100, 1)} ct/kWh</b> (+${fmt((de.netc / de.netc19 - 1) * 100, 0)} %). In ${st} von ${L.length} Ländern wurde das Netz teurer – der Ausbau für Wind, Solar, Wärmepumpen und E-Autos kostet überall.`;
 })();
 
+// ───────────── Netzkosten je Netzbetreiber (§ 23b EnWG) ─────────────
+// Erst der eingebettete Schnappschuss, danach die laufend aktualisierte Datei data/netzkosten.json.
+const NK = {D: X.nk || null, live: false, cb: []};
+const nkNeu = f => { NK.cb.push(f); if (NK.D) try { f(NK.D); } catch (e) { console.error(e); } };
+setTimeout(async () => { try { const r = await fetch('../data/netzkosten.json?v=' + Math.floor(Date.now() / 36e5)); if (!r.ok) return;
+  const j = await r.json(), d = j && (j.data || j); if (!d || !d.strom || !d.strom.betreiber) return;
+  if (!d.ew_gesamt && d.gv) d.ew_gesamt = Object.values(d.gv).reduce((a, b) => a + b, 0);
+  NK.D = d; NK.live = true; NK.cb.forEach(f => { try { f(d); } catch (e) { console.error(e); } }); } catch (e) {} }, 400);
+const nkEigen = e => Math.max(0, (e.eog || 0) - (e.vorg || 0));           // ohne Zahlungen an vorgelagerte Netze → keine Doppelzählung
+const nkEE = e => (e.ee_hs || 0) + (e.ee_ms || 0) + (e.ee_ns || 0);
+const euro = v => Math.abs(v) >= 1e9 ? fmt(v / 1e9, 1) + ' Mrd. €' : Math.abs(v) >= 1e6 ? fmt(v / 1e6, Math.abs(v) >= 1e8 ? 0 : 1) + ' Mio. €' : fmt(v / 1e3, 0) + ' Tsd. €';
+const nkKurz = n => (n || '').replace(/\s*(GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|eG|KG|AöR|Anstalt des öffentlichen Rechts)\s*$/i, '').replace(/\s+/g, ' ').trim();
+const nkJahr = D => { const z = {}; Object.values(D.strom.betreiber).forEach(e => { if (e.jahr) z[e.jahr] = (z[e.jahr] || 0) + 1; }); return Object.entries(z).sort((a, b) => b[1] - a[1])[0]?.[0] || ''; };
+const nkStand = D => { const s = D.stand || {}, t = s.tabellen || {}, w = s.waelzung || {};
+  return `Stand der Tabellen: Strom ${t.strom || '–'}, Gas ${t.gas || '–'}; Verteilung der EE-Netzkosten ${w.stand || '–'}.${NK.live ? ' Laufend aktualisiert.' : ''}`; };
+let nbWahl = () => {};
+// Kachelbild (squarified treemap): Fläche ∝ Wert
+const kacheln = (items, x, y, w, h) => { let rest = items.filter(d => d.v > 0); const tot = rest.reduce((s, d) => s + d.v, 0); if (!tot) return [];
+  const k = w * h / tot, out = []; let X0 = x, Y0 = y, W0 = w, H0 = h;
+  while (rest.length) { const kurz = Math.min(W0, H0); let reihe = [], best = Infinity, i = 0, sum = 0;
+    while (i < rest.length) { const s2 = sum + rest[i].v * k, r2 = [...reihe, rest[i].v * k], mx = Math.max(...r2), mn = Math.min(...r2);
+      const schlecht = Math.max(kurz * kurz * mx / (s2 * s2), s2 * s2 / (kurz * kurz * mn)); if (schlecht > best) break; best = schlecht; reihe = r2; sum = s2; i++; }
+    const dicke = sum / kurz; let pos = 0;
+    rest.slice(0, i).forEach((d, j) => { const len = reihe[j] / dicke; d.r = W0 >= H0 ? [X0, Y0 + pos, dicke, len] : [X0 + pos, Y0, len, dicke]; pos += len; out.push(d); });
+    if (W0 >= H0) { X0 += dicke; W0 -= dicke; } else { Y0 += dicke; H0 -= dicke; }
+    rest = rest.slice(i); }
+  return out; };
+
+// ── 115 Wohin das Geld fürs Netz fließt ──
+(() => {
+  let modus = 'strom', D;
+  const F = {uenb: '--s1', wz: '--s2', vnb: '--s3', gas: '--q-gas', rest: '--ref'};
+  const fl = k => `color-mix(in srgb, var(${F[k]}) 58%, var(--surface))`;   // folgt dem Farbschema
+  const zeichne = () => { const svg = $('tm'); svg.innerHTML = ''; const breit = svg.clientWidth || 900, W = breit < 600 ? Math.max(300, Math.round(breit)) : 900, H = W < 600 ? Math.round(W * 1.45) : 460, B = D.strom.betreiber, ew = D.ew_gesamt || 83.5e6, jahr = nkJahr(D);
+    const liste = modus === 'strom' ? Object.entries(B).map(([nr, e]) => ({nr, e, v: nkEigen(e), g: e.uenb ? 'uenb' : e.wz > 0 ? 'wz' : 'vnb'}))
+      : Object.entries((D.gas || {}).betreiber || {}).map(([nr, e]) => ({nr, e, v: nkEigen(e), g: 'gas'}));
+    const tot = liste.reduce((s, d) => s + d.v, 0), min = tot * .0008;
+    const gruppen = modus === 'strom' ? [['uenb', 'Übertragungsnetze'], ['vnb', 'Verteilnetze']] : [['gas', 'Gasverteilnetze']];
+    let x0 = 0;
+    gruppen.forEach(([g, gname]) => { const L = liste.filter(d => g === 'vnb' ? d.g !== 'uenb' : d.g === g).sort((a, b) => b.v - a.v);
+      const gs = L.reduce((s, d) => s + d.v, 0), hoch = W < 600, gw = hoch ? W : W * gs / tot, gh = hoch ? H * gs / tot : H, gross = L.filter(d => d.v >= min), klein = L.filter(d => d.v < min);
+      const items = [...gross]; if (klein.length) items.push({rest: klein, v: klein.reduce((s, d) => s + d.v, 0), g: 'rest'});
+      kacheln(items, hoch ? 0 : x0, hoch ? x0 : 0, gw, gh).forEach(d => { const [x, y, w, h] = d.r, gg = el('g', {style: d.rest ? '' : 'cursor:pointer'}, svg);
+        el('rect', {x: x + 1, y: y + 1, width: Math.max(0, w - 2), height: Math.max(0, h - 2), rx: 3, style: `fill:${fl(d.g)}`}, gg);
+        const name = d.rest ? `${fmt(d.rest.length, 0)} weitere Netzbetreiber` : nkKurz(d.e.n), zeichen = Math.floor((w - 12) / 6.6);
+        if (w > 46 && h > 30) { const t = el('text', {x: x + 7, y: y + 17, 'font-size': 12, 'font-weight': 600, style: 'fill:var(--text)'}, gg); t.textContent = name.length > zeichen ? name.slice(0, Math.max(1, zeichen - 1)) + '…' : name;
+          if (w > 66) el('text', {x: x + 7, y: y + 31, 'font-size': 11, style: 'fill:var(--text2)'}, gg).textContent = euro(d.v); }
+        hover(gg, () => d.rest ? `<b>${name}</b><br>zusammen ${euro(d.v)}<br>je unter ${euro(min)}<br>${d.rest.slice(0, 6).map(r => nkKurz(r.e.n)).join(', ')} …`
+          : `<b>${d.e.n}</b><br>Netzkosten ${jahr}: <b>${euro(d.v)}</b> (${fmt(d.v / tot * 100, 1)} %)` + (modus === 'strom' ? `${d.e.engp ? `<br>davon Engpassmanagement ${euro(d.e.engp)}` : ''}${d.e.ima ? `<br>davon Investitionsmaßnahmen ${euro(d.e.ima)}` : ''}${d.e.verm ? `<br>davon vermiedene Netzentgelte ${euro(d.e.verm)}` : ''}${d.e.wz ? `<br>Entlastung durch bundesweite Verteilung: ${euro(d.e.wz)}` : ''}${d.e.ml ? `<br>${fmt(d.e.ml, 0)} Anschlüsse · ${fmt(d.v / d.e.ml, 0)} € je Anschluss` : ''}` : '') + (d.e.vorg ? `<br><span style="color:var(--text3)">zusätzlich an vorgelagerte Netze: ${euro(d.e.vorg)}</span>` : ''));
+        if (!d.rest && modus === 'strom') gg.addEventListener('click', () => nbWahl(d.nr)); });
+      if (gruppen.length > 1 && !hoch) el('text', {x: x0 + 6, y: H + 16, 'font-size': 12, fill: 'var(--text2)'}, svg).textContent = `${gname}: ${euro(gs)}`;
+      x0 += hoch ? gh : gw; });
+    svg.setAttribute('viewBox', `0 0 ${W} ${H + (gruppen.length > 1 && W >= 600 ? 22 : 0)}`);
+    const S = (D.summen || {}).strom || {}, sum = k => (S[k] ? (S[k].uenb || 0) + (S[k].vnb || 0) : 0);
+    const kz = (z, t, f) => `<div><b>${z}</b><span>${f ? `<i style="background:${fl(f)}"></i>` : ''}${t}</span></div>`;
+    if (modus === 'strom') { const u = liste.filter(d => d.g === 'uenb').reduce((s, d) => s + d.v, 0), w = liste.filter(d => d.g === 'wz').reduce((s, d) => s + d.v, 0);
+      $('tm-z').innerHTML = kz(euro(tot), `Stromnetz ${jahr} insgesamt`) + kz(fmt(tot / ew, 0) + ' €', 'je Einwohner und Jahr') + kz(euro(u), 'Übertragungsnetze', 'uenb')
+        + kz(euro(tot - u), 'Verteilnetze', 'vnb') + (sum('engp') > 0 ? kz(euro(sum('engp')), 'davon Engpassmanagement') : '') + kz(euro(((D.stand || {}).waelzung || {}).gesamt || sum('wz')), 'bundesweit umverteilt', 'wz');
+      leg('tm-leg', [['Übertragungsnetz (Höchstspannung)', fl('uenb')], ['Verteilnetz mit Entlastung für Wind und Solar', fl('wz')], ['übrige Verteilnetze', fl('vnb')], ['kleinere Netzbetreiber zusammengefasst', fl('rest')]]);
+      const top5 = liste.filter(d => !d.e.uenb).sort((a, b) => b.v - a.v).slice(0, 5).reduce((s, d) => s + d.v, 0), n = liste.filter(d => d.v > 0).length;
+      $('tm-befund').innerHTML = `Das Stromnetz kostet ${jahr} rund <b>${euro(tot)}</b>, das sind etwa <b>${fmt(tot / ew, 0)} € je Einwohner</b>. Ein Drittel davon entfällt auf die vier Übertragungsnetzbetreiber, der Rest auf ${fmt(n - 4, 0)} Verteilnetzbetreiber – die fünf größten allein tragen ${fmt(top5 / (tot - u) * 100, 0)} % der Verteilnetzkosten.`;
+      $('tm-wie').textContent = `Fläche = Netzkosten des Netzbetreibers ${jahr}: angepasste Erlösobergrenze ohne die Zahlungen an vorgelagerte Netze, damit nichts doppelt gezählt wird (diese stecken schon in den Kosten des vorgelagerten Netzes). Netzbetreiber unter ${euro(min)} zusammengefasst. Engpassmanagement: Redispatch und Einspeisemanagement. „Bundesweit umverteilt“: Mehrkosten durch den Ausbau von Wind und Solar, die seit 2025 über einen bundesweiten Aufschlag getragen werden. Antippen öffnet den Netzbetreiber in Grafik 116. Quellen: Regulierungsbehörden (§ 23b EnWG), Bundesnetzagentur, Destatis. ${nkStand(D)}`;
+    } else { const vorg = Object.values((D.gas || {}).betreiber || {}).reduce((s, e) => s + (e.vorg || 0), 0);
+      $('tm-z').innerHTML = kz(euro(tot), `Gasverteilnetze ${jahr} insgesamt`, 'gas') + kz(fmt(tot / ew, 0) + ' €', 'je Einwohner und Jahr') + kz(euro(vorg), 'zusätzlich an vorgelagerte Netze') + kz(fmt(liste.filter(d => d.v > 0).length, 0), 'Gasverteilnetzbetreiber');
+      leg('tm-leg', [['Gasverteilnetz', fl('gas')], ['kleinere Netzbetreiber zusammengefasst', fl('rest')]]);
+      $('tm-befund').innerHTML = `Die Gasverteilnetze kosten ${jahr} rund <b>${euro(tot)}</b>, gut ein Fünftel des Stromnetzes. Dazu kommen ${euro(vorg)} für vorgelagerte Netze, vor allem die Fernleitungen.`;
+      $('tm-wie').textContent = `Fläche = Netzkosten des Gasverteilnetzbetreibers ${jahr}: angepasste Erlösobergrenze ohne Zahlungen an vorgelagerte Netze. Die Fernleitungsnetze selbst sind in der Tabelle nicht enthalten. Quellen: Regulierungsbehörden (§ 23b EnWG), Destatis. ${nkStand(D)}`; } };
+  segment('tm-seg', [['strom', 'Strom'], ['gas', 'Gas']], modus, k => { modus = k; zeichne(); });
+  nkNeu(d => { D = d; zeichne(); }); neuZeichnen.push(() => D && zeichne());
+})();
+
+// ── 116 Netzbetreiber-Werkstatt ──
+(() => {
+  const XV = [['ee', 'angeschlossene Erzeugungsleistung je Anschluss, kW', e => nkEE(e) / e.ml, true, 'Erzeugungsleistung'],
+    ['km', 'Leitungslänge je Anschluss, Meter', e => e.km * 1000 / e.ml, true, 'Leitungslänge'],
+    ['last', 'Höchstlast je Anschluss, kW', e => e.last / e.ml, false, 'Höchstlast'],
+    ['eff', 'Effizienzwert der Regulierung, %', e => e.eff * 100, false, 'Effizienzwert']];
+  $('nbw-x').innerHTML = XV.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+  let D, wahl = null, letzt = null;
+  const info = (nr, reg) => { const e = nr && D.strom.betreiber[nr];
+    if (!e) { $('nbw-info').innerHTML = reg || ''; return; }
+    const v = nkEigen(e), z = (n, w) => w == null || w === '' ? '' : `<tr><td>${n}</td><td>${w}</td></tr>`;
+    $('nbw-info').innerHTML = `<b style="font-size:15px">${e.n}</b><table>${z('Netzkosten ' + (e.jahr || ''), euro(v))}${z('je Anschluss', e.ml ? fmt(v / e.ml, 0) + ' €' : null)}${z('Anschlüsse (Messlokationen)', e.ml ? fmt(e.ml, 0) : null)}
+      ${z('Einwohner im Netzgebiet', e.ew ? fmt(e.ew, 0) + ` (${fmt(e.gem, 0)} Gem.)` : null)}${z('je Einwohner', e.ew ? fmt(v / e.ew, 0) + ' €' : null)}${z('Leitungslänge', e.km ? fmt(e.km, 0) + ' km' : null)}
+      ${z('Erzeugungsleistung im Netz', nkEE(e) ? fmt(nkEE(e) / 1000, 0) + ' MW' : null)}${z('Engpassmanagement', e.engp ? euro(e.engp) : null)}${z('Entlastung (bundesweit verteilt)', e.wz ? `${euro(e.wz)} · ${fmt(e.wz / v * 100, 0)} %` : null)}
+      ${z('an vorgelagerte Netze', e.vorg ? euro(e.vorg) : null)}${z('Effizienzwert', e.eff ? fmt(e.eff * 100, 1) + ' %' : null)}</table>
+      ${e.ml ? '' : `<div style="margin-top:6px;font-size:12px;color:var(--text2)">Keine Strukturdaten veröffentlicht (${e.uenb ? 'Übertragungsnetz' : 'vereinfachtes Verfahren für kleinere Netzbetreiber'}), deshalb nicht im Diagramm.</div>`}
+      <div style="margin-top:6px"><button class="knopf" id="nbw-zu">Zur Übersicht</button></div>`;
+    $('nbw-zu').onclick = () => { wahl = null; $('nbw-q').value = ''; zeichne(); }; };
+  const zeichne = () => { const svg = $('nbw'); svg.innerHTML = ''; const [k, name, f, lg, kurz] = XV.find(v => v[0] === $('nbw-x').value), B = D.strom.betreiber;
+    const P = Object.entries(B).filter(([, e]) => !e.uenb && e.ml >= 1000 && nkEigen(e) > 0).map(([nr, e]) => [nr, e, f(e), nkEigen(e) / e.ml])
+      .filter(p => p[2] != null && isFinite(p[2]) && (!lg || p[2] > 0) && p[3] < 3000);
+    const tx = v => lg ? Math.log10(v) : v, xs = P.map(p => tx(p[2])), ys = P.map(p => p[3]);
+    let xT; if (lg) { const st = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].map(Math.log10), lo = Math.min(...xs), hi = Math.max(...xs); xT = [st.filter(v => v <= lo).at(-1) ?? lo, ...st.filter(v => v > lo && v < hi), st.find(v => v >= hi) ?? hi]; }
+    else xT = nice(Math.min(...xs), Math.max(...xs));
+    const yT = nice(0, Math.max(...ys));
+    const a = achsen(svg, {xT, yT, xLbl: name + (lg ? ' (logarithmisch)' : ''), yLbl: 'Netzkosten je Anschluss, € im Jahr', xFmt: v => { const w = lg ? 10 ** v : v; return fmt(w, w < 1 ? 1 : 0); }});
+    const n = P.length, mx = xs.reduce((s, v) => s + v) / n, my = ys.reduce((s, v) => s + v) / n;
+    const sxx = xs.reduce((s, v) => s + (v - mx) ** 2, 0), sxy = xs.reduce((s, v, i) => s + (v - mx) * (ys[i] - my), 0), syy = ys.reduce((s, v) => s + (v - my) ** 2, 0);
+    const b = sxy / sxx, a0 = my - b * mx, rr = sxy / Math.sqrt(sxx * syy), x0 = Math.min(...xs), x1 = Math.max(...xs);
+    el('line', {x1: a.x(x0), x2: a.x(x1), y1: a.y(a0 + b * x0), y2: a.y(a0 + b * x1), stroke: 'var(--text3)', 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg);
+    const mxml = Math.max(...P.map(p => p[1].ml)), belegt = [];
+    const frei = (x, y, w) => { if (belegt.some(b => x < b[0] + b[2] && x + w > b[0] && Math.abs(y - b[1]) < 13)) return false; belegt.push([x, y, w]); return true; };
+    [...P].sort((p, q) => q[1].ml - p[1].ml).forEach(([nr, e, xv, yv]) => { const g = el('g', {style: 'cursor:pointer'}, svg), r = 3.5 + 11 * Math.sqrt(e.ml / mxml), an = nr === wahl;
+      el('circle', {cx: a.x(tx(xv)), cy: a.y(yv), r, fill: e.wz > 0 ? 'var(--s2)' : 'var(--s1)', 'fill-opacity': wahl && !an ? .35 : .85, stroke: an ? 'var(--text)' : 'var(--surface)', 'stroke-width': an ? 2.5 : 1.5}, g);
+      const lx = a.x(tx(xv)) + r + 4, lt = nkKurz(e.n);
+      if (an || (!wahl && e.ml > mxml * .12 && lx + lt.length * 6.2 < 636 && frei(lx, a.y(yv), lt.length * 6.2))) el('text', {x: a.x(tx(xv)) + r + 4, y: a.y(yv) + 4, 'font-size': 11, 'font-weight': an ? 700 : 400, style: 'fill:var(--text);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round'}, g).textContent = nkKurz(e.n);
+      el('circle', {cx: a.x(tx(xv)), cy: a.y(yv), r: Math.max(r, 9), fill: 'transparent'}, g);
+      hover(g, () => `<b>${e.n}</b><br>${fmt(yv, 0)} € je Anschluss<br>${kurz}: ${fmt(xv, xv < 10 ? 1 : 0)}<br>${fmt(e.ml, 0)} Anschlüsse${e.wz ? `<br>Entlastung ${euro(e.wz)}` : ''}`);
+      g.addEventListener('click', () => { wahl = nr; $('nbw-q').value = e.n; zeichne(); }); });
+    const eff = lg ? b * Math.log10(2) : b, se = Math.sqrt(xs.reduce((s, v, i) => s + (ys[i] - a0 - b * v) ** 2, 0) / (n - 2) / sxx), sig = Math.abs(b / se) > 2;
+    const reg = `<b>${n} Netzbetreiber</b> mit veröffentlichten Strukturdaten<br>${lg ? `Bei doppelt so viel ${kurz} je Anschluss` : `Je +1 bei ${kurz}`}: Netzkosten je Anschluss im Schnitt <b>${eff >= 0 ? '+' : ''}${fmt(eff, 0)} €</b><br>Korrelation r = <b>${fmt(rr, 2)}</b><br><span style="color:var(--text2)">${sig ? 'Der Zusammenhang ist statistisch deutlich.' : 'Der Zusammenhang ist statistisch schwach.'} Zusammenhang heißt nicht Ursache. Punkt antippen oder oben suchen für Details.</span>`;
+    letzt = {k, rr, eff, n, P};
+    info(wahl, reg); return letzt; };
+  nbWahl = nr => { wahl = nr; const e = D.strom.betreiber[nr]; $('nbw-q').value = e ? e.n : ''; zeichne(); $('nbw').closest('.card').scrollIntoView({behavior: 'smooth', block: 'start'}); };
+  $('nbw-x').onchange = zeichne;
+  $('nbw-q').addEventListener('change', ev => { const v = ev.target.value.trim().toLowerCase(); if (!v) { wahl = null; zeichne(); return; }
+    const L = Object.entries(D.strom.betreiber); const t = L.find(([, e]) => e.n.toLowerCase() === v) || L.find(([, e]) => e.n.toLowerCase().includes(v)); if (t) { wahl = t[0]; zeichne(); } });
+  leg('nbw-leg', [['mit Entlastung für Wind und Solar', css('--s2')], ['ohne', css('--s1')], ['Kreisgröße: Zahl der Anschlüsse', 'transparent']]);
+  nkNeu(d => { D = d;
+    $('nbw-dl').innerHTML = Object.values(D.strom.betreiber).filter(e => nkEigen(e) > 0).map(e => e.n).sort((a, b) => a.localeCompare(b, 'de')).map(n => `<option value="${n.replace(/"/g, '&quot;')}">`).join('');
+    const sel = $('nbw-x').value; $('nbw-x').value = 'ee'; const r = zeichne(); const q = r.P.map(p => p[3]).sort((a, b) => a - b), med = q[Math.floor(q.length / 2)];
+    $('nbw-x').value = sel; zeichne();
+    $('nbw-befund').innerHTML = `Ein Stromanschluss kostet im mittleren Verteilnetz <b>${fmt(med, 0)} € Netzkosten im Jahr</b>. Wo viel Wind- und Solarleistung angeschlossen ist, liegt der Wert deutlich höher (r = ${fmt(r.rr, 2)}): Ländliche Netze mit langen Leitungen und vielen Anlagen müssen stärker ausgebaut werden und haben weniger Kunden, auf die sie die Kosten verteilen.`;
+    $('nbw-wie').textContent = `Netzkosten = angepasste Erlösobergrenze ${nkJahr(D)} ohne Zahlungen an vorgelagerte Netze, geteilt durch die Zahl der Messlokationen. Strukturdaten (Anschlüsse, Leitungslänge, Höchstlast, Erzeugungsleistung) aus dem Effizienzvergleich der 4. Regulierungsperiode; sie liegen nur für Netzbetreiber im Regelverfahren vor, ohne Übertragungsnetze. Regression über den Logarithmus der x-Größe bei logarithmischer Achse. Einwohner im Netzgebiet: Gemeinden über die Anlagen im Niederspannungsnetz laut Marktstammdatenregister zugeordnet. Quellen: Regulierungsbehörden (§ 23b EnWG), Bundesnetzagentur, Destatis. ${nkStand(D)}`; });
+})();
+
+// ── 117 Entlastung für Wind- und Solarregionen ──
+(() => {
+  let modus = 'betrag', D;
+  const zeichne = () => { const svg = $('wz'), B = D.strom.betreiber;
+    const L = Object.values(B).filter(e => e.wz > 0).map(e => ({e, v: e.wz, ant: nkEigen(e) > 0 ? e.wz / nkEigen(e) * 100 : null}));
+    const S = modus === 'betrag' ? L.sort((a, b) => b.v - a.v) : L.filter(d => d.ant != null && nkEigen(d.e) > 5e6).sort((a, b) => b.ant - a.ant), top = S.slice(0, 20);
+    const breit = svg.clientWidth || 900, W = breit < 600 ? Math.max(300, Math.round(breit)) : 900, eng = W < 600, zch = eng ? 17 : 34;
+    svg.setAttribute('viewBox', `0 0 ${W} ${top.length * 24 + 12}`);
+    balkenH(svg, top.map(d => ({...d, tip: () => `<b>${d.e.n}</b><br>Entlastung ${euro(d.v)}${d.ant != null ? `<br>${fmt(d.ant, 0)} % der eigenen Netzkosten (${euro(nkEigen(d.e))})` : ''}${d.e.ew ? `<br>${fmt(d.v / d.e.ew, 0)} € je Einwohner im Netzgebiet` : ''}`})),
+      {wert: d => modus === 'betrag' ? d.v / 1e6 : d.ant, label: d => { const n = nkKurz(d.e.n); return n.length > zch ? n.slice(0, zch - 1) + '…' : n; }, farbe: () => css('--s2'), links: eng ? 118 : 250, rechts: eng ? 74 : 150,
+       fmtW: v => modus === 'betrag' ? fmt(v, v < 10 ? 1 : 0) + ' Mio. €' : fmt(v, 0) + (eng ? ' %' : ' % der Netzkosten')});
+    const w = (D.stand || {}).waelzung || {}, ges = w.gesamt || L.reduce((s, d) => s + d.v, 0), kz = (z, t) => `<div><b>${z}</b><span>${t}</span></div>`;
+    $('wz-z').innerHTML = kz(euro(ges), 'werden bundesweit umverteilt') + kz(fmt(L.length, 0), 'Netzbetreiber werden entlastet')
+      + (w.aufschlag_ct ? kz(fmt(w.aufschlag_ct, 2) + ' ct/kWh', `Aufschlag für besondere Netznutzung ${w.aufschlag_jahr || ''}${w.anteil_ee ? `, davon rund ${w.anteil_ee} % für diese Entlastung` : ''}`)
+        + kz(fmt(3500 * w.aufschlag_ct / 100 * (w.anteil_ee || 100) / 100, 0) + ' €', 'trägt ein Haushalt mit 3.500 kWh im Jahr dazu bei') : '');
+    const t5 = L.sort((a, b) => b.v - a.v).slice(0, 5).reduce((s, d) => s + d.v, 0);
+    $('wz-befund').innerHTML = `Netzbetreiber, an deren Netz besonders viel Wind- und Solarleistung hängt, dürfen einen Teil der Ausbaukosten auf alle Stromkunden in Deutschland verteilen: <b>${euro(ges)}</b> im Jahr. Fünf große Verteilnetze im Norden, Osten und in Bayern erhalten davon ${fmt(t5 / ges * 100, 0)} %.`;
+    $('wz-wie').textContent = `Liste der wälzungsberechtigten Netzbetreiber der Bundesnetzagentur (Festlegung BK8-24-001-A, Stand ${w.stand || '–'}), Beträge in Euro je Jahr. Anteil = Entlastung geteilt durch die Netzkosten des Netzbetreibers (angepasste Erlösobergrenze ohne vorgelagerte Netze, § 23b EnWG); nur Netzbetreiber über 5 Mio. € Netzkosten. Die Namen der Liste sind den Betriebsnummern über Namensabgleich zugeordnet. Aufschlag: Bundesnetzagentur. ${nkStand(D)}`; };
+  segment('wz-seg', [['betrag', 'Betrag'], ['anteil', 'Anteil an den Netzkosten']], modus, k => { modus = k; zeichne(); });
+  nkNeu(d => { D = d; zeichne(); }); neuZeichnen.push(() => D && zeichne());
+})();
+
 // ── 110 Hersteller ──
 const HG = ['Enercon', 'Vestas', 'Nordex', 'Siemens Gamesa', 'Senvion (REpower)', 'GE', 'Vensys/Goldwind'];
 const HF = n => { const i = HG.indexOf(n); return i >= 0 ? css('--s' + (i + 1)) : css('--ref'); };

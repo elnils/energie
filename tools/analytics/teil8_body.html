@@ -14,6 +14,13 @@
 .fakt svg{grid-row:span 2}
 .kl{display:flex;flex-wrap:wrap;gap:2px;max-width:300px}.kl i{width:calc(10% - 2px);aspect-ratio:1;border-radius:3px;display:block}
 #nk-cv,#ns-cv{width:100%;display:block;touch-action:none}
+.nkz{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin:4px 0 10px}
+.nkz div{border:1px solid var(--border);border-radius:12px;padding:8px 12px}.nkz b{display:block;font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}.nkz span{font-size:12px;color:var(--text2)}
+.nkz i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#tm text{pointer-events:none}
+.nks{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:6px}
+.nks input{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);min-width:0;width:260px;max-width:100%}
+.nklive{font-size:12px;color:var(--text3)}
 </style>
 <main>
   <h1>Entwürfe Teil 8: Netz und Infrastruktur</h1>
@@ -113,6 +120,38 @@
       <div class="leg"><span><i style="background:var(--ref)"></i>2019</span><span><i style="background:var(--s2)"></i>2025</span></div>
       <svg id="ne" viewBox="0 0 900 330" role="img" aria-label="Netzentgelte je Land 2019 und 2025"></svg>
       <div class="wie">Netzkosten im Haushaltsstrompreis, Cent je Kilowattstunde (Eurostat). Sortiert nach 2025.</div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">115</span>Wohin das Geld fürs Netz fließt</h2><span class="takt">jährlich</span>
+      <p class="befund" id="tm-befund"></p>
+      <div class="ctl"><div class="seg" id="tm-seg"></div></div>
+      <div class="nkz" id="tm-z"></div>
+      <div class="leg" id="tm-leg"></div>
+      <svg id="tm" viewBox="0 0 900 460" role="img" aria-label="Netzkosten je Netzbetreiber als Kachelbild"></svg>
+      <div class="wie" id="tm-wie"></div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">116</span>Netzbetreiber-Werkstatt: Was macht ein Stromnetz teuer?</h2><span class="takt">jährlich</span>
+      <p class="befund" id="nbw-befund"></p>
+      <div class="nks"><label class="hinweis3d" style="display:grid;gap:4px;min-width:0;max-width:360px;width:100%">Netzkosten je Anschluss im Vergleich zu <select class="sel" id="nbw-x"></select></label>
+        <label class="hinweis3d" style="display:grid;gap:4px">Netzbetreiber suchen <input id="nbw-q" list="nbw-dl" type="search" placeholder="z. B. Stadtwerke …" autocomplete="off"></label><datalist id="nbw-dl"></datalist></div>
+      <div class="leg" id="nbw-leg"></div>
+      <div class="zeile2" style="grid-template-columns:minmax(0,1fr) 300px">
+        <svg id="nbw" viewBox="0 0 640 420" role="img" aria-label="Streudiagramm Netzkosten je Anschluss der Netzbetreiber"></svg>
+        <div class="info" id="nbw-info"></div>
+      </div>
+      <div class="wie" id="nbw-wie"></div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">117</span>Wind- und Solarregionen werden entlastet</h2><span class="takt">jährlich</span>
+      <p class="befund" id="wz-befund"></p>
+      <div class="nkz" id="wz-z"></div>
+      <div class="ctl"><div class="seg" id="wz-seg"></div></div>
+      <svg id="wz" viewBox="0 0 900 520" role="img" aria-label="Entlastung der Netzbetreiber durch die bundesweite Verteilung der Netzkosten"></svg>
+      <div class="wie" id="wz-wie"></div>
     </section>
   </div>
 

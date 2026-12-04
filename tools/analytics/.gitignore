@@ -8,3 +8,7 @@ vorschau_roh/
 *.png
 __pycache__/
 inkar/
+# Netzkosten- und MaStR-Schnappschüsse (prep15.py)
+nk.json
+nk_gem.json
+gross.json

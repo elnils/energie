@@ -67,6 +67,8 @@ EXPECTED_KEYS: Dict[str, Set[str]] = {
     'gas_sites':     {'standorte'},
     'themen':        {'themen', 'meldungen'},
     'vor_ort':       {'kreise'},
+    'netzkosten':    {'strom'},
+    'mastr_gross':   {'strom', 'gas', 'erzeugung'},
     'strom_live':    {'ampel', 'prognose', 'preis_morgen', 'preis_heute'},
     'laender':       {'laender'},
     'laender_jahre': {'offen'},
