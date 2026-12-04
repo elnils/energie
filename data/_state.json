@@ -30,12 +30,12 @@
     "last_success_iso": "2026-12-04T08:21:59Z"
   },
   "energy_charts": {
-    "last_attempt_epoch": 1796407787,
-    "last_attempt_iso": "2026-12-04T18:09:47Z",
+    "last_attempt_epoch": 1796411857,
+    "last_attempt_iso": "2026-12-04T19:17:37Z",
     "last_error_epoch": 1779577175,
     "last_error_message": "SourceTimeoutError: source exceeded wallclock budget | at File \"/home/runner/work/energie/energie/scripts/fetch_all.py\", line 84, in _alarm_handler",
-    "last_success_epoch": 1796407892,
-    "last_success_iso": "2026-12-04T18:11:32Z"
+    "last_success_epoch": 1796412048,
+    "last_success_iso": "2026-12-04T19:20:48Z"
   },
   "energy_futures": {
     "last_attempt_epoch": 1796408345,
@@ -178,12 +178,12 @@
     "last_success_iso": "2026-12-04T18:48:02Z"
   },
   "smard": {
-    "last_attempt_epoch": 1796407280,
-    "last_attempt_iso": "2026-12-04T18:01:20Z",
+    "last_attempt_epoch": 1796411851,
+    "last_attempt_iso": "2026-12-04T19:17:31Z",
     "last_error_epoch": 1784702205,
     "last_error_message": "RuntimeError: SMARD: all filters returned empty | at File \"/home/runner/work/energie/energie/scripts/fetchers/smard.py\", line 109, in fetch",
-    "last_success_epoch": 1796407287,
-    "last_success_iso": "2026-12-04T18:01:27Z"
+    "last_success_epoch": 1796411857,
+    "last_success_iso": "2026-12-04T19:17:37Z"
   },
   "strom_live": {
     "last_attempt_epoch": 1796407287,
