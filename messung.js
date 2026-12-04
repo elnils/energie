@@ -3,7 +3,7 @@
    Google Analytics setzt Cookies und überträgt Daten an Google, auch in die USA. Deshalb wird hier vor
    einer ausdrücklichen Zustimmung nichts geladen und nichts gesendet. Die Zustimmung gilt für alle
    Seiten gemeinsam (gleicher Schlüssel im localStorage).
-   Den Hinweis (kleine Karte unten, Details erst über „Anpassen“) bringt dieses Skript auf allen Seiten selbst mit.
+   Den Hinweis (kurz, großes „Akzeptieren“, Details erst über „Anpassen“) bringt dieses Skript auf allen Seiten selbst mit.
 
    Gemessen wird, was auf den Seiten passiert, nicht wer es tut:
      tab_view          Reiterwechsel im Dashboard (tab_name)
@@ -205,38 +205,44 @@
     let sr; addEventListener('scroll', () => { clearTimeout(sr); sr = setTimeout(tiefe, 400); }, {passive: true});
   }
 
-  // ── Hinweis zur Einwilligung: kleine Karte, Details erst über „Anpassen“ ──
-  const CSS = `.ms-consent{position:fixed;right:16px;bottom:16px;z-index:1000;width:min(400px,calc(100% - 32px));background:var(--card,var(--surface,#fff));color:var(--text,#191919);border:1px solid var(--border,#dde3eb);border-radius:14px;box-shadow:0 12px 32px -8px rgba(10,20,35,.35);padding:14px 16px 12px;font-size:13px;line-height:1.5;font-family:inherit;transition:opacity .18s ease,transform .18s ease}
-.ms-consent.ms-weg{opacity:0;transform:translateY(14px);pointer-events:none}
+  // ── Hinweis zur Einwilligung: kurz und mit großem „Akzeptieren“, Details erst über „Anpassen“ ──
+  const CSS = `.ms-consent{position:fixed;inset:0;z-index:1000;background:rgba(10,20,35,.45);display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .18s ease}
+.ms-box{width:min(420px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--card,var(--surface,#fff));color:var(--text,#191919);border-radius:18px;box-shadow:0 24px 60px -12px rgba(10,20,35,.45);padding:24px 24px 14px;font-size:13px;line-height:1.5;font-family:inherit;transition:transform .18s ease}
+.ms-consent.ms-weg{opacity:0;pointer-events:none}
+.ms-consent.ms-weg .ms-box{transform:translateY(16px) scale(.98)}
 .ms-consent[hidden]{display:none}
-.ms-frage{margin:0;color:var(--text2,#56657a)}
-.ms-frage b{color:var(--text,#191919)}
-.ms-knoepfe{display:flex;align-items:center;gap:4px;margin-top:10px}
-.ms-ja{min-height:36px;padding:0 18px;border-radius:9px;border:none;background:#2563eb;color:#fff;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;margin-right:auto}
+.ms-titel{display:block;font-size:18px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px;color:var(--text,#191919)}
+.ms-frage{margin:0;color:var(--text2,#56657a);font-size:14px}
+.ms-ja{display:block;width:100%;min-height:52px;margin-top:18px;border-radius:12px;border:none;background:#2563eb;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px -6px rgba(37,99,235,.55)}
 .ms-ja:hover{filter:brightness(1.07)}
-.ms-klein{background:none;border:none;font:inherit;font-size:12px;color:var(--text2,#56657a);cursor:pointer;padding:6px 8px;border-radius:7px;text-decoration:underline;text-underline-offset:2px}
+.ms-ja:focus{outline:none}.ms-ja:focus-visible{outline:2px solid rgba(37,99,235,.45);outline-offset:3px}
+.ms-knoepfe{display:flex;justify-content:center;gap:4px;margin-top:8px}
+.ms-klein{background:none;border:none;font:inherit;font-size:12px;color:var(--text2,#56657a);cursor:pointer;padding:6px 10px;border-radius:7px;text-decoration:underline;text-underline-offset:2px}
 .ms-klein:hover{color:var(--text,#191919);background:var(--bg,#f6f7f9)}
-.ms-details{margin-top:12px;border-top:1px solid var(--border,#dde3eb);padding-top:10px;font-size:12px;color:var(--text2,#56657a);max-height:50vh;overflow:auto}
+.ms-details{margin-top:10px;border-top:1px solid var(--border,#dde3eb);padding-top:10px;font-size:12px;color:var(--text2,#56657a)}
 .ms-details p{margin:0 0 8px}
 .ms-opt{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
 .ms-opt b{display:block;color:var(--text,#191919);font-size:12.5px}
 .ms-opt input{margin-top:2px;width:16px;height:16px;flex:none;accent-color:#2563eb}
-.ms-speichern{margin-top:6px;min-height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--border,#dde3eb);background:var(--bg,#f6f7f9);color:var(--text,#191919);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.ms-speichern{margin:6px 0 8px;min-height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--border,#dde3eb);background:var(--bg,#f6f7f9);color:var(--text,#191919);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .ms-fuss{text-align:center;font-size:12px;margin:24px 0 18px}
 .ms-fuss a{color:var(--text2,#56657a)}
-@media (max-width:600px){.ms-consent{right:8px;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto}}`;
+body.ms-offen{overflow:hidden}
+@media (max-width:600px){.ms-consent{align-items:flex-end;padding:0}.ms-box{width:100%;border-radius:18px 18px 0 0;padding:22px 18px calc(12px + env(safe-area-inset-bottom))}}`;
   function dialog(details) {
     let d = document.querySelector('.ms-consent');
     if (!d) {
       const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-      d = document.createElement('div'); d.className = 'ms-consent ms-weg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Einwilligung zur Nutzungsstatistik');
-      d.innerHTML = `<p class="ms-frage"><b>Nutzung messen?</b> Mit Google Analytics sehen wir, welche Grafiken und Funktionen gebraucht werden.</p>
-<div class="ms-knoepfe"><button class="ms-ja" type="button">Akzeptieren</button><button class="ms-klein ms-mehr" type="button" aria-expanded="false">Anpassen</button><button class="ms-klein ms-nein" type="button">Ablehnen</button></div>
+      d = document.createElement('div'); d.className = 'ms-consent ms-weg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'ms-titel');
+      d.innerHTML = `<div class="ms-box"><strong class="ms-titel" id="ms-titel">Cookies und Statistik</strong>
+<p class="ms-frage">Wir verwenden Cookies, um die Nutzung dieser Seite auszuwerten und das Angebot zu verbessern.</p>
+<button class="ms-ja" type="button">Akzeptieren</button>
+<div class="ms-knoepfe"><button class="ms-klein ms-mehr" type="button" aria-expanded="false">Anpassen</button><button class="ms-klein ms-nein" type="button">Ablehnen</button></div>
 <div class="ms-details" hidden>
 <p>Gezählt werden aufgerufene Seiten und Reiter, angeklickte Knöpfe und Links, Suchbegriffe und welche Grafiken angesehen werden. Dabei setzt Google Analytics Cookies und überträgt Daten an Google, auch in die USA. IP-Adressen werden gekürzt, es gibt keine Werbung. Ohne Zustimmung wird nichts geladen – alle Grafiken und Daten funktionieren trotzdem vollständig. Die Auswahl gilt für alle Seiten und lässt sich über „Datenschutz“ jederzeit ändern.</p>
 <label class="ms-opt"><input type="checkbox" checked disabled><span><b>Notwendig</b>Speichert nur Ihre Auswahl und Ansichtseinstellungen im Browser. Immer aktiv.</span></label>
 <label class="ms-opt"><input type="checkbox" class="ms-stat"><span><b>Statistik (Google Analytics)</b>Seiten, Klicks, Suchbegriffe und angesehene Grafiken.</span></label>
-<button class="ms-speichern" type="button">Auswahl speichern</button></div>`;
+<button class="ms-speichern" type="button">Auswahl speichern</button></div></div>`;
       const mehr = d.querySelector('.ms-mehr'), det = d.querySelector('.ms-details');
       d.querySelector('.ms-ja').onclick = () => { setzen(true); zu(); };
       d.querySelector('.ms-nein').onclick = () => { setzen(false); zu(); };
@@ -246,12 +252,10 @@
     }
     d.querySelector('.ms-stat').checked = zustimmung() === 'granted';
     const det = d.querySelector('.ms-details'); det.hidden = !details; d.querySelector('.ms-mehr').setAttribute('aria-expanded', String(!!details));
-    // Über einer festen Leiste am unteren Rand (Dashboard: Quellenleiste) bleiben
-    const leiste = document.querySelector('.statusbar');
-    if (leiste && getComputedStyle(leiste).position === 'fixed') d.style.bottom = (leiste.offsetHeight + (innerWidth <= 600 ? 8 : 12)) + 'px';
-    d.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => d.classList.remove('ms-weg')));
+    d.hidden = false; document.body.classList.add('ms-offen'); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.remove('ms-weg')));
+    setTimeout(() => d.querySelector('.ms-ja')?.focus({preventScroll: true}), 0);
   }
-  const zu = () => { const d = document.querySelector('.ms-consent'); if (!d) return; d.classList.add('ms-weg'); setTimeout(() => { if (d.classList.contains('ms-weg')) d.hidden = true; }, 200); };
+  const zu = () => { const d = document.querySelector('.ms-consent'); if (!d) return; d.classList.add('ms-weg'); document.body.classList.remove('ms-offen'); setTimeout(() => { if (d.classList.contains('ms-weg')) d.hidden = true; }, 200); };
   // Über „Datenschutz“ geöffnet: gleich mit Details und dem aktuellen Stand
   const oeffnen = () => dialog(true);
 
