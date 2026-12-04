@@ -130,7 +130,7 @@ for alt, neu, titel, lead in SEITEN:
     s = s[:m.start()] + f'<p class="gpfad"><a href="../analytics.html#alle">Energie Analytics · Alle Grafiken</a></p>\n  <h1>{titel}</h1>\n  <p class="lead">{lead}{stand}</p>' + s[m.end():]
     # Werkzeugleiste (Merken, Tabelle, Download, Teilen, Zitieren) und Quellen je Grafik
     assert s.count('<head>') == 1 and s.count('const zeig = (ev, html) => { tip.innerHTML = html;') == 1, alt
-    s = s.replace('<head>', '<head>\n<meta name="robots" content="noai, noimageai">\n' + WZ_KOPF, 1).replace('const zeig = (ev, html) => { tip.innerHTML = html;', 'const zeig = (ev, html) => { if (window.__sammle) return window.__sammle(html); tip.innerHTML = html;', 1)
+    s = s.replace('<head>', '<head>\n<meta name="robots" content="noai, noimageai">\n<script src="../messung.js?v=1" defer></script>\n' + WZ_KOPF, 1).replace('const zeig = (ev, html) => { tip.innerHTML = html;', 'const zeig = (ev, html) => { if (window.__sammle) return window.__sammle(html); tip.innerHTML = html;', 1)
     nrs = [int(x) for x in re.findall(r'<section (?:class="card[^"]*" id="k(\d+)"|id="k\d+" class="card[^"]*")', s) if x] + [int(x) for x in re.findall(r'<section id="k(\d+)" class="card', s)]
     st = re.search(r'"stand":"(\d{4}-\d\d-\d\d)', s)
     wz = WZ.replace('__META__', json.dumps({n: meta(n) for n in nrs if n in KARTEN}, ensure_ascii=False)).replace('__SEITE__', json.dumps(neu)).replace('__ABRUF__', json.dumps(st.group(1) if st else ABRUF_STD))

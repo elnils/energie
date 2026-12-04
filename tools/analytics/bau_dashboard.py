@@ -15,7 +15,7 @@ kopf = re.sub(r'@media \(prefers-color-scheme:dark\)\{:root:not\(\[data-theme="l
 kopf = re.sub(r':root\[data-theme="dark"\]\{.*?\}\n', '', kopf, count=1, flags=re.S)
 assert 'prefers-color-scheme' not in kopf and 'data-theme="dark"' not in kopf
 kopf = kopf.replace('<title>', '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">\n<title>', 1)
-kopf = kopf.replace('<head>', '<head>\n<meta name="robots" content="noai, noimageai">\n<meta name="description" content="Energie Analytics: Fragen, Karten und Vergleiche zu Strom, Gas, Netz und Preisen in Deutschland und Europa – mit laufend aktualisierten Daten.">', 1)
+kopf = kopf.replace('<head>', '<head>\n<meta name="robots" content="noai, noimageai">\n<script src="messung.js?v=1" defer></script>\n<meta name="description" content="Energie Analytics: Fragen, Karten und Vergleiche zu Strom, Gas, Netz und Preisen in Deutschland und Europa – mit laufend aktualisierten Daten.">', 1)
 body = lies('teil13_body.html')
 kopfneu = """<header class="kopf">
   <div class="marke"><a class="mlogo" href="#start"><span class="logo-mark" aria-hidden="true">⚡</span>Energie<span class="logo-sub">Analytics</span></a><button class="app-chev" id="app-chev" aria-label="Zwischen Energie-Dashboard und Energie Analytics wechseln" title="Dashboard / Analytics"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
