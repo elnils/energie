@@ -33,7 +33,7 @@ function achsen(svg, {xT, yT, xLbl, yLbl, xFmt = v => fmt(v, 0), yFmt = v => fmt
   return {x, y, W, H, m};
 }
 const linie = (pts) => pts.map((p, i) => p[1] == null ? '' : `${i && pts[i - 1][1] != null ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('');
-function leinwand(cv) { const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.dataset.frei ? +cv.getAttribute('height') : Math.round(Math.min(+cv.dataset.h || +cv.getAttribute('height'), Math.max(260, w * 1.15))); cv.dataset.h ||= cv.getAttribute('height'); cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return {c, w, h}; }
+function leinwand(cv) { const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.dataset.frei ? +cv.getAttribute('height') : Math.round(Math.min(+cv.dataset.h || +cv.getAttribute('height'), Math.max(260, w * 1.15), Math.max(420, Math.min(innerHeight * .76, 760)))); cv.dataset.h ||= cv.getAttribute('height'); cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return {c, w, h}; }
 const neuZeichnen = []; let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => neuZeichnen.forEach(f => f()), 150); });
 // Jahresfarben: alt hell → neu dunkel (sequentiell)
 const jahrFarbe = (j, liste) => rampe(SEQ().slice(1), (liste.indexOf(j)) / Math.max(1, liste.length - 1));

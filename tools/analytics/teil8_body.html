@@ -25,7 +25,7 @@
 <main>
   <h1>Entwürfe Teil 8: Netz und Infrastruktur</h1>
   <p class="lead">Die Infrastrukturbasis: Europas Höchstspannungsnetz, Leitungen über die Grenzen, der Nord-Süd-Engpass, wer die Windräder baut, wie groß sie geworden sind, wo Speicher stehen – jeweils verbunden mit der politischen Frage dahinter. Stand <span id="stand"></span>.</p>
-  <nav class="inhalt"><a href="#i1">Europas Netz</a><a href="#i2">Deutschlands Netz</a><a href="#i3">Netzkosten</a><a href="#i4">Hersteller und Anlagen</a><a href="#i5">Speicher</a></nav>
+  <nav class="inhalt"><a href="#i1">Europas Netz</a><a href="#i2">Deutschlands Netz</a><a href="#i3">Netzkosten</a><a href="#i4">Hersteller und Anlagen</a><a href="#i6">Ausbau und Rückbau</a><a href="#i5">Speicher</a></nav>
 
   <div class="abschnitt" id="i1">Europas Netz</div>
   <div class="grid">
@@ -34,7 +34,7 @@
       <p class="befund" id="nk-befund"></p>
       <div class="ctl"><div class="seg" id="nk-seg"></div></div>
       <div class="zeile2" style="grid-template-columns:minmax(0,1fr) 300px">
-        <div><div class="leg" id="nk-leg"></div><svg id="nk" class="netzk" role="img" aria-label="Karte des europäischen Höchstspannungsnetzes"></svg></div>
+        <div><div class="leg" id="nk-leg"></div><svg id="nk" class="netzk landkarte" role="img" aria-label="Karte des europäischen Höchstspannungsnetzes"></svg></div>
         <div><div class="info" id="nk-info">Land antippen oder mit der Maus darüberfahren.</div>
           <div class="politik"><b>Die Frage dahinter:</b> Je enger die Netze verbunden sind, desto mehr können sich Länder gegenseitig aushelfen – bei Flaute, Hitze oder Kraftwerksausfällen. Gleichzeitig gleichen sich die Preise an: Gut für Verbraucher in teuren Ländern, unpopulär in Ländern mit billigem Strom, wo Exporte den Preis nach oben ziehen (Debatte in Norwegen und Schweden).</div></div>
       </div>
@@ -183,6 +183,53 @@
     </section>
   </div>
 
+  <div class="abschnitt" id="i6">Ausbau und Rückbau</div>
+  <div class="grid">
+    <section class="card breit">
+      <h2><span class="nr">118</span>Was schon geplant ist: Windräder, Speicher, Kraftwerke</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="pl-befund"></p>
+      <div class="nkz" id="pl-z"></div>
+      <div class="ctl"><div class="seg" id="pl-seg"></div></div>
+      <div class="leg" id="pl-leg"></div>
+      <svg id="pl" viewBox="0 0 900 360" role="img" aria-label="Geplante Anlagen ab 1 MW nach geplantem Jahr der Inbetriebnahme oder Bundesland"></svg>
+
+      <div class="wie" id="pl-wie"></div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">119</span>Repowering: alte Windräder gehen, größere kommen</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="rp-befund"></p>
+      <div class="nkz" id="rp-z"></div>
+      <div class="leg" id="rp-leg"></div>
+      <svg id="rp" viewBox="0 0 900 380" role="img" aria-label="Windräder an Land nach Baujahr und stillgelegte Windräder nach Jahr"></svg>
+
+      <div class="wie" id="rp-wie"></div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">120</span>Solarparks: Worauf sie gebaut werden</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="spk-befund"></p>
+      <div class="nkz" id="spk-z"></div>
+      <div class="ctl"><div class="seg" id="spk-seg"></div></div>
+      <div class="leg" id="spk-leg"></div>
+      <svg id="spk" viewBox="0 0 900 360" role="img" aria-label="Neue Solarparks nach Jahr und früherer Nutzung der Fläche"></svg>
+      <div class="hinweis3d" style="margin-top:10px">Besondere Lagen aller Solarparks (Leistung, Mehrfachnennung möglich)</div>
+      <svg id="spk-m" viewBox="0 0 900 180" role="img" aria-label="Solarparks nach besonderen Merkmalen der Fläche"></svg>
+
+      <div class="wie" id="spk-wie"></div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">121</span>Dachanlagen im Wandel: Eigenverbrauch, Speicher, Ausrichtung</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="da-befund"></p>
+      <div class="nkz" id="da-z"></div>
+      <div class="leg" id="da-leg"></div>
+      <svg id="da" viewBox="0 0 900 360" role="img" aria-label="Anteile neuer Dachsolaranlagen nach Ausrichtung, Einspeisung, Speicher und Begrenzung"></svg>
+
+      <div class="wie" id="da-wie"></div>
+    </section>
+  </div>
+
   <div class="abschnitt" id="i5">Speicher</div>
   <div class="grid">
     <section class="card breit">
@@ -194,6 +241,20 @@
       </div>
       <div class="politik"><b>Die Frage dahinter:</b> Heimspeicher machen Haushalte unabhängiger, entlasten das Netz aber kaum – sie laden meist mittags, wenn der Strom ohnehin billig ist, und sind abends leer. Große Speicher am Netz können gezielt Spitzen glätten. Ihr Ausbau hängt an Netzanschlüssen, Baukostenzuschüssen und der Frage, ob Speicher doppelt Netzentgelte zahlen.</div>
       <div class="wie">Stromspeicher in Betrieb laut Marktstammdatenregister (Nettonennleistung). Laufendes Jahr: bis heute.</div>
+    </section>
+
+    <section class="card breit">
+      <h2><span class="nr">122</span>Großbatteriespeicher: Der Boom kommt erst noch</h2><span class="takt">wöchentlich</span>
+      <p class="befund" id="bs-befund"></p>
+      <div class="nkz" id="bs-z"></div>
+      <div class="ctl"><div class="seg" id="bs-seg"></div></div>
+      <div class="leg" id="bs-leg"></div>
+      <div class="zeile2" style="grid-template-columns:minmax(0,1fr) 300px">
+        <svg id="bs" viewBox="0 0 640 380" role="img" aria-label="Leistung großer Batteriespeicher in Betrieb und geplant"></svg>
+        <div class="info" id="bs-info"></div>
+      </div>
+
+      <div class="wie" id="bs-wie"></div>
     </section>
 
     <section class="card breit">

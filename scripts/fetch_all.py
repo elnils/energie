@@ -39,7 +39,7 @@ from fetchers import (
     entsog, entsoe, eia_petroleum, fred_energy, eurostat_oil,
     energy_futures, eurostat_prices, eurostat_env, worldbank_g20,
     bnetza_gas, gas_storage_history, kennzahlen, makro, gas_sites, themen, vor_ort, strom_live, laender, laender_jahre,
-    netzkosten, mastr_gross,
+    netzkosten, mastr_gross, mastr_ausbau,
 )
 
 
@@ -111,6 +111,7 @@ SCHEDULE = [
     ('Netzkosten',       'netzkosten',      netzkosten.fetch,       120,   840),
     # Großverbraucher Strom/Gas und Gaserzeugung/-speicher aus dem Marktstammdatenregister, wöchentlich
     ('MaStR Großanschlüsse', 'mastr_gross',  mastr_gross.fetch,      10080, 300),
+    ('MaStR Ausbau und Planung', 'mastr_ausbau', mastr_ausbau.fetch, 10080, 900),
     ('News RSS',         'news',            news.fetch,             120,   90),
 ]
 

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<meta name="robots" content="noai, noimageai">
 <script>
 // Merkt sich, welche Elemente beim Darüberfahren Werte zeigen – daraus entsteht die Tabelle jeder Grafik
 window.__hv = [];
@@ -43,6 +44,7 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
 .leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
 .leg i.linie{border-radius:2px;height:3px;width:14px;vertical-align:3px}
 svg{display:block;width:100%;height:auto;overflow:visible}
+@media (min-width:700px){svg.landkarte{max-height:min(76vh,760px)}.vollbild svg.landkarte{max-height:none}}
 svg text{font-size:11px;fill:var(--text3)}
 svg .lbl{fill:var(--text2);font-size:11.5px}
 svg .lbl-b{fill:var(--text);font-size:12px;font-weight:600}
@@ -255,7 +257,7 @@ main h1{font-size:28px;letter-spacing:-.02em}
       <div class="werk-ctl"><label>Kennzahl<select class="sel" id="ek-i"></select></label><label>Jahr <output id="ek-o"></output><input type="range" id="ek-j" min="2010" max="2024" step="1"></label><label>&nbsp;<button class="knopf" id="ek-play">▶ Abspielen</button></label></div>
       <div class="ctl"><label class="hinweis3d"><input type="checkbox" id="ek-netz"> Höchstspannungsnetz einblenden <span style="opacity:.75">(schwarz: 330–420 kV, grau: 220–275 kV, orange: Gleichstrom)</span></label></div>
       <div class="leg" id="ek-leg"></div>
-      <div class="zeile2 karte-zeile"><svg id="ek" style="max-width:720px;overflow:hidden" role="img" aria-label="Europakarte"></svg><div class="liste" id="ek-liste"></div></div>
+      <div class="zeile2 karte-zeile"><svg id="ek" class="landkarte" style="max-width:720px;overflow:hidden" role="img" aria-label="Europakarte"></svg><div class="liste" id="ek-liste"></div></div>
       <div class="wie">Fünf gleich große Gruppen über alle Jahre, damit Veränderungen sichtbar bleiben. Grau: keine Angabe.</div>
     </section>
   </div>
@@ -423,7 +425,7 @@ function achsen(svg, {xT, yT, xLbl, yLbl, xFmt = v => fmt(v, 0), yFmt = v => fmt
   return {x, y, W, H, m};
 }
 const linie = (pts) => pts.map((p, i) => p[1] == null ? '' : `${i && pts[i - 1][1] != null ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('');
-function leinwand(cv) { const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.dataset.frei ? +cv.getAttribute('height') : Math.round(Math.min(+cv.dataset.h || +cv.getAttribute('height'), Math.max(260, w * 1.15))); cv.dataset.h ||= cv.getAttribute('height'); cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return {c, w, h}; }
+function leinwand(cv) { const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.dataset.frei ? +cv.getAttribute('height') : Math.round(Math.min(+cv.dataset.h || +cv.getAttribute('height'), Math.max(260, w * 1.15), Math.max(420, Math.min(innerHeight * .76, 760)))); cv.dataset.h ||= cv.getAttribute('height'); cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return {c, w, h}; }
 const neuZeichnen = []; let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => neuZeichnen.forEach(f => f()), 150); });
 // Jahresfarben: alt hell → neu dunkel (sequentiell)
 const jahrFarbe = (j, liste) => rampe(SEQ().slice(1), (liste.indexOf(j)) / Math.max(1, liste.length - 1));
