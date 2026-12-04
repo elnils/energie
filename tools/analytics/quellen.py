@@ -75,6 +75,7 @@ KARTEN = {
   101: ['pypsa', 'gisco'], 102: ['pypsa', E('nrg_inf_epc')], 103: ['pypsa'], 104: ['pypsa', 'ec'], 105: ['mastr', 'pypsa'], 106: ['pypsa', E('demo_pjan', 'nrg_inf_epc')],
   107: ['mastr', 'kwl'], 108: [E('nrg_pc_204_c')], 109: [E('nrg_pc_204_c')], 110: ['mastr'], 111: ['mastr'], 112: ['mastr'], 113: ['mastr'], 114: ['pypsa', 'mastr', E('nrg_inf_epc')],
   115: ['netzentgelt', 'waelzung', 'destatis'], 116: ['netzentgelt', 'waelzung', 'mastr', 'destatis'], 117: ['waelzung', 'netzentgelt'],
+  118: ['mastr'], 119: ['mastr'], 120: ['mastr', 'destatis'], 121: ['mastr'], 122: ['mastr'],
 }
 STAND = {'kwl': 'Stand der Liste: 05.11.2026', 'h2': 'Stand: September 2026'}
 

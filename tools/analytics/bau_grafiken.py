@@ -35,7 +35,7 @@ AB = {'Regionen: was hängt womit zusammen?': 'regionen', 'Preise und Verbrauch 
       'Selbst ausprobieren': 'rechnen', 'Windräder und Wahlen': 'gesellschaft', 'Verteilung: wer trägt was?': 'gesellschaft',
       'Abhängigkeit und Industrie': 'versorgung', 'Energie vor Ort – und wie gewählt wird': 'regionen', 'Europa in Bewegung': 'europa',
       'Europa im Detail': 'europa', 'Europa zum Selbstrechnen': 'rechnen', 'Europas Netz': 'netz', 'Deutschlands Netz': 'netz', 'Netzkosten': 'netz',
-      'Hersteller und Anlagen': 'netz', 'Speicher': 'netz'}
+      'Hersteller und Anlagen': 'netz', 'Speicher': 'netz', 'Ausbau und Rückbau': 'netz'}
 EINZELN = {29: 'versorgung', 32: 'europa', 33: 'waerme', 75: 'europa', 76: 'gesellschaft', 79: 'gesellschaft', 83: 'gesellschaft', 100: 'europa'}
 
 seite_neu = {alt: neu for alt, neu, _, _ in SEITEN}
@@ -130,7 +130,7 @@ for alt, neu, titel, lead in SEITEN:
     s = s[:m.start()] + f'<p class="gpfad"><a href="../analytics.html#alle">Energie Analytics · Alle Grafiken</a></p>\n  <h1>{titel}</h1>\n  <p class="lead">{lead}{stand}</p>' + s[m.end():]
     # Werkzeugleiste (Merken, Tabelle, Download, Teilen, Zitieren) und Quellen je Grafik
     assert s.count('<head>') == 1 and s.count('const zeig = (ev, html) => { tip.innerHTML = html;') == 1, alt
-    s = s.replace('<head>', '<head>\n' + WZ_KOPF, 1).replace('const zeig = (ev, html) => { tip.innerHTML = html;', 'const zeig = (ev, html) => { if (window.__sammle) return window.__sammle(html); tip.innerHTML = html;', 1)
+    s = s.replace('<head>', '<head>\n<meta name="robots" content="noai, noimageai">\n<script src="../messung.js?v=1" defer></script>\n' + WZ_KOPF, 1).replace('const zeig = (ev, html) => { tip.innerHTML = html;', 'const zeig = (ev, html) => { if (window.__sammle) return window.__sammle(html); tip.innerHTML = html;', 1)
     nrs = [int(x) for x in re.findall(r'<section (?:class="card[^"]*" id="k(\d+)"|id="k\d+" class="card[^"]*")', s) if x] + [int(x) for x in re.findall(r'<section id="k(\d+)" class="card', s)]
     st = re.search(r'"stand":"(\d{4}-\d\d-\d\d)', s)
     wz = WZ.replace('__META__', json.dumps({n: meta(n) for n in nrs if n in KARTEN}, ensure_ascii=False)).replace('__SEITE__', json.dumps(neu)).replace('__ABRUF__', json.dumps(st.group(1) if st else ABRUF_STD))

@@ -114,6 +114,27 @@ const GA = {D: null, live: false, gross: [], gase: [],
     return `<b>${z[0]}</b>${z[1] ? '<br>' + z[1] : ''}<br>${p.art}, ${z[3] || ''}${z[9] ? `<br>Arbeitsgas ${fmt(z[9] / 1000, 2)} TWh` : ''}${z[8] ? `<br>Leistung ${kw(z[8])}` : ''}${p.genau ? '' : '<br><i>Lage nur auf Gemeindeebene bekannt</i>'}`; } };
 let gaLaden = () => {};
 
+// ── Ausbau und Planung (Marktstammdatenregister): geplante Anlagen ab 1 MW, Großspeicher, Solarparks je Gemeinde ──
+const AU = {D: null, live: false, plan: [], bess: [], sol: {}, gem: {},
+  ARTEN: {wl: ['Windrad an Land', '--q-wind', 'wind'], ws: ['Windrad auf See', '--s3', 'wind_see'], bs: ['Batteriespeicher', '--s7', 'speicher'], ps: ['Pumpspeicher', '--q-wasser', 'speicher'],
+    gas: ['Gaskraftwerk', '--q-gas', 'gas'], pv: ['Solarpark', '--q-solar', 'solar']},
+  aufbau(D, mitte) { this.D = D; const K = Math.cos(51.15 * Math.PI / 180), SX = 1000 / (9.5 * K), gem = {};
+    const xy = z => { const m = mitte(z[5]), b = GA.bbox(z[5]); if (z[3] != null && z[4] != null) { const x = (z[4] - 5.7) * 1000 / 9.5, y = (55.1 - z[3]) * SX;
+        if (!b || (x > b[0] - 8 && x < b[2] + 8 && y > b[1] - 8 && y < b[3] + 8)) return [x, y, true]; }
+      return m ? [...m, false] : null; };
+    const punkt = z => { const p = xy(z); return p && {x: p[0], y: p[1], art: z[1], z, genau: p[2], r: Math.max(2.5, Math.min(18, Math.sqrt(z[7] || 1) * 1.25))}; };
+    (D.planung || []).forEach(z => { if (!z[5]) return; const g = ((gem[z[5]] ||= {})[z[1]] ||= [0, 0]); g[0]++; g[1] += z[7] || 0; });
+    this.gem = D.gem || gem; this.sol = D.solar_gem || (D.solarparks && D.solarparks.gemeinde) || {};
+    this.plan = (D.planung || []).filter(z => this.ARTEN[z[1]]).map(punkt).filter(Boolean).sort((a, b) => b.r - a.r);
+    this.bess = [...(D.speicher || []), ...(D.planung || []).filter(z => z[1] === 'bs' || z[1] === 'ps')].map(punkt).filter(Boolean).sort((a, b) => b.r - a.r); },
+  datum: d => d ? `${d.slice(5, 7)}/${d.slice(0, 4)}` : '',
+  tip(p) { const z = p.z, a = this.ARTEN[z[1]] || [z[1]], plan = z[2] === 31;
+    return `${ikonSvg(a[2] || 'speicher', 18)} <b>${z[0] || 'ohne Namen'}</b><br>${a[0]} · ${plan ? 'geplant' : 'in Betrieb'}<br>${fmt(z[7], z[7] < 10 ? 1 : 0)} MW${z[8] ? ` · ${fmt(z[8], 0)} MWh` : ''}${z[9] ? `<br>${plan ? 'geplante Inbetriebnahme' : 'in Betrieb seit'} ${this.datum(z[9])}` : ''}${z[10] ? `<br>Genehmigung gemeldet ${z[10]}` : ''}${z[11] ? `<br>${z[11]}` : ''}${p.genau ? '' : `<br><i>Lage nur auf ${(z[5] || '').length === 5 ? 'Kreis' : 'Gemeinde'}ebene bekannt</i>`}`; },
+  zeilen(a) { const z = (n, w) => `<li><span class="nm">${n}</span><span>${w}</span></li>`, s = this.sol[a], g = this.gem[a] || {};
+    return (s ? z('Solarparks', `${fmt(s[0], 0)} · ${fmt(s[1], 1)} MW${s[2] ? ` · ${fmt(s[2], 0)} ha` : ''}`) : '') + (g.wl ? z('Geplante Windräder', `${fmt(g.wl[0], 0)} · ${fmt(g.wl[1], 0)} MW`) : '')
+      + (g.bs ? z('Geplante Batteriespeicher', `${fmt(g.bs[0], 0)} · ${fmt(g.bs[1], 0)} MW`) : '') + (g.gas ? z('Geplante Gaskraftwerke', `${fmt(g.gas[0], 0)} · ${fmt(g.gas[1], 0)} MW`) : ''); } };
+let auLaden = () => {};
+
 // ── 50) Gemeindekarte ──
 (() => {
   const cv = $('gk'), G = X.gem, Wt = X.werte, ids = Object.keys(X.pfade);
@@ -123,25 +144,31 @@ let gaLaden = () => {};
   const laender = new Path2D((X.laender || '').replace(/-?\d+\.?\d*/g, v => (+v * X.lfak).toFixed(1)));
   const raster = {}, ZE = 20; ids.forEach(a => { const [x0, y0, x1, y1] = bbox[a]; for (let i = Math.floor(x0 / ZE); i <= Math.floor(x1 / ZE); i++) for (let j = Math.floor(y0 / ZE); j <= Math.floor(y1 / ZE); j++) (raster[`${i},${j}`] ||= []).push(a); });
   if (X.nk) NZ.aufbau(X.nk, ids, raster);
-  const mitteG = a => { const b = bbox[a]; return b ? [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] : null; };
+  const kreisBox = {};   // nur Kreisschlüssel bekannt (große Kraftwerke im Register): Mitte des Kreises
+  const mitteG = a => { let b = bbox[a]; if (!b && a && a.length === 5) b = kreisBox[a] ||= ids.filter(x => x.startsWith(a)).reduce((k, x) => { const c = bbox[x]; return k ? [Math.min(k[0], c[0]), Math.min(k[1], c[1]), Math.max(k[2], c[2]), Math.max(k[3], c[3])] : c.slice(); }, null);
+    return b ? [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] : null; };
   GA.bbox = a => bbox[a] || null;
   if (X.gross) GA.aufbau(X.gross, mitteG);
+  if (X.ab) AU.aufbau(X.ab, mitteG);
   gaLaden = () => { if (GA.live || GA.laedt) return; GA.laedt = true; fetch('../data/mastr_gross.json?v=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { const d = j && (j.data || j);
     if (!d || !d.strom || !d.gas) return; GA.live = true; GA.aufbau(d, mitteG); if (['gross', 'gase'].includes(st.pu)) { symLeg(); zeichne(); } }).catch(() => {}); };
+  auLaden = () => { if (AU.live || AU.laedt) return; AU.laedt = true; fetch('../data/mastr_ausbau.json?v=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { const d = j && (j.data || j);
+    if (!d || !d.planung || !d.solarparks) return; AU.live = true; AU.aufbau(d, mitteG); if (['plan', 'bess'].includes(st.pu)) { symLeg(); zeichne(); } if (st.fl === 'solar') { klassen(); zeichne(); } if (st.wahl) info(st.wahl); }).catch(() => {}); };
   nzLaden = () => { if (NZ.live || NZ.laedt) return; NZ.laedt = true; fetch('../data/netzkosten.json?v=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { const d = j && (j.data || j);
     if (!d || !d.strom || !d.zuordnung) return; NZ.live = true; NZ.aufbau(d, ids, raster); if (NETZ.includes(st.fl)) { klassen(); zeichne(); } if (st.wahl) info(st.wahl); }).catch(() => {}); };
   const FL = [['dichte', 'Einwohner je km²', w => w.km2 ? w.ew / w.km2 : null, v => fmt(v, 0)], ['wind', 'Windleistung (MW je 10 km²)', w => w.km2 ? w.wind / w.km2 * 10 : null, v => fmt(v, 1)],
     ['lade', 'Ladepunkte je 1.000 Einw.', w => w.ew > 50 ? w.lp / w.ew * 1000 : null, v => fmt(v, 1)],
+    ['solar', 'Solarparks (MW je 10 km²)', (w, a) => { const s = AU.sol[a]; return s && w.km2 ? s[1] / w.km2 * 10 : null; }, v => fmt(v, 1)],
     ['netz', 'Stromnetzbetreiber', (w, a) => NZ.zu[a] ? 1 : null, () => ''],
     ['nkew', 'Netzkosten je Einwohner (€ im Jahr)', (w, a) => { const e = NZ.e(a); return e && e.ew > 0 ? NZ.eigen(e) / e.ew : null; }, v => fmt(v, 0) + ' €', [250, 325, 400, 500, 650]],
     ['wzew', 'Entlastung je Einwohner (€ im Jahr)', (w, a) => { const e = NZ.e(a); return e && e.ew > 0 ? (e.wz || 0) / e.ew : null; }, v => fmt(v, 0) + ' €', [10, 25, 50, 100, 200]],
     ['keine', 'ohne', () => null, () => '']];
-  const PU = [['kw', 'Kraftwerke ab 10 MW'], ['wind', 'Windräder'], ['h2', 'Wasserstoff'], ['gross', 'Großverbraucher'], ['gase', 'Gasspeicher und -erzeugung'], ['keine', 'keine']];
-  const st = {fl: 'dichte', pu: 'kw', k: 1, ox: 0, oy: 0, wahl: null}; const aus = new Set();
+  const PU = [['kw', 'Kraftwerke ab 10 MW'], ['wind', 'Windräder'], ['h2', 'Wasserstoff'], ['gross', 'Großverbraucher'], ['gase', 'Gasspeicher und -erzeugung'], ['plan', 'Geplante Anlagen'], ['bess', 'Großspeicher'], ['keine', 'keine']];
+  const st = {fl: 'dichte', pu: 'kw', k: 1, ox: 0, oy: 0, wahl: null}; const aus = new Set(), ausP = new Set();
   const SEQ_ = SEQ(); let grenzen = [], werteF = {};
   const klassen = () => { const f = FL.find(x => x[0] === st.fl); werteF = {}; ids.forEach(a => { const v = f[2](Wt[a] || {}, a); if (v != null && isFinite(v)) werteF[a] = v; });
     const vs = Object.values(werteF).filter(v => v > 0).sort((a, b) => a - b); grenzen = f[4] || [.2, .4, .6, .8, .95].map(q => vs[Math.floor(q * (vs.length - 1))] || 0);
-    if (NETZ.includes(st.fl)) nzLaden();
+    if (NETZ.includes(st.fl)) nzLaden(); if (st.fl === 'solar') auLaden();
     if (st.fl === 'netz') { $('gk-leg').innerHTML = `<span>Jede Farbe ein Netzgebiet (benachbarte Gebiete unterscheiden sich), Gemeinde antippen zeigt das ganze Gebiet</span><span><i style="background:var(--grid)"></i>noch nicht zugeordnet</span>${NZ.hinweis()}`; return; }
     $('gk-leg').innerHTML = (st.fl === 'keine' ? '' : [`<span><i style="background:var(--grid)"></i>0 oder keine Angabe</span>`, ...grenzen.map((g, i) => `<span><i style="background:${SEQ_[i + 1]}"></i>${i === 0 ? 'bis ' : 'ab '}${f[3](i === 0 ? g : grenzen[i - 1])}</span>`)].join('') + `<span>${f[1]}</span>`) + (NETZ.includes(st.fl) ? NZ.hinweis() : ''); };
   const farbeF = a => { if (st.fl === 'netz') return NZ.farbe(a); const v = werteF[a]; if (v == null || v <= 0) return css('--grid'); return SEQ_[1 + Math.min(5, grenzen.filter(g => v > g).length)]; };
@@ -163,6 +190,9 @@ let gaLaden = () => {};
     if (st.pu === 'gross') GA.gross.forEach(p => { const [sx, sy] = P(p.x, p.y); if (sx < -20 || sy < -20 || sx > w + 20 || sy > h + 20) return; const r = p.r * Math.min(2, Math.sqrt(st.k));
       c.beginPath(); c.arc(sx, sy, r, 0, 6.3); c.fillStyle = css(GA.FARBE[p.art]); c.globalAlpha = .8; c.fill(); c.globalAlpha = 1; c.lineWidth = 1.5; c.strokeStyle = rand; c.stroke(); });
     if (st.pu === 'gase') GA.gase.forEach(p => { const [sx, sy] = P(p.x, p.y); if (sx < -20 || sy < -20 || sx > w + 20 || sy > h + 20) return; ikonCanvas(c, p.ikon, sx, sy, p.r * Math.min(1.6, Math.sqrt(st.k)), css(p.farbe), p.genau ? rand : css('--text')); });
+    if (st.pu === 'plan' || st.pu === 'bess') (st.pu === 'plan' ? AU.plan.filter(p => !ausP.has(p.art)) : AU.bess).forEach(p => { const [sx, sy] = P(p.x, p.y); if (sx < -20 || sy < -20 || sx > w + 20 || sy > h + 20) return;
+      const r = p.r * Math.min(2, Math.sqrt(st.k)), f = css((AU.ARTEN[p.art] || [0, '--ref'])[1]), geplant = p.z[2] === 31; c.beginPath(); c.arc(sx, sy, r, 0, 6.3);
+      if (st.pu === 'bess' && geplant) { c.lineWidth = 2.2; c.strokeStyle = f; c.stroke(); } else { c.fillStyle = f; c.globalAlpha = .78; c.fill(); c.globalAlpha = 1; c.lineWidth = r > 4 ? 1.2 : .6; c.strokeStyle = p.genau ? rand : css('--text'); c.stroke(); } });
     if (st.pu === 'h2') X.h2.forEach(p => { const [sx, sy] = P(p.x, p.y); const r = p.art === 'projekt' ? Math.max(8, Math.min(22, Math.sqrt(p.mw || 1) * 1.6)) : Math.max(7, Math.min(20, Math.sqrt((p.t || 0) / 1000) * 2.6));
       ikonCanvas(c, 'h2', sx, sy, r, p.art === 'projekt' ? css(p.stufe === 'Operation' ? '--s3' : '--s1') : css('--s7'), rand); });
   };
@@ -170,15 +200,15 @@ let gaLaden = () => {};
   const ctxTest = document.createElement('canvas').getContext('2d');
   const finde = (wx, wy) => (raster[`${Math.floor(wx / ZE)},${Math.floor(wy / ZE)}`] || []).find(a => { const b = bbox[a]; return wx >= b[0] && wx <= b[2] && wy >= b[1] && wy <= b[3] && ctxTest.isPointInPath(pfad[a], wx, wy); });
   const punktNah = (mx, my) => { const P = (x, y) => [st.ox + x * basis * st.k, st.oy + y * basis * st.k]; let best = null, bd = 1e9;
-    const liste = st.pu === 'kw' ? X.kw.filter(p => !aus.has(p.t)) : st.pu === 'h2' ? X.h2 : st.pu === 'gross' ? GA.gross : st.pu === 'gase' ? GA.gase : st.pu === 'wind' && st.k >= 2 ? X.wind.map(([x, y, mw, j]) => ({x, y, mw, j, wind: 1})) : [];
+    const liste = st.pu === 'kw' ? X.kw.filter(p => !aus.has(p.t)) : st.pu === 'h2' ? X.h2 : st.pu === 'gross' ? GA.gross : st.pu === 'gase' ? GA.gase : st.pu === 'plan' ? AU.plan.filter(p => !ausP.has(p.art)) : st.pu === 'bess' ? AU.bess : st.pu === 'wind' && st.k >= 2 ? X.wind.map(([x, y, mw, j]) => ({x, y, mw, j, wind: 1})) : [];
     liste.forEach(p => { const [sx, sy] = P(p.x, p.y), d = Math.hypot(sx - mx, sy - my); if (d < bd) { bd = d; best = p; } }); return bd < 12 ? best : null; };
   const info = a => { const w = Wt[a] || {}, ag = a; const kw = X.kw.filter(p => p.ags === ag || p.ags === ag.slice(0, 5) && false), wi = w.wind || 0;
     $('gk-info').innerHTML = `<h4 style="font-size:14px;color:var(--text)">${G[a]}</h4><ol style="list-style:none;padding:0">
       <li><span class="nm">Einwohner</span><span>${fmt(w.ew, 0)}</span></li><li><span class="nm">Fläche</span><span>${fmt(w.km2, 1)} km²</span></li>
       <li><span class="nm">Einwohner je km²</span><span>${fmt(w.km2 ? w.ew / w.km2 : null, 0)}</span></li><li><span class="nm">Windleistung</span><span>${fmt(wi, 1)} MW</span></li>
       <li><span class="nm">Ladepunkte</span><span>${fmt(w.lp, 0)}</span></li><li><span class="nm">Ladeleistung</span><span>${fmt(w.lkw, 0)} kW</span></li>
-      <li><span class="nm">Kraftwerke ab 10 MW</span><span>${X.kw.filter(p => p.ags === a).length}</span></li>${NZ.zeilen(a)}</ol>
-      <div class="hinweis3d">Gemeindeschlüssel ${a}. Später hier auch: Solaranlagen, Speicher, Heizungsarten (Zensus) je Gemeinde.</div>`; };
+      <li><span class="nm">Kraftwerke ab 10 MW</span><span>${X.kw.filter(p => p.ags === a).length}</span></li>${NZ.zeilen(a)}${AU.zeilen(a)}</ol>
+      <div class="hinweis3d">Gemeindeschlüssel ${a}. Später hier auch: Heizungsarten (Zensus) je Gemeinde.</div>`; };
   const tipGem = (ev, a) => { const w = Wt[a] || {}, f = FL.find(x => x[0] === st.fl); zeig(ev, `<b>${G[a]}</b><br>${fmt(w.ew, 0)} Einwohner${NETZ.includes(st.fl) ? `<br>Stromnetz: ${NZ.name(a) || 'noch nicht zugeordnet'}` : ''}${st.fl !== 'keine' && st.fl !== 'netz' ? `<br>${f[1]}: ${werteF[a] != null ? f[3](werteF[a]) : '–'}` : ''}`); };
   let zug = null, bewegt = false; const finger = new Map(); let pinch = null;
   cv.addEventListener('pointerdown', ev => { finger.set(ev.pointerId, [ev.clientX, ev.clientY]); if (finger.size === 2) { const [a, b] = [...finger.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: st.k}; zug = null; return; } zug = {x: ev.clientX, y: ev.clientY, ox: st.ox, oy: st.oy}; bewegt = false; cv.setPointerCapture(ev.pointerId); cv.style.cursor = 'grabbing'; });
@@ -191,6 +221,7 @@ let gaLaden = () => {};
     const p = punktNah(mx, my);
     if (p) { if (p.wind) return zeig(ev, `<b>Windrad</b><br>${fmt(p.mw, 1)} MW${p.j ? ` · in Betrieb seit ${p.j}` : ''}`);
       if (st.pu === 'gross' || st.pu === 'gase') return zeig(ev, GA.tip(p));
+      if (st.pu === 'plan' || st.pu === 'bess') return zeig(ev, AU.tip(p));
       if (st.pu === 'kw') return zeig(ev, `${ikonSvg(p.t, 18)} <b>${p.n}</b><br>${p.b || ''}<br>${QNAME[p.t] || p.t} · ${fmt(p.mw, 0)} MW${p.g ? '' : '<br><i>Lage nur auf Kreisebene bekannt</i>'}`);
       return zeig(ev, `${ikonSvg('h2', 18)} <b>${p.n || 'unbenannt'}</b>${p.ort ? ', ' + p.ort : ''}<br>${p.art === 'projekt' ? `Elektrolyse ${fmt(p.mw, 0)} MW · ${p.stufe === 'Operation' ? 'in Betrieb' : 'im Bau'}` : `Verbraucher: ${fmt(p.t, 0)} t je Jahr`}<br>${p.nutz || ''}`); }
     const [wx, wy] = welt(mx, my), a = finde(wx, wy); if (a) tipGem(ev, a); else weg(); });
@@ -207,6 +238,13 @@ let gaLaden = () => {};
     const [x0, y0, x1, y1] = bbox[a]; st.k = Math.max(1, Math.min(40, .35 * Math.min(W / ((x1 - x0) * basis), H / ((y1 - y0) * basis)))); st.ox = W / 2 - (x0 + x1) / 2 * basis * st.k; st.oy = H / 2 - (y0 + y1) / 2 * basis * st.k; st.wahl = a; info(a); zeichne(); });
   segment('gk-flaeche', FL.map(f => [f[0], f[1].split(' (')[0]]), st.fl, k => { st.fl = k; klassen(); zeichne(); });
   const symLeg = () => { const box = $('gk-sym');
+    if (st.pu === 'plan' || st.pu === 'bess') { auLaden(); const kreis = (f, leer) => `<i style="display:inline-block;width:12px;height:12px;border-radius:50%;${leer ? `border:2px solid var(${f});box-sizing:border-box` : `background:var(${f})`};margin-right:6px;vertical-align:-1px"></i>`;
+      if (st.pu === 'bess') { const n = (a, s) => AU.bess.filter(p => p.art === a && (s ? p.z[2] === 31 : p.z[2] !== 31)), gwS = L => fmt(L.reduce((t, p) => t + (p.z[7] || 0), 0) / 1000, 1) + ' GW';
+        box.innerHTML = `<span>${kreis('--s7')}Batteriespeicher in Betrieb <span style="color:var(--text3)">${fmt(n('bs').length, 0)} · ${gwS(n('bs'))}</span></span><span>${kreis('--s7', 1)}geplant <span style="color:var(--text3)">${fmt(n('bs', 1).length, 0)} · ${gwS(n('bs', 1))}</span></span><span>${kreis('--q-wasser')}Pumpspeicher <span style="color:var(--text3)">${gwS(n('ps'))}</span></span><span class="hinweis3d">Speicher ab 1 MW, Kreisgröße nach Leistung</span>`; return; }
+      const arten = Object.keys(AU.ARTEN).filter(a => AU.plan.some(p => p.art === a)).sort((p, q) => AU.plan.filter(x => x.art === q).reduce((s, x) => s + x.z[7], 0) - AU.plan.filter(x => x.art === p).reduce((s, x) => s + x.z[7], 0));
+      box.innerHTML = arten.map(a => { const L = AU.plan.filter(p => p.art === a); return `<button class="knopf" data-a="${a}" style="opacity:${ausP.has(a) ? .35 : 1};display:inline-flex;gap:6px;align-items:center">${kreis(AU.ARTEN[a][1])}${AU.ARTEN[a][0]} <span style="color:var(--text3)">${fmt(L.length, 0)} · ${fmt(L.reduce((s, p) => s + (p.z[7] || 0), 0) / 1000, 1)} GW</span></button>`; }).join('')
+        + (AU.live ? '' : '<span class="hinweis3d">Windräder an Land werden geladen …</span>') + '<span class="hinweis3d">Anlagen ab 1 MW mit Status „in Planung“, Kreisgröße nach Leistung; antippen zum Aus- und Einblenden. Dunkler Rand: Lage nur auf Gemeinde- oder Kreisebene bekannt.</span>';
+      box.querySelectorAll('button').forEach(b => b.onclick = () => { const a = b.dataset.a; ausP.has(a) ? ausP.delete(a) : ausP.add(a); symLeg(); zeichne(); }); return; }
     if (st.pu === 'gross' || st.pu === 'gase') { gaLaden(); const kreis = f => `<i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:var(${f});margin-right:6px;vertical-align:-1px"></i>`;
       if (st.pu === 'gross') { const n = k => GA.gross.filter(p => p.art === k).length;
         box.innerHTML = ['strom', 'gas', 'gaskw'].map(k => `<span>${kreis(GA.FARBE[k])}${GA.NAME[k]} <span style="color:var(--text3)">${fmt(n(k), 0)}</span></span>`).join('') + '<span class="hinweis3d">Kreisgröße Gas: maximale Bezugsleistung. Stromverbraucher mit Einheiten über 50 MW größer.</span>'; }
@@ -222,7 +260,7 @@ let gaLaden = () => {};
   klassen(); { const {w, h} = leinwand(cv); W = w; H = h; basis = Math.min(w / X.w, h / X.h); mitte(); } zeichne();
   const wGem = ids.filter(a => (Wt[a]?.wind || 0) > 0).length, top = ids.filter(a => Wt[a]?.km2).sort((a, b) => Wt[b].wind - Wt[a].wind)[0];
   $('gk-befund').innerHTML = `${fmt(ids.length, 0)} Gemeinden, ${fmt(X.wind.length, 0)} Windräder, ${fmt(X.kw.length, 0)} große Kraftwerke und ${fmt(X.h2.length, 0)} Wasserstoff-Standorte. In <b>${fmt(wGem, 0)} Gemeinden</b> drehen sich Windräder; die meiste Leistung hat <b>${G[top]}</b> mit ${fmt(Wt[top].wind, 0)} MW. Mausrad oder Knöpfe zum Zoomen, Ziehen zum Verschieben, Klick auf eine Gemeinde für Details.`;
-  $('gk-wie').textContent = `Grenzen: Eurostat GISCO, Gemeinden (LAU) 2024, mit Einwohnern und Fläche. Windräder und Kraftwerke ab 10 MW: Marktstammdatenregister (Kraftwerke mit dunklem Rand: genaue Lage nicht veröffentlicht, Punkt im Kreis). Ladepunkte: Ladesäulenregister der Bundesnetzagentur, nach Koordinaten der Gemeinde zugeordnet. Wasserstoff: European Hydrogen Observatory (grün = Elektrolyse in Betrieb, blau = im Bau, violett = Verbraucher). Stromnetzbetreiber: jede Gemeinde dem Netzbetreiber mit den meisten Anlagen im Niederspannungsnetz laut Marktstammdatenregister zugeordnet; Städte mit mehreren Netzen erscheinen unter einem. Netzkosten: Erlösobergrenze ohne vorgelagerte Netze (§ 23b EnWG) geteilt durch die Einwohner im Netzgebiet – bei großen Regionalnetzen etwas zu hoch, weil ihre Hoch- und Mittelspannung auch die Netze von Stadtwerken versorgt. Entlastung: bundesweite Verteilung der Netzkosten für Wind und Solar (Bundesnetzagentur). Großverbraucher, Gasspeicher und Gaserzeugung: Marktstammdatenregister, nur Einheiten in Betrieb (Stromverbraucher ab Hochspannung).`;
+  $('gk-wie').textContent = `Grenzen: Eurostat GISCO, Gemeinden (LAU) 2024, mit Einwohnern und Fläche. Windräder und Kraftwerke ab 10 MW: Marktstammdatenregister (Kraftwerke mit dunklem Rand: genaue Lage nicht veröffentlicht, Punkt im Kreis). Ladepunkte: Ladesäulenregister der Bundesnetzagentur, nach Koordinaten der Gemeinde zugeordnet. Wasserstoff: European Hydrogen Observatory (grün = Elektrolyse in Betrieb, blau = im Bau, violett = Verbraucher). Stromnetzbetreiber: jede Gemeinde dem Netzbetreiber mit den meisten Anlagen im Niederspannungsnetz laut Marktstammdatenregister zugeordnet; Städte mit mehreren Netzen erscheinen unter einem. Netzkosten: Erlösobergrenze ohne vorgelagerte Netze (§ 23b EnWG) geteilt durch die Einwohner im Netzgebiet – bei großen Regionalnetzen etwas zu hoch, weil ihre Hoch- und Mittelspannung auch die Netze von Stadtwerken versorgt. Entlastung: bundesweite Verteilung der Netzkosten für Wind und Solar (Bundesnetzagentur). Großverbraucher, Gasspeicher und Gaserzeugung: Marktstammdatenregister, nur Einheiten in Betrieb (Stromverbraucher ab Hochspannung). Geplante Anlagen und Großspeicher (ab 1 MW), Solarparks je Gemeinde: Marktstammdatenregister, wöchentlich aktualisiert; bei großen Kraftwerken nennt das Register oft nur den Kreis, dann steht der Punkt in der Kreismitte.`;
   info(top);
 })();
 
@@ -238,6 +276,7 @@ let gaLaden = () => {};
     ['laufend', 'Börsenpreise (Brent, TTF, Kohle), EZB-Wechselkurse', 'Rohstoffpreise, Dollarkurs', 'Welt', 'täglich', 'an Handelstagen', A, 'im Dashboard'],
     ['laufend', 'Marktstammdatenregister', 'jede Anlage: Solar, Wind, Speicher, Kraftwerke, Elektrolyseure', 'Gemeinde, teils Koordinaten', 'täglich', 'laufend; im Dashboard wöchentlich gezählt', A, 'Kreise im Dashboard, Gemeinden neu'],
     ['woechentlich', 'Marktstammdatenregister: Großanschlüsse', 'Großverbraucher Strom (ab Hochspannung) und Gas, Gasspeicher, Biomethan, Power-to-Gas', 'Punkt', 'laufend', 'im Dashboard wöchentlich abgefragt', A, 'neu'],
+    ['woechentlich', 'Marktstammdatenregister: Ausbau und Planung', 'geplante Anlagen ab 1 MW, Großspeicher, Solarparks nach Vornutzung, Windflotte und Stilllegungen, Dachanlagen', 'Punkt, Gemeinde', 'laufend', 'im Dashboard wöchentlich abgefragt', A, 'neu'],
     ['woechentlich', 'Bundesnetzagentur Gasverbrauch', 'Gasverbrauch Haushalte/Gewerbe und Industrie', 'Deutschland', 'wöchentlich', 'meist donnerstags', A, 'im Dashboard'],
     ['woechentlich', 'EU Weekly Oil Bulletin', 'Benzin, Diesel, Heizöl je Land', 'EU-Länder', 'wöchentlich', 'Daten von Montag, Anfang der Woche', A, 'im Dashboard'],
     ['monatlich', 'Eurostat HICP / Destatis VPI', 'Verbraucherpreise, Energiepreise, Gewichte', 'Länder', 'monatlich', 'Schnellschätzung Monatsende, endgültig Mitte Folgemonat', A, 'im Dashboard, Inflationsbeiträge neu'],

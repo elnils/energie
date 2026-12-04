@@ -47,7 +47,7 @@ function balkenListe(svg, zeilen, o = {}) { const cw = svg.parentElement ? svg.p
 // Karten
 const quantile = (vals, n) => { const s = vals.filter(v => v != null).sort((a, b) => a - b); return [...Array(n - 1).keys()].map(i => s[Math.floor((i + 1) / n * (s.length - 1))]); };
 const klasse = (v, gr) => gr.filter(g => v > g).length, SEQ5 = () => [1, 2, 3, 5, 7].map(i => css('--seq-' + i)), fW = v => v == null ? '–' : fmt(v, Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2);
-function karte(svg, o) { const DEU = o.raum !== 'eu', G = DEU ? X.de.geo : X.eu.geo, vb = DEU ? [0, 0, G.w, G.h] : [20, 180, 560, 640], S = SEQ5(), gr = o.gr || quantile(Object.keys(G.d).map(o.wert), 5);
+function karte(svg, o) { svg.classList.add('landkarte'); const DEU = o.raum !== 'eu', G = DEU ? X.de.geo : X.eu.geo, vb = DEU ? [0, 0, G.w, G.h] : [20, 180, 560, 640], S = SEQ5(), gr = o.gr || quantile(Object.keys(G.d).map(o.wert), 5);
   let bb = null; const drin = o.drin || (() => true);
   Object.entries(G.d).forEach(([k, d]) => { const w = o.wert(k), ja = drin(k), p = el('path', {d, fill: !ja ? 'var(--grid)' : w == null ? 'var(--grid)' : (o.farbe ? o.farbe(k, w) : S[klasse(w, gr)]), stroke: 'var(--surface)', 'stroke-width': DEU ? .35 : .6, opacity: ja ? 1 : .4, style: 'cursor:pointer'}, svg);
     if (k === o.sel) { p.setAttribute('stroke', 'var(--text)'); p.setAttribute('stroke-width', DEU ? 1.6 : 1.8); }

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<meta name="robots" content="noai, noimageai">
+<script src="messung.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light">
@@ -2347,40 +2349,6 @@ main [style*="font-size:11px"]{font-size:12px!important}
 </div>
 
 </main>
-
-<!-- Consent gate. Analytics is only loaded after an explicit yes; a no is
-     remembered so the banner does not reappear on every visit. -->
-<div class="consent" id="consent" style="display:none" role="dialog" aria-modal="true" aria-labelledby="consent-titel">
-  <div class="consent-box">
-    <div class="consent-icon" aria-hidden="true">📊</div>
-    <div class="consent-txt">
-      <strong id="consent-titel">Dürfen wir die Nutzung messen?</strong>
-      Dieses Dashboard würde Google Analytics einsetzen, um zu sehen, welche Seiten
-      genutzt werden. Dabei werden Cookies gesetzt und Daten an Google übertragen,
-      auch in die USA. Ohne Zustimmung wird nichts geladen und kein Cookie gesetzt —
-      alle Daten und Funktionen stehen trotzdem vollständig zur Verfügung.
-      <div class="consent-more">
-        Die Energiedaten selbst kommen als statische Dateien aus diesem Repository;
-        dafür ist keine Zustimmung nötig. Die Entscheidung lässt sich jederzeit unten
-        rechts über „Datenschutz“ ändern.
-      </div>
-    </div>
-    <div class="consent-opts" id="consent-opts">
-      <label class="consent-opt"><input type="checkbox" checked disabled>
-        <span><b>Notwendig</b>Speichert nur Ihre Auswahl und Ansichtseinstellungen lokal im Browser. Immer aktiv.</span></label>
-      <label class="consent-opt"><input type="checkbox" id="consent-stat">
-        <span><b>Statistik (Google Analytics)</b>Zählt aufgerufene Reiter, IP gekürzt, keine Werbung.</span></label>
-      <button class="consent-save" onclick="setConsent(document.getElementById('consent-stat').checked)">Auswahl speichern</button>
-    </div>
-    <div class="consent-actions">
-      <button class="consent-btn primary" onclick="setConsent(true)">Einverstanden</button>
-      <div class="consent-sec">
-        <button class="consent-link" onclick="setConsent(false)">Ablehnen</button>
-        <button class="consent-link" onclick="toggleConsentOpts()" aria-controls="consent-opts">Anpassen</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 <dialog class="ueber" id="ueber" aria-labelledby="ueber-titel">
   <button class="ueber-zu" onclick="ueberSchliessen()" aria-label="Schließen">×</button>
@@ -10540,56 +10508,13 @@ document.querySelectorAll('.tab,.kat').forEach(b => b.addEventListener('click', 
 // Google Analytics sets cookies and sends data to Google, including outside
 // the EU, so on a German-language site aimed at an EU audience it may not
 // run before the visitor has agreed. The tag is therefore not in the page
-// markup at all: nothing is requested from Google until setConsent(true)
-// injects it. A decline is remembered so the banner does not return every
+// markup at all: nothing is requested from Google until the visitor agrees. A decline is remembered so the banner does not return every
 // visit, and neither choice affects the dashboard itself — the energy data
 // are static files served from this repository.
 
-const GA_ID = 'G-TYK6N7Y5R5';
-// v2: neuer Dialog mit Auswahl je Zweck – alle sehen ihn einmal neu
-const CONSENT_KEY = 'energydash:consent:v2';
-
-function readConsent() {
-  try { return localStorage.getItem(CONSENT_KEY); } catch(e) { return null; }
-}
-
-function loadAnalytics() {
-  if (window.__gaLoaded) return;
-  window.__gaLoaded = true;
-
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function(){ window.dataLayer.push(arguments); };
-
-  // Consent Mode: everything but analytics stays denied. We never ask for
-  // advertising consent, so it must not silently default to granted.
-  gtag('consent', 'default', {
-    ad_storage: 'denied',
-    ad_user_data: 'denied',
-    ad_personalization: 'denied',
-    analytics_storage: 'granted',
-  });
-
-  const tag = document.createElement('script');
-  tag.async = true;
-  tag.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
-  document.head.appendChild(tag);
-
-  gtag('js', new Date());
-  // IP anonymisation is the default in GA4, but stating it keeps the
-  // intention visible next to the consent text that promises it.
-  gtag('config', GA_ID, {anonymize_ip: true});
-}
-
-function setConsent(granted) {
-  try { localStorage.setItem(CONSENT_KEY, granted ? 'granted' : 'denied'); } catch(e) {}
-  const el = document.getElementById('consent');
-  if (el) el.style.display = 'none';
-  document.body.classList.remove('consent-offen');
-  if (granted) loadAnalytics();
-  // A withdrawal cannot un-send what was already sent, so it only stops
-  // future collection; the cookies Google set are cleared on the next
-  // browser cleanup. Saying so honestly beats implying a full erase.
-}
+// Laden, Zustimmung, der Hinweis selbst und alle Ereignisse stecken in messung.js (gemeinsam mit
+// Energie Analytics und den Grafikseiten).
+const M = () => window.Messung || {oeffnen() {}, ereignis() {}};
 
 function ueberOeffnen() {
   const d = document.getElementById('ueber');
@@ -10603,33 +10528,10 @@ function ueberSchliessen() {
 }
 document.addEventListener('click', e => { if (e.target.id === 'ueber') ueberSchliessen(); });
 
-function openConsent() {
-  const el = document.getElementById('consent');
-  if (el) el.style.display = 'flex';
-  document.body.classList.add('consent-offen');
-  const cb = document.getElementById('consent-stat');
-  if (cb) cb.checked = readConsent() === 'granted';
-  setTimeout(() => el?.querySelector('.consent-btn.primary')?.focus(), 0);
-}
+function openConsent() { M().oeffnen(); }
 
-function toggleConsentOpts() {
-  document.getElementById('consent-opts')?.classList.toggle('open');
-}
-
-function initConsent() {
-  const choice = readConsent();
-  if (choice === 'granted') { loadAnalytics(); return; }
-  if (choice === 'denied') return;          // remembered no: stay silent
-  openConsent();                            // not asked yet
-}
-
-// Tab switches are the one interaction worth measuring, and only once
-// analytics is actually running.
-function trackTab(tab) {
-  if (window.__gaLoaded && typeof gtag === 'function') {
-    gtag('event', 'tab_view', {tab_name: tab});
-  }
-}
+// Reiterwechsel; alle anderen Klicks zählt messung.js selbst (nur nach Zustimmung).
+function trackTab(tab) { M().ereignis('tab_view', {tab_name: tab}); }
 
 // ══════════════════════════════════════════════
 // INIT
@@ -10637,7 +10539,6 @@ function trackTab(tab) {
 loadRangePersistence();
 initLand();
 landGlobalFuellen();
-initConsent();
 init();
 // Alle 15 Minuten nur nachsehen, ob es einen neuen Datenstand gibt; nur dann neu laden
 setInterval(async () => {
