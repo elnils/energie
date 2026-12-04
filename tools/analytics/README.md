@@ -46,6 +46,11 @@ prep10.py, prep10b.py, prep10eu.py, prep11.py, prep11b.py, prep12.py, prep13.py,
 
 Jedes Skript schreibt `daten<N>.json`; die späteren lesen die früheren. `prep14.py` ergibt `daten14.json`, die Grundlage von Analytics.
 
+`prep15.py` liest `data/netzkosten.json` und `data/mastr_gross.json` (beide vom laufenden Datenabruf) und schreibt
+Schnappschüsse (`nk.json`, `nk_gem.json`, `gross.json`) für die Netzkosten-Grafiken (115–117) und die Gemeindekarte.
+Die Seiten zeigen zuerst den Schnappschuss und laden danach die aktuellen Dateien aus `data/` nach – neue Daten
+erscheinen also ohne Neubau; neu bauen muss man nur, damit auch der eingebettete Stand aktuell ist.
+
 ## 3. Grafikseiten bauen
 
 ```
