@@ -30,12 +30,12 @@
     "last_success_iso": "2026-12-04T08:21:59Z"
   },
   "energy_charts": {
-    "last_attempt_epoch": 1796371429,
-    "last_attempt_iso": "2026-12-04T08:03:49Z",
+    "last_attempt_epoch": 1796377985,
+    "last_attempt_iso": "2026-12-04T09:53:05Z",
     "last_error_epoch": 1779577175,
     "last_error_message": "SourceTimeoutError: source exceeded wallclock budget | at File \"/home/runner/work/energie/energie/scripts/fetch_all.py\", line 84, in _alarm_handler",
-    "last_success_epoch": 1796371629,
-    "last_success_iso": "2026-12-04T08:07:09Z"
+    "last_success_epoch": 1796378116,
+    "last_success_iso": "2026-12-04T09:55:16Z"
   },
   "energy_futures": {
     "last_attempt_epoch": 1796372519,
@@ -134,16 +134,16 @@
     "last_success_iso": "2026-12-04T08:31:04Z"
   },
   "laender": {
-    "last_attempt_epoch": 1796370821,
-    "last_attempt_iso": "2026-12-04T07:53:41Z",
-    "last_success_epoch": 1796371302,
-    "last_success_iso": "2026-12-04T08:01:42Z"
+    "last_attempt_epoch": 1796377623,
+    "last_attempt_iso": "2026-12-04T09:47:03Z",
+    "last_success_epoch": 1796377985,
+    "last_success_iso": "2026-12-04T09:53:05Z"
   },
   "laender_jahre": {
-    "last_attempt_epoch": 1796371302,
-    "last_attempt_iso": "2026-12-04T08:01:42Z",
-    "last_success_epoch": 1796371429,
-    "last_success_iso": "2026-12-04T08:03:49Z"
+    "last_attempt_epoch": 1796377985,
+    "last_attempt_iso": "2026-12-04T09:53:05Z",
+    "last_success_epoch": 1796377985,
+    "last_success_iso": "2026-12-04T09:53:05Z"
   },
   "makro": {
     "last_attempt_epoch": 1796373064,
@@ -172,18 +172,18 @@
     "last_success_iso": "2026-12-04T08:42:17Z"
   },
   "smard": {
-    "last_attempt_epoch": 1796370814,
-    "last_attempt_iso": "2026-12-04T07:53:34Z",
+    "last_attempt_epoch": 1796377616,
+    "last_attempt_iso": "2026-12-04T09:46:56Z",
     "last_error_epoch": 1784702205,
     "last_error_message": "RuntimeError: SMARD: all filters returned empty | at File \"/home/runner/work/energie/energie/scripts/fetchers/smard.py\", line 109, in fetch",
-    "last_success_epoch": 1796370820,
-    "last_success_iso": "2026-12-04T07:53:40Z"
+    "last_success_epoch": 1796377623,
+    "last_success_iso": "2026-12-04T09:47:03Z"
   },
   "strom_live": {
-    "last_attempt_epoch": 1796370820,
-    "last_attempt_iso": "2026-12-04T07:53:40Z",
-    "last_success_epoch": 1796370821,
-    "last_success_iso": "2026-12-04T07:53:41Z"
+    "last_attempt_epoch": 1796377623,
+    "last_attempt_iso": "2026-12-04T09:47:03Z",
+    "last_success_epoch": 1796377623,
+    "last_success_iso": "2026-12-04T09:47:03Z"
   },
   "themen": {
     "last_attempt_epoch": 1796373072,
