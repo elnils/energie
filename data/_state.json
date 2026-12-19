@@ -1,17 +1,17 @@
 {
   "bnetza_gas": {
-    "last_attempt_epoch": 1797669426,
-    "last_attempt_iso": "2026-12-19T08:37:06Z",
+    "last_attempt_epoch": 1797691638,
+    "last_attempt_iso": "2026-12-19T14:47:18Z",
     "last_error_epoch": 1790159494,
     "last_error_message": "RuntimeError: no BNetzA CSV could be read: [('import_gesamt', 'RuntimeError: HTTP 404'), ('import_lng', 'RuntimeError: HTTP 404'), ('export_gesamt', 'RuntimeError: HTTP 404')] | at File \"/home/runner/work/energie/energie/scripts/fetchers/bnetza_gas.py\", line 628, in fetch",
-    "last_success_epoch": 1797669434,
-    "last_success_iso": "2026-12-19T08:37:14Z"
+    "last_success_epoch": 1797691648,
+    "last_success_iso": "2026-12-19T14:47:28Z"
   },
   "commodities": {
-    "last_attempt_epoch": 1797669060,
-    "last_attempt_iso": "2026-12-19T08:31:00Z",
-    "last_success_epoch": 1797669071,
-    "last_success_iso": "2026-12-19T08:31:11Z"
+    "last_attempt_epoch": 1797691307,
+    "last_attempt_iso": "2026-12-19T14:41:47Z",
+    "last_success_epoch": 1797691318,
+    "last_success_iso": "2026-12-19T14:41:58Z"
   },
   "destatis_vpi": {
     "last_attempt_epoch": 1797644500,
@@ -22,42 +22,42 @@
     "last_success_iso": "2026-12-19T01:42:07Z"
   },
   "eia_petroleum": {
-    "last_attempt_epoch": 1797633040,
-    "last_attempt_iso": "2026-12-18T22:30:40Z",
+    "last_attempt_epoch": 1797691629,
+    "last_attempt_iso": "2026-12-19T14:47:09Z",
     "last_error_epoch": 1785097226,
     "last_error_message": "RuntimeError: EIA: all series failed — check EIA_API_KEY | at File \"/home/runner/work/energie/energie/scripts/fetchers/eia_petroleum.py\", line 193, in fetch",
-    "last_success_epoch": 1797633043,
-    "last_success_iso": "2026-12-18T22:30:43Z"
+    "last_success_epoch": 1797691632,
+    "last_success_iso": "2026-12-19T14:47:12Z"
   },
   "energy_charts": {
-    "last_attempt_epoch": 1797668533,
-    "last_attempt_iso": "2026-12-19T08:22:13Z",
+    "last_attempt_epoch": 1797690839,
+    "last_attempt_iso": "2026-12-19T14:33:59Z",
     "last_error_epoch": 1779577175,
     "last_error_message": "SourceTimeoutError: source exceeded wallclock budget | at File \"/home/runner/work/energie/energie/scripts/fetch_all.py\", line 84, in _alarm_handler",
-    "last_success_epoch": 1797668689,
-    "last_success_iso": "2026-12-19T08:24:49Z"
+    "last_success_epoch": 1797690981,
+    "last_success_iso": "2026-12-19T14:36:21Z"
   },
   "energy_futures": {
-    "last_attempt_epoch": 1797669421,
-    "last_attempt_iso": "2026-12-19T08:37:01Z",
+    "last_attempt_epoch": 1797691632,
+    "last_attempt_iso": "2026-12-19T14:47:12Z",
     "last_error_epoch": 1786328617,
     "last_error_message": "RuntimeError: energy_futures: ALL external APIs failed. Errors: eia_steo/brent (BREPUUS): 403 Client Error: Forbidden for url: https://api.eia.gov/v2/steo/data/?api_key=irVUjduslyh4dIFImK49hHGQtvzZgUergFPQDNQ9&frequency=monthly&data%5B0%5D=value&facets%5BseriesId%5D%5B%5D=BREPUUS&sort%5B0%5D%5Bcolumn%5D=period&sort%5B0%5D%5Bdirection%5D=asc&offset=0&length=5000; eia_steo/wti (WTIPUUS): 403 Client Error: Forbidden for url: https://api.eia.gov/v2/steo/data/?api_key=irVUjduslyh4dIFImK49hHGQtvzZgUer",
-    "last_success_epoch": 1797669426,
-    "last_success_iso": "2026-12-19T08:37:06Z"
+    "last_success_epoch": 1797691638,
+    "last_success_iso": "2026-12-19T14:47:18Z"
   },
   "entsoe": {
-    "last_attempt_epoch": 1797669071,
-    "last_attempt_iso": "2026-12-19T08:31:11Z",
+    "last_attempt_epoch": 1797691377,
+    "last_attempt_iso": "2026-12-19T14:42:57Z",
     "last_error_epoch": 1778568129,
     "last_error_message": "ValueError: fetcher entsoe did not return dict with \"data\" key",
-    "last_success_epoch": 1797669421,
-    "last_success_iso": "2026-12-19T08:37:01Z"
+    "last_success_epoch": 1797691623,
+    "last_success_iso": "2026-12-19T14:47:03Z"
   },
   "entsog": {
-    "last_attempt_epoch": 1797668740,
-    "last_attempt_iso": "2026-12-19T08:25:40Z",
-    "last_success_epoch": 1797669059,
-    "last_success_iso": "2026-12-19T08:30:59Z"
+    "last_attempt_epoch": 1797691052,
+    "last_attempt_iso": "2026-12-19T14:37:32Z",
+    "last_success_epoch": 1797691306,
+    "last_success_iso": "2026-12-19T14:41:46Z"
   },
   "eurostat_env": {
     "last_attempt_epoch": 1797645119,
@@ -80,54 +80,54 @@
     "last_success_iso": "2026-12-19T01:51:59Z"
   },
   "fred_energy": {
-    "last_attempt_epoch": 1797633021,
-    "last_attempt_iso": "2026-12-18T22:30:21Z",
+    "last_attempt_epoch": 1797691623,
+    "last_attempt_iso": "2026-12-19T14:47:03Z",
     "last_error_epoch": 1792642756,
     "last_error_message": "RuntimeError: FRED: all series failed — check FRED_API_KEY | at File \"/home/runner/work/energie/energie/scripts/fetchers/fred_energy.py\", line 91, in fetch",
-    "last_success_epoch": 1797633040,
-    "last_success_iso": "2026-12-18T22:30:40Z"
+    "last_success_epoch": 1797691629,
+    "last_success_iso": "2026-12-19T14:47:09Z"
   },
   "fuel": {
-    "last_attempt_epoch": 1797632964,
-    "last_attempt_iso": "2026-12-18T22:29:24Z",
+    "last_attempt_epoch": 1797691320,
+    "last_attempt_iso": "2026-12-19T14:42:00Z",
     "last_error_epoch": 1782312643,
     "last_error_message": "RuntimeError: tankerkoenig: no city returned valid E5 average | at File \"/home/runner/work/energie/energie/scripts/fetchers/fuel.py\", line 116, in fetch",
-    "last_success_epoch": 1797633005,
-    "last_success_iso": "2026-12-18T22:30:05Z"
+    "last_success_epoch": 1797691361,
+    "last_success_iso": "2026-12-19T14:42:41Z"
   },
   "fx": {
-    "last_attempt_epoch": 1797632962,
-    "last_attempt_iso": "2026-12-18T22:29:22Z",
-    "last_success_epoch": 1797632964,
-    "last_success_iso": "2026-12-18T22:29:24Z"
+    "last_attempt_epoch": 1797691318,
+    "last_attempt_iso": "2026-12-19T14:41:58Z",
+    "last_success_epoch": 1797691320,
+    "last_success_iso": "2026-12-19T14:42:00Z"
   },
   "gas_sites": {
-    "last_attempt_epoch": 1797669437,
-    "last_attempt_iso": "2026-12-19T08:37:17Z",
+    "last_attempt_epoch": 1797691670,
+    "last_attempt_iso": "2026-12-19T14:47:50Z",
     "last_error_epoch": 1796970896,
     "last_error_message": "SourceTimeoutError: source exceeded wallclock budget | at File \"/home/runner/work/energie/energie/scripts/fetch_all.py\", line 128, in _alarm_handler",
-    "last_success_epoch": 1797669504,
-    "last_success_iso": "2026-12-19T08:38:24Z"
+    "last_success_epoch": 1797691707,
+    "last_success_iso": "2026-12-19T14:48:27Z"
   },
   "gas_storage": {
-    "last_attempt_epoch": 1797668689,
-    "last_attempt_iso": "2026-12-19T08:24:49Z",
-    "last_success_epoch": 1797668740,
-    "last_success_iso": "2026-12-19T08:25:40Z"
+    "last_attempt_epoch": 1797690981,
+    "last_attempt_iso": "2026-12-19T14:36:21Z",
+    "last_success_epoch": 1797691052,
+    "last_success_iso": "2026-12-19T14:37:32Z"
   },
   "gas_storage_history": {
-    "last_attempt_epoch": 1797669434,
-    "last_attempt_iso": "2026-12-19T08:37:14Z",
-    "last_success_epoch": 1797669437,
-    "last_success_iso": "2026-12-19T08:37:17Z"
+    "last_attempt_epoch": 1797691648,
+    "last_attempt_iso": "2026-12-19T14:47:28Z",
+    "last_success_epoch": 1797691670,
+    "last_success_iso": "2026-12-19T14:47:50Z"
   },
   "heating_oil": {
-    "last_attempt_epoch": 1797633005,
-    "last_attempt_iso": "2026-12-18T22:30:05Z",
+    "last_attempt_epoch": 1797691361,
+    "last_attempt_iso": "2026-12-19T14:42:41Z",
     "last_error_epoch": 1790051197,
     "last_error_message": "RuntimeError: Tecson: could not extract reference price | at File \"/home/runner/work/energie/energie/scripts/fetchers/heating_oil.py\", line 238, in fetch",
-    "last_success_epoch": 1797633021,
-    "last_success_iso": "2026-12-18T22:30:21Z"
+    "last_success_epoch": 1797691377,
+    "last_success_iso": "2026-12-19T14:42:57Z"
   },
   "kennzahlen": {
     "last_attempt_epoch": 1797669504,
@@ -138,24 +138,24 @@
     "last_success_iso": "2026-12-19T08:38:29Z"
   },
   "laender": {
-    "last_attempt_epoch": 1797668048,
-    "last_attempt_iso": "2026-12-19T08:14:08Z",
-    "last_success_epoch": 1797668533,
-    "last_success_iso": "2026-12-19T08:22:13Z"
+    "last_attempt_epoch": 1797690341,
+    "last_attempt_iso": "2026-12-19T14:25:41Z",
+    "last_success_epoch": 1797690839,
+    "last_success_iso": "2026-12-19T14:33:59Z"
   },
   "laender_jahre": {
-    "last_attempt_epoch": 1797668533,
-    "last_attempt_iso": "2026-12-19T08:22:13Z",
-    "last_success_epoch": 1797668533,
-    "last_success_iso": "2026-12-19T08:22:13Z"
+    "last_attempt_epoch": 1797690839,
+    "last_attempt_iso": "2026-12-19T14:33:59Z",
+    "last_success_epoch": 1797690839,
+    "last_success_iso": "2026-12-19T14:33:59Z"
   },
   "makro": {
-    "last_attempt_epoch": 1797633043,
-    "last_attempt_iso": "2026-12-18T22:30:43Z",
+    "last_attempt_epoch": 1797691707,
+    "last_attempt_iso": "2026-12-19T14:48:27Z",
     "last_error_epoch": 1795762473,
     "last_error_message": "RuntimeError: MAKRO_QUELLE nicht gesetzt | at File \"/home/runner/work/energie/energie/scripts/fetchers/makro.py\", line 24, in _basis",
-    "last_success_epoch": 1797633053,
-    "last_success_iso": "2026-12-18T22:30:53Z"
+    "last_success_epoch": 1797691720,
+    "last_success_iso": "2026-12-19T14:48:40Z"
   },
   "mastr_ausbau": {
     "last_attempt_epoch": 1797645868,
@@ -170,36 +170,36 @@
     "last_success_iso": "2026-12-19T02:04:28Z"
   },
   "netzkosten": {
-    "last_attempt_epoch": 1797669544,
-    "last_attempt_iso": "2026-12-19T08:39:04Z",
-    "last_success_epoch": 1797669546,
-    "last_success_iso": "2026-12-19T08:39:06Z"
+    "last_attempt_epoch": 1797691756,
+    "last_attempt_iso": "2026-12-19T14:49:16Z",
+    "last_success_epoch": 1797691757,
+    "last_success_iso": "2026-12-19T14:49:17Z"
   },
   "news": {
-    "last_attempt_epoch": 1797669546,
-    "last_attempt_iso": "2026-12-19T08:39:06Z",
-    "last_success_epoch": 1797669567,
-    "last_success_iso": "2026-12-19T08:39:27Z"
+    "last_attempt_epoch": 1797691757,
+    "last_attempt_iso": "2026-12-19T14:49:17Z",
+    "last_success_epoch": 1797691782,
+    "last_success_iso": "2026-12-19T14:49:42Z"
   },
   "smard": {
-    "last_attempt_epoch": 1797668038,
-    "last_attempt_iso": "2026-12-19T08:13:58Z",
+    "last_attempt_epoch": 1797690330,
+    "last_attempt_iso": "2026-12-19T14:25:30Z",
     "last_error_epoch": 1784702205,
     "last_error_message": "RuntimeError: SMARD: all filters returned empty | at File \"/home/runner/work/energie/energie/scripts/fetchers/smard.py\", line 109, in fetch",
-    "last_success_epoch": 1797668045,
-    "last_success_iso": "2026-12-19T08:14:05Z"
+    "last_success_epoch": 1797690338,
+    "last_success_iso": "2026-12-19T14:25:38Z"
   },
   "strom_live": {
-    "last_attempt_epoch": 1797668045,
-    "last_attempt_iso": "2026-12-19T08:14:05Z",
-    "last_success_epoch": 1797668048,
-    "last_success_iso": "2026-12-19T08:14:08Z"
+    "last_attempt_epoch": 1797690338,
+    "last_attempt_iso": "2026-12-19T14:25:38Z",
+    "last_success_epoch": 1797690341,
+    "last_success_iso": "2026-12-19T14:25:41Z"
   },
   "themen": {
-    "last_attempt_epoch": 1797669509,
-    "last_attempt_iso": "2026-12-19T08:38:29Z",
-    "last_success_epoch": 1797669544,
-    "last_success_iso": "2026-12-19T08:39:04Z"
+    "last_attempt_epoch": 1797691720,
+    "last_attempt_iso": "2026-12-19T14:48:40Z",
+    "last_success_epoch": 1797691756,
+    "last_success_iso": "2026-12-19T14:49:16Z"
   },
   "vor_ort": {
     "last_attempt_epoch": 1797645417,
@@ -208,12 +208,12 @@
     "last_success_iso": "2026-12-19T02:04:20Z"
   },
   "weather": {
-    "last_attempt_epoch": 1797669059,
-    "last_attempt_iso": "2026-12-19T08:30:59Z",
+    "last_attempt_epoch": 1797691306,
+    "last_attempt_iso": "2026-12-19T14:41:46Z",
     "last_error_epoch": 1796130970,
     "last_error_message": "RuntimeError: Open-Meteo: zero cities returned data | at File \"/home/runner/work/energie/energie/scripts/fetchers/weather.py\", line 45, in fetch",
-    "last_success_epoch": 1797669060,
-    "last_success_iso": "2026-12-19T08:31:00Z"
+    "last_success_epoch": 1797691307,
+    "last_success_iso": "2026-12-19T14:41:47Z"
   },
   "worldbank_g20": {
     "last_attempt_epoch": 1797645218,
